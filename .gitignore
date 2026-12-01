@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Next.js
+apps/web/.next/
+apps/web/out/
+
+# Local dev data & secrets
+.env
+.env.local
+.data/
+apps/web/.data/
+*.log
+.DS_Store

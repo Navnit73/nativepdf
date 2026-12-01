@@ -1,0 +1,253 @@
+from __future__ import annotations
+
+import hmac
+import json
+from typing import Optional
+
+import pdfplumber
+import pikepdf
+import pypdf
+import pypdfium2
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
+from fastapi.responses import JSONResponse, Response
+
+from app.config import settings
+from app.models.schemas import (
+    AnnotateRequest,
+    DocumentDiagnostics,
+    ExportOptionsRequest,
+    ExportResponse,
+    ExtractStructureResponse,
+    FormDetectResponse,
+    FormFillRequest,
+    NativeEditRequest,
+    OcrAnalyzeResponse,
+    OcrEditRequest,
+    PageOperationRequest,
+    PdfMutationResponse,
+)
+from app.services.annotations import apply_annotations
+from app.services.extractor import extract_structure
+from app.services.form_engine import detect_form_fields, fill_form_fields
+from app.services.native_editor import apply_native_edits
+from app.services.ocr_engine import analyze_scanned_pdf, edit_scanned_pdf
+from app.services.page_ops import export_pdf, operate_pages
+from app.services.renderer import render_page_png
+from app.services.validator import PdfEngineError, inspect_pdf
+
+app = FastAPI(
+    title="NativePDF Processing Engine",
+    version=settings.engine_version,
+    description="Zero-AGPL commercial-grade Python PDF processing microservice.",
+)
+
+
+@app.exception_handler(PdfEngineError)
+async def pdf_engine_error_handler(_request: Request, exc: PdfEngineError) -> JSONResponse:
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "error": {
+                "code": exc.code,
+                "message": exc.message,
+                "details": exc.details,
+            }
+        },
+    )
+
+
+def verify_internal_secret(x_internal_secret: Optional[str] = Header(default=None)) -> None:
+    if not x_internal_secret or not hmac.compare_digest(
+        x_internal_secret.encode("utf-8"),
+        settings.internal_service_secret.encode("utf-8"),
+    ):
+        raise HTTPException(status_code=401, detail="Unauthorized internal service request")
+
+
+@app.get("/health")
+async def health() -> dict:
+    return {
+        "status": "ok",
+        "engine_version": settings.engine_version,
+        "agpl_free": True,
+        "libraries": {
+            "pikepdf": pikepdf.__version__,
+            "pypdfium2": getattr(pypdfium2, "__version__", "installed"),
+            "pdfplumber": pdfplumber.__version__,
+            "pypdf": pypdf.__version__,
+            "rapidocr": "onnxruntime",
+        },
+    }
+
+
+@app.post(
+    "/api/v1/validate",
+    response_model=DocumentDiagnostics,
+    dependencies=[Depends(verify_internal_secret)],
+)
+async def validate_endpoint(
+    file: UploadFile = File(...),
+    password: str = Form(default=""),
+) -> DocumentDiagnostics:
+    raw = await file.read()
+    return inspect_pdf(raw, password=password)
+
+
+@app.post(
+    "/api/v1/extract/structure",
+    response_model=ExtractStructureResponse,
+    dependencies=[Depends(verify_internal_secret)],
+)
+async def extract_structure_endpoint(
+    file: UploadFile = File(...),
+    pages: Optional[str] = Query(default=None),
+    password: str = Form(default=""),
+) -> ExtractStructureResponse:
+    raw = await file.read()
+    pages_filter = [int(p.strip()) for p in pages.split(",") if p.strip()] if pages else None
+    return extract_structure(raw, pages_filter=pages_filter, password=password)
+
+
+@app.post(
+    "/api/v1/render/page",
+    dependencies=[Depends(verify_internal_secret)],
+)
+async def render_page_endpoint(
+    file: UploadFile = File(...),
+    page: int = Query(default=1, ge=1),
+    dpi: int = Query(default=150, ge=36, le=300),
+    password: str = Form(default=""),
+) -> Response:
+    raw = await file.read()
+    png = render_page_png(raw, page=page, dpi=dpi, password=password)
+    return Response(content=png, media_type="image/png")
+
+
+@app.post(
+    "/api/v1/edit/native",
+    response_model=PdfMutationResponse,
+    dependencies=[Depends(verify_internal_secret)],
+)
+async def native_edit_endpoint(
+    file: UploadFile = File(...),
+    operations: str = Form(...),
+) -> PdfMutationResponse:
+    raw = await file.read()
+    try:
+        req = NativeEditRequest.model_validate(json.loads(operations))
+    except Exception as exc:
+        raise PdfEngineError("INVALID_PAYLOAD", f"Invalid native edit payload: {exc}", 400) from exc
+    return apply_native_edits(raw, req)
+
+
+@app.post(
+    "/api/v1/forms/detect",
+    response_model=FormDetectResponse,
+    dependencies=[Depends(verify_internal_secret)],
+)
+async def forms_detect_endpoint(
+    file: UploadFile = File(...),
+) -> FormDetectResponse:
+    raw = await file.read()
+    return detect_form_fields(raw)
+
+
+@app.post(
+    "/api/v1/forms/fill",
+    response_model=PdfMutationResponse,
+    dependencies=[Depends(verify_internal_secret)],
+)
+async def forms_fill_endpoint(
+    file: UploadFile = File(...),
+    payload: str = Form(...),
+) -> PdfMutationResponse:
+    raw = await file.read()
+    try:
+        req = FormFillRequest.model_validate(json.loads(payload))
+    except Exception as exc:
+        raise PdfEngineError("INVALID_PAYLOAD", f"Invalid form fill payload: {exc}", 400) from exc
+    return fill_form_fields(raw, req)
+
+
+@app.post(
+    "/api/v1/ocr/analyze",
+    response_model=OcrAnalyzeResponse,
+    dependencies=[Depends(verify_internal_secret)],
+)
+async def ocr_analyze_endpoint(
+    file: UploadFile = File(...),
+    pages: Optional[str] = Query(default=None),
+    dpi: int = Query(default=200, ge=100, le=300),
+) -> OcrAnalyzeResponse:
+    raw = await file.read()
+    pages_filter = [int(p.strip()) for p in pages.split(",") if p.strip()] if pages else None
+    return analyze_scanned_pdf(raw, pages_filter=pages_filter, dpi=dpi)
+
+
+@app.post(
+    "/api/v1/ocr/edit",
+    response_model=PdfMutationResponse,
+    dependencies=[Depends(verify_internal_secret)],
+)
+async def ocr_edit_endpoint(
+    file: UploadFile = File(...),
+    payload: str = Form(...),
+) -> PdfMutationResponse:
+    raw = await file.read()
+    try:
+        req = OcrEditRequest.model_validate(json.loads(payload))
+    except Exception as exc:
+        raise PdfEngineError("INVALID_PAYLOAD", f"Invalid OCR edit payload: {exc}", 400) from exc
+    return edit_scanned_pdf(raw, req)
+
+
+@app.post(
+    "/api/v1/annotate",
+    response_model=PdfMutationResponse,
+    dependencies=[Depends(verify_internal_secret)],
+)
+async def annotate_endpoint(
+    file: UploadFile = File(...),
+    annotations: str = Form(...),
+) -> PdfMutationResponse:
+    raw = await file.read()
+    try:
+        req = AnnotateRequest.model_validate(json.loads(annotations))
+    except Exception as exc:
+        raise PdfEngineError("INVALID_PAYLOAD", f"Invalid annotation payload: {exc}", 400) from exc
+    return apply_annotations(raw, req)
+
+
+@app.post(
+    "/api/v1/pages/operate",
+    dependencies=[Depends(verify_internal_secret)],
+)
+async def pages_operate_endpoint(
+    file: UploadFile = File(...),
+    operation: str = Form(...),
+    merge_files: list[UploadFile] = File(default=[]),
+):
+    raw = await file.read()
+    try:
+        op_req = PageOperationRequest.model_validate(json.loads(operation))
+    except Exception as exc:
+        raise PdfEngineError("INVALID_PAYLOAD", f"Invalid page operation payload: {exc}", 400) from exc
+    extras = [await mf.read() for mf in merge_files]
+    return operate_pages(raw, op_req, merge_files=extras)
+
+
+@app.post(
+    "/api/v1/export",
+    response_model=ExportResponse,
+    dependencies=[Depends(verify_internal_secret)],
+)
+async def export_endpoint(
+    file: UploadFile = File(...),
+    options: str = Form(default="{}"),
+) -> ExportResponse:
+    raw = await file.read()
+    try:
+        opt_req = ExportOptionsRequest.model_validate(json.loads(options))
+    except Exception as exc:
+        raise PdfEngineError("INVALID_PAYLOAD", f"Invalid export options payload: {exc}", 400) from exc
+    return export_pdf(raw, opt_req)
