@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { env } from "@/lib/env";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,9 +14,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NativePDF — Intelligent PDF Editor & Universal Form Platform",
+  metadataBase: new URL(env.siteUrl),
+  title: "Edit PDF Files Online Free – NativePDF PDF Editor",
   description:
-    "Commercial-grade B2C & B2B PDF editing platform with true content-stream editing, universal form detection & filling, and scanned PDF OCR background reconstruction.",
+    "Edit PDF files online free in your browser: rewrite text natively, run OCR on scans, fill forms, redact private info, and sign with no watermark.",
+  openGraph: {
+    siteName: "NativePDF",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 export default function RootLayout({

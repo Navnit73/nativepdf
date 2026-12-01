@@ -53,7 +53,19 @@ const PdfCanvasStage = dynamic(() => import("./pdf-canvas-stage"), {
   ),
 });
 
-export function PdfStudio({ documentId }: { documentId: string }) {
+export function PdfStudio({
+  documentId,
+  initialMode = "native",
+  initialSubTool = "text",
+  initialAnnot = "highlight",
+  initialRedactFill = "#000000",
+}: {
+  documentId: string;
+  initialMode?: StudioMode;
+  initialSubTool?: NativeSubTool;
+  initialAnnot?: "highlight" | "underline" | "rectangle" | "sticky_note" | "text_callout" | "signature";
+  initialRedactFill?: string;
+}) {
   const router = useRouter();
   const [doc, setDoc] = useState<DocumentDoc | null>(null);
   const [versions, setVersions] = useState<DocumentVersionDoc[]>([]);
@@ -62,8 +74,8 @@ export function PdfStudio({ documentId }: { documentId: string }) {
   const [structure, setStructure] = useState<ExtractStructureResponse | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
   const [zoom, setZoom] = useState(1.1);
-  const [mode, setMode] = useState<StudioMode>("native");
-  const [nativeSubTool, setNativeSubTool] = useState<NativeSubTool>("text");
+  const [mode, setMode] = useState<StudioMode>(initialMode);
+  const [nativeSubTool, setNativeSubTool] = useState<NativeSubTool>(initialSubTool);
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
@@ -72,13 +84,15 @@ export function PdfStudio({ documentId }: { documentId: string }) {
   // Engine 1 state
   const [selectedSpan, setSelectedSpan] = useState<TextSpan | null>(null);
   const [editText, setEditText] = useState("");
+  const [editFontName, setEditFontName] = useState("");
   const [editFontSize, setEditFontSize] = useState("11");
   const [editColor, setEditColor] = useState("#111827");
   const [selectedImage, setSelectedImage] = useState<ImageElement | null>(null);
   const [drawnRect, setDrawnRect] = useState<BBox | null>(null);
   const [paragraphText, setParagraphText] = useState("");
   const [paragraphAlign, setParagraphAlign] = useState<"left" | "center" | "right">("left");
-  const [redactLabel, setRedactLabel] = useState("REDACTED");
+  const [redactFill, setRedactFill] = useState(initialRedactFill);
+  const [redactLabel, setRedactLabel] = useState(initialRedactFill === "#FFFFFF" ? "" : "REDACTED");
 
   // Engine 2 (Universal Forms) state
   const [formFields, setFormFields] = useState<DetectedFormField[]>([]);
@@ -98,7 +112,7 @@ export function PdfStudio({ documentId }: { documentId: string }) {
   // Annotations & Signatures state
   const [annotType, setAnnotType] = useState<
     "highlight" | "underline" | "rectangle" | "sticky_note" | "text_callout" | "signature"
-  >("highlight");
+  >(initialAnnot);
   const [annotText, setAnnotText] = useState("");
   const [annotColor, setAnnotColor] = useState("#FACC15");
   const [sigDataUrl, setSigDataUrl] = useState("");
@@ -106,6 +120,7 @@ export function PdfStudio({ documentId }: { documentId: string }) {
 
   // Export panel state
   const [showExport, setShowExport] = useState(false);
+  const [expFilename, setExpFilename] = useState("");
   const [expFlatten, setExpFlatten] = useState(false);
   const [expStripMeta, setExpStripMeta] = useState(true);
   const [expPassword, setExpPassword] = useState("");
@@ -208,7 +223,7 @@ export function PdfStudio({ documentId }: { documentId: string }) {
               bbox: selectedSpan.bbox,
               original_text: selectedSpan.text,
               new_text: editText,
-              font_name: selectedSpan.font_name,
+              font_name: editFontName || selectedSpan.font_name,
               font_size: Number(editFontSize) || selectedSpan.font_size,
               color_hex: editColor,
               preserve_style: true,
@@ -283,7 +298,7 @@ export function PdfStudio({ documentId }: { documentId: string }) {
               type: "redact",
               page: pageNumber,
               bbox: drawnRect,
-              fill_color_hex: "#000000",
+              fill_color_hex: redactFill,
               label: redactLabel,
             },
           ],
@@ -581,7 +596,13 @@ export function PdfStudio({ documentId }: { documentId: string }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `exported-${doc?.originalFilename || "document.pdf"}`;
+      const cleanName = expFilename.trim();
+      const finalName = cleanName
+        ? cleanName.toLowerCase().endsWith(".pdf")
+          ? cleanName
+          : `${cleanName}.pdf`
+        : `exported-${doc?.originalFilename || "document.pdf"}`;
+      a.download = finalName;
       a.click();
       URL.revokeObjectURL(url);
       setShowExport(false);
@@ -841,6 +862,7 @@ export function PdfStudio({ documentId }: { documentId: string }) {
             onSelectSpan={(span) => {
               setSelectedSpan(span);
               setEditText(span.text);
+              setEditFontName("");
               setEditFontSize(String(span.font_size));
               setEditColor(span.color_hex);
             }}
@@ -885,6 +907,14 @@ export function PdfStudio({ documentId }: { documentId: string }) {
                 />
                 Strip document metadata & XMP
               </label>
+              <div className="space-y-1">
+                <Label>Download File Name (optional)</Label>
+                <Input
+                  placeholder={doc.originalFilename || "document.pdf"}
+                  value={expFilename}
+                  onChange={(e) => setExpFilename(e.target.value)}
+                />
+              </div>
               <div className="space-y-1">
                 <Label>Encrypt with AES-256 Password (optional)</Label>
                 <Input
@@ -952,6 +982,24 @@ export function PdfStudio({ documentId }: { documentId: string }) {
                       <div className="space-y-1">
                         <Label>Replacement Text</Label>
                         <Textarea value={editText} onChange={(e) => setEditText(e.target.value)} />
+                      </div>
+                      <div className="space-y-1">
+                        <Label>Font Family</Label>
+                        <select
+                          value={editFontName}
+                          onChange={(e) => setEditFontName(e.target.value)}
+                          className="h-9 w-full rounded-md border border-input bg-white px-2 text-xs"
+                        >
+                          <option value="">Auto-match original ({selectedSpan.font_name})</option>
+                          <option value="Helvetica">Helvetica (Sans-serif)</option>
+                          <option value="Helvetica-Bold">Helvetica Bold</option>
+                          <option value="Helvetica-Oblique">Helvetica Italic</option>
+                          <option value="Times-Roman">Times Roman (Serif)</option>
+                          <option value="Times-Bold">Times Bold</option>
+                          <option value="Times-Italic">Times Italic</option>
+                          <option value="Courier">Courier (Monospace)</option>
+                          <option value="Courier-Bold">Courier Bold</option>
+                        </select>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <div className="space-y-1">
@@ -1037,9 +1085,25 @@ export function PdfStudio({ documentId }: { documentId: string }) {
                     <strong>True Content-Stream Redaction:</strong> Drag across sensitive text or image regions.
                     Underlying text tokens and raster pixels are permanently deleted—never merely covered up.
                   </div>
-                  <div className="space-y-1">
-                    <Label>Redaction Label (optional)</Label>
-                    <Input value={redactLabel} onChange={(e) => setRedactLabel(e.target.value)} />
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                      <Label>Cover Color</Label>
+                      <select
+                        value={redactFill}
+                        onChange={(e) => {
+                          setRedactFill(e.target.value);
+                          if (e.target.value === "#FFFFFF") setRedactLabel("");
+                        }}
+                        className="h-9 w-full rounded-md border border-input bg-white px-2 text-xs"
+                      >
+                        <option value="#000000">Black (Redact)</option>
+                        <option value="#FFFFFF">White (White-out)</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label>Label (optional)</Label>
+                      <Input value={redactLabel} onChange={(e) => setRedactLabel(e.target.value)} />
+                    </div>
                   </div>
                   <Button
                     variant="destructive"

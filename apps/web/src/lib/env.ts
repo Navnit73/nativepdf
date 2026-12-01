@@ -1,6 +1,7 @@
 import type { PlanTier } from "./types";
 
 export const env = {
+  siteUrl: (process.env.NEXT_PUBLIC_SITE_URL || "https://nativepdf.com").replace(/\/+$/, ""),
   pdfEngineUrl: process.env.PDF_ENGINE_URL || "http://127.0.0.1:8000",
   internalServiceSecret:
     process.env.INTERNAL_SERVICE_SECRET ||

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" fill="none">
+  <rect width="720" height="380" rx="16" fill="#F8FAFC"/>
+  <rect x="20" y="20" width="680" height="340" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="20" y="20" width="680" height="44" rx="12" fill="#F1F5F9"/>
+  <rect x="20" y="52" width="680" height="12" fill="#F1F5F9"/>
+  <circle cx="44" cy="42" r="5" fill="#CBD5E1"/>
+  <circle cx="62" cy="42" r="5" fill="#CBD5E1"/>
+  <circle cx="80" cy="42" r="5" fill="#CBD5E1"/>
+  <rect x="116" y="30" width="88" height="24" rx="6" fill="#1D4ED8"/>
+  <text x="133" y="46" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="11" font-weight="600">Edit Text</text>
+  <rect x="214" y="30" width="76" height="24" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="230" y="46" fill="#475569" font-family="system-ui, sans-serif" font-size="11" font-weight="500">Paragraph</text>
+  <rect x="300" y="30" width="66" height="24" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="315" y="46" fill="#475569" font-family="system-ui, sans-serif" font-size="11" font-weight="500">Redact</text>
+  <rect x="376" y="30" width="66" height="24" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="394" y="46" fill="#475569" font-family="system-ui, sans-serif" font-size="11" font-weight="500">Pages</text>
+  <rect x="44" y="84" width="420" height="252" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="70" y="110" width="180" height="14" rx="4" fill="#1E293B"/>
+  <rect x="70" y="138" width="356" height="9" rx="3" fill="#CBD5E1"/>
+  <rect x="70" y="156" width="330" height="9" rx="3" fill="#CBD5E1"/>
+  <rect x="64" y="176" width="290" height="32" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="76" y="196" fill="#1E3A8A" font-family="system-ui, sans-serif" font-size="12" font-weight="600">Updated contract terms — font &amp; layout kept</text>
+  <rect x="70" y="222" width="356" height="9" rx="3" fill="#CBD5E1"/>
+  <rect x="70" y="240" width="310" height="9" rx="3" fill="#CBD5E1"/>
+  <rect x="70" y="268" width="140" height="36" rx="6" fill="#F1F5F9" stroke="#E2E8F0"/>
+  <rect x="484" y="84" width="192" height="252" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="500" y="110" fill="#0F172A" font-family="system-ui, sans-serif" font-size="12" font-weight="700">Native Text Stream</text>
+  <text x="500" y="132" fill="#64748B" font-family="system-ui, sans-serif" font-size="10">Font: Auto-matched</text>
+  <rect x="500" y="144" width="160" height="54" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="510" y="164" fill="#0F172A" font-family="system-ui, sans-serif" font-size="10">Updated contract terms</text>
+  <text x="510" y="180" fill="#0F172A" font-family="system-ui, sans-serif" font-size="10">— font &amp; layout kept</text>
+  <rect x="500" y="212" width="74" height="28" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="514" y="230" fill="#334155" font-family="system-ui, sans-serif" font-size="10">11 pt</text>
+  <rect x="586" y="212" width="74" height="28" rx="6" fill="#1E293B" stroke="#CBD5E1"/>
+  <rect x="500" y="256" width="160" height="34" rx="6" fill="#1D4ED8"/>
+  <text x="530" y="277" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="11" font-weight="600">Rewrite PDF Stream</text>
+  <text x="500" y="314" fill="#059669" font-family="system-ui, sans-serif" font-size="10" font-weight="600">✓ Original v0 preserved</text>
+</svg>

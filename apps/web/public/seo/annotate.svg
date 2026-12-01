@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" fill="none">
+  <rect width="720" height="380" rx="16" fill="#F8FAFC"/>
+  <rect x="20" y="20" width="680" height="340" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="20" y="20" width="680" height="44" rx="12" fill="#F1F5F9"/>
+  <rect x="20" y="52" width="680" height="12" fill="#F1F5F9"/>
+  <rect x="44" y="30" width="132" height="24" rx="6" fill="#1D4ED8"/>
+  <text x="58" y="46" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="11" font-weight="600">Sign &amp; Annotate</text>
+  <rect x="44" y="84" width="420" height="252" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="70" y="110" width="210" height="12" rx="3" fill="#1E293B"/>
+  <rect x="70" y="138" width="360" height="10" rx="3" fill="#CBD5E1"/>
+  <rect x="66" y="156" width="300" height="18" rx="4" fill="#FEF08A"/>
+  <rect x="70" y="160" width="290" height="9" rx="3" fill="#334155"/>
+  <rect x="70" y="186" width="340" height="10" rx="3" fill="#CBD5E1"/>
+  <line x1="70" y1="208" x2="290" y2="208" stroke="#2563EB" stroke-width="2.5"/>
+  <rect x="70" y="246" width="220" height="62" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+  <path d="M92 284 C112 256, 128 294, 152 272 C172 254, 190 288, 224 274 C244 266, 256 280, 268 276" stroke="#1E1B4B" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <text x="92" y="300" fill="#6D28D9" font-family="system-ui, sans-serif" font-size="9" font-weight="600">Signed · 2026-12-01</text>
+  <rect x="484" y="84" width="192" height="252" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="500" y="110" fill="#0F172A" font-family="system-ui, sans-serif" font-size="12" font-weight="700">Highlight &amp; Sign Tools</text>
+  <circle cx="514" cy="140" r="10" fill="#FACC15"/>
+  <circle cx="542" cy="140" r="10" fill="#4ADE80"/>
+  <circle cx="570" cy="140" r="10" fill="#60A5FA"/>
+  <circle cx="598" cy="140" r="10" fill="#F472B6"/>
+  <rect x="500" y="168" width="160" height="68" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <path d="M518 208 C536 184, 552 216, 574 198 C594 182, 616 212, 642 198" stroke="#1E293B" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <rect x="500" y="252" width="160" height="34" rx="6" fill="#1D4ED8"/>
+  <text x="530" y="273" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="11" font-weight="600">Embed in PDF</text>
+  <text x="500" y="312" fill="#059669" font-family="system-ui, sans-serif" font-size="10" font-weight="600">✓ Saved directly inside PDF</text>
+</svg>
