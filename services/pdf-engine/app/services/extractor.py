@@ -55,8 +55,18 @@ def _group_chars_into_spans(chars: list[dict[str, Any]], page_num: int) -> list[
     if not chars:
         return []
 
-    # Sort top-to-bottom (quantized line bands), then left-to-right
-    sorted_chars = sorted(chars, key=lambda c: (round(float(c["top"]) / 3.0), float(c["x0"])))
+    # Cluster chars into lines by vertical proximity (no fixed bands, so a char sitting on a
+    # band boundary can no longer jump lines), then order each line left-to-right.
+    lines: list[list[dict[str, Any]]] = []
+    for ch in sorted(chars, key=lambda c: float(c["top"])):
+        tol = max(3.0, float(ch.get("size", 10)) * 0.45)
+        for line in reversed(lines[-4:]):
+            if abs(float(ch["top"]) - float(line[0]["top"])) <= tol:
+                line.append(ch)
+                break
+        else:
+            lines.append([ch])
+    sorted_chars = [c for line in lines for c in sorted(line, key=lambda c: float(c["x0"]))]
 
     groups: list[list[dict[str, Any]]] = []
     current: list[dict[str, Any]] = []
@@ -171,6 +181,7 @@ def extract_structure(
                     )
                 )
 
+            page.flush_cache()  # keeps memory flat on large documents
             pages_out.append(
                 PageStructure(
                     page=pno,

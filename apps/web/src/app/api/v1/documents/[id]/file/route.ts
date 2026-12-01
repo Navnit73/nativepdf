@@ -29,12 +29,13 @@ export async function GET(
       }
     }
 
+    const safeName = guard.document.originalFilename.replace(/[^\w.\- ]+/g, "_");
     const pdfBytes = await loadVersionBytes(targetVersion);
     return new NextResponse(new Uint8Array(pdfBytes), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${guard.document.originalFilename}"`,
+        "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(guard.document.originalFilename)}`,
         "Cache-Control": "no-store",
       },
     });

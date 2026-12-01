@@ -32,18 +32,11 @@ export default function TemplatesAndBulkPage() {
       setTemplates(tList);
       if (!selectedTplId && tList.length > 0) {
         setSelectedTplId(tList[0]._id);
-        const sampleRow: Record<string, string | boolean> = {};
+        const blankRow: Record<string, string | boolean> = {};
         for (const f of tList[0].detectedFields) {
-          sampleRow[f.name] =
-            f.field_type === "checkbox"
-              ? true
-              : f.field_type === "date"
-                ? "2026-12-01"
-                : f.field_type === "email"
-                  ? "alice@acme.com"
-                  : `Sample ${f.label}`;
+          blankRow[f.name] = f.field_type === "checkbox" ? false : "";
         }
-        setRowsJson(JSON.stringify([sampleRow, { ...sampleRow }], null, 2));
+        setRowsJson(JSON.stringify([blankRow], null, 2));
       }
     }
     if (jRes.ok) setJobs((await jRes.json()).jobs ?? []);

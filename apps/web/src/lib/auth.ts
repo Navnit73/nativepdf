@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { promisify } from "node:util";
 import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
 import { getDb, type AppDatabase } from "./db";
@@ -13,16 +14,19 @@ const ROLE_RANK: Record<OrgRole, number> = {
   owner: 4,
 };
 
-export function hashPassword(password: string): string {
+// Async scrypt keeps the event loop free while hashing (scryptSync blocked every request).
+const scrypt = promisify(crypto.scrypt) as (pw: string, salt: string, len: number) => Promise<Buffer>;
+
+export async function hashPassword(password: string): Promise<string> {
   const salt = crypto.randomBytes(16).toString("hex");
-  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
+  const derived = (await scrypt(password, salt, 64)).toString("hex");
   return `${salt}:${derived}`;
 }
 
-export function verifyPassword(password: string, stored: string): boolean {
+export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const [salt, keyHex] = stored.split(":");
   if (!salt || !keyHex) return false;
-  const derived = crypto.scryptSync(password, salt, 64);
+  const derived = await scrypt(password, salt, 64);
   const storedBuf = Buffer.from(keyHex, "hex");
   if (derived.length !== storedBuf.length) return false;
   return crypto.timingSafeEqual(derived, storedBuf);

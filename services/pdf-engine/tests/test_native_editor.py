@@ -203,3 +203,145 @@ def test_native_edit_subsetted_font_fallback_emits_fidelity_warning():
     assert res.status_code == 200
     warnings = res.json()["fidelity_warnings"]
     assert any(w["code"] == "FONT_SUBSTITUTED" for w in warnings)
+
+
+def test_redacting_one_run_does_not_shift_following_text_on_the_same_line():
+    import pikepdf
+
+    pdf = pikepdf.new()
+    page = pdf.add_blank_page(page_size=(300, 200))
+    page.Resources = pikepdf.Dictionary(
+        Font=pikepdf.Dictionary(F1=pikepdf.Dictionary(Type=pikepdf.Name.Font, Subtype=pikepdf.Name.Type1, BaseFont=pikepdf.Name.Helvetica))
+    )
+    page.Contents = pdf.make_stream(b"BT /F1 12 Tf 20 100 Td (SECRET) Tj ( visible) Tj ET")
+    buf = io.BytesIO()
+    pdf.save(buf)
+    original = buf.getvalue()
+
+    with pdfplumber.open(io.BytesIO(original)) as d:
+        x_before = next(c["x0"] for c in d.pages[0].chars if c["text"] == "v")
+        top = d.pages[0].chars[0]["top"]
+
+    op = {"operations": [{"type": "redact", "page": 1, "bbox": {"x0": 15, "y0": top - 2, "x1": 20 + 40, "y1": top + 14}}]}
+    res = client.post(
+        "/api/v1/edit/native",
+        headers=AUTH_HEADERS,
+        files={"file": ("doc.pdf", original, "application/pdf")},
+        data={"operations": json.dumps(op)},
+    )
+    assert res.status_code == 200
+    out = base64.b64decode(res.json()["pdf_base64"])
+    with pdfplumber.open(io.BytesIO(out)) as d:
+        text = "".join(c["text"] for c in d.pages[0].chars)
+        x_after = next(c["x0"] for c in d.pages[0].chars if c["text"] == "v")
+    assert "SECRET" not in text
+    assert abs(x_after - x_before) < 8.0  # approximate: advance is estimated, not exact glyph widths
+
+
+def test_longer_replacement_keeps_serif_font_and_does_not_collide_with_neighbours():
+    from reportlab.pdfgen import canvas as rl_canvas
+
+    buf = io.BytesIO()
+    c = rl_canvas.Canvas(buf, pagesize=(400, 100))
+    c.setFont("Times-Roman", 10)
+    c.drawString(20, 50, "linkedin.com/Navnit")
+    c.drawString(20 + c.stringWidth("linkedin.com/Navnit", "Times-Roman", 10) + 6, 50, "|")
+    c.drawString(20 + c.stringWidth("linkedin.com/Navnit", "Times-Roman", 10) + 18, 50, "github.com/Navnit73")
+    c.save()
+    original = buf.getvalue()
+
+    span = _find_span(original, "linkedin")
+    op = {"operations": [{"type": "replace_text", "page": 1, "bbox": span["bbox"], "new_text": "linkedin.com/Navnit6789012"}]}
+    res = client.post(
+        "/api/v1/edit/native",
+        headers=AUTH_HEADERS,
+        files={"file": ("doc.pdf", original, "application/pdf")},
+        data={"operations": json.dumps(op)},
+    )
+    assert res.status_code == 200, res.text
+    out = base64.b64decode(res.json()["pdf_base64"])
+    with pdfplumber.open(io.BytesIO(out)) as d:
+        chars = [ch for ch in d.pages[0].chars if ch["text"].strip()]
+    new = [ch for ch in chars if ch["x0"] < span["bbox"]["x0"] + 200 and "Times" in ch["fontname"]]
+    assert new, f"expected Times-family font, got {sorted({ch['fontname'] for ch in chars})}"
+    ordered = sorted(chars, key=lambda ch: ch["x0"])
+    for a, b in zip(ordered, ordered[1:]):
+        assert b["x0"] >= a["x1"] - 0.6, f"{a['text']!r} overlaps {b['text']!r}"
+
+
+def test_font_resolution_prefers_serif_for_latex_and_flagged_fonts():
+    from app.services.native_editor import resolve_reportlab_font as r
+
+    assert r("ABCDEF+CMR10") == "Times-Roman"
+    assert r("ABCDEF+CMBX10") == "Times-Bold"
+    assert r("ABCDEF+CMTI10") == "Times-Italic"
+    assert r("ABCDEF+Unknown", descriptor_flags=2) == "Times-Roman"  # FontDescriptor says serif
+    assert r("ABCDEF+Unknown", descriptor_flags=1) == "Courier"  # fixed pitch
+    assert r("ABCDEF+Arial") == "Helvetica"
+
+
+def _simple_pdf(content: bytes, rotate: int = 0, form_text: bool = False, link: bool = False) -> bytes:
+    import pikepdf
+
+    pdf = pikepdf.new()
+    page = pdf.add_blank_page(page_size=(300, 200))
+    font = pikepdf.Dictionary(Type=pikepdf.Name.Font, Subtype=pikepdf.Name.Type1, BaseFont=pikepdf.Name.Helvetica)
+    res = pikepdf.Dictionary(Font=pikepdf.Dictionary(F1=font))
+    if form_text:  # text living inside a Form XObject: not in the page's own content stream
+        form = pdf.make_stream(b"BT /F1 12 Tf 20 100 Td (HIDDEN) Tj ET")
+        form.Type, form.Subtype = pikepdf.Name.XObject, pikepdf.Name.Form
+        form.BBox = [0, 0, 300, 200]
+        form.Resources = pikepdf.Dictionary(Font=pikepdf.Dictionary(F1=font))
+        res["/XObject"] = pikepdf.Dictionary(Fm1=form)
+        content += b" /Fm1 Do"
+    page.Resources = res
+    page.Contents = pdf.make_stream(content)
+    if rotate:
+        page.Rotate = rotate
+    if link:
+        page.Annots = pikepdf.Array([pdf.make_indirect(pikepdf.Dictionary(
+            Type=pikepdf.Name.Annot, Subtype=pikepdf.Name.Link, Rect=[15, 95, 120, 115],
+            A=pikepdf.Dictionary(S=pikepdf.Name.URI, URI=pikepdf.String("https://secret.example/")),
+        ))])
+    buf = io.BytesIO()
+    pdf.save(buf)
+    return buf.getvalue()
+
+
+def _edit(pdf_bytes: bytes, op: dict):
+    return client.post(
+        "/api/v1/edit/native",
+        headers=AUTH_HEADERS,
+        files={"file": ("doc.pdf", pdf_bytes, "application/pdf")},
+        data={"operations": json.dumps({"operations": [op]})},
+    )
+
+
+def test_rotated_pages_are_refused_instead_of_drawn_in_the_wrong_place():
+    res = _edit(_simple_pdf(b"BT /F1 12 Tf 20 100 Td (Hello) Tj ET", rotate=90),
+                {"type": "redact", "page": 1, "bbox": {"x0": 10, "y0": 10, "x1": 80, "y1": 40}})
+    assert res.status_code == 422
+    assert res.json()["error"]["code"] == "ROTATED_PAGE_UNSUPPORTED"
+
+
+def test_redaction_reports_text_that_survives_inside_a_form_xobject():
+    pdf = _simple_pdf(b"BT /F1 12 Tf 20 50 Td (Visible) Tj ET", form_text=True)
+    with pdfplumber.open(io.BytesIO(pdf)) as d:
+        top = next(c["top"] for c in d.pages[0].chars if c["text"] == "H")
+    res = _edit(pdf, {"type": "redact", "page": 1, "bbox": {"x0": 10, "y0": top - 3, "x1": 120, "y1": top + 15}})
+    assert res.status_code == 200
+    codes = [w["code"] for w in res.json()["fidelity_warnings"]]
+    assert "TEXT_STILL_PRESENT" in codes
+
+
+def test_redaction_drops_link_under_it_and_clean_redaction_has_no_error_warning():
+    pdf = _simple_pdf(b"BT /F1 12 Tf 20 100 Td (Click here) Tj ET", link=True)
+    with pdfplumber.open(io.BytesIO(pdf)) as d:
+        top = d.pages[0].chars[0]["top"]
+    res = _edit(pdf, {"type": "redact", "page": 1, "bbox": {"x0": 10, "y0": top - 3, "x1": 120, "y1": top + 15}})
+    assert res.status_code == 200
+    assert not [w for w in res.json()["fidelity_warnings"] if w["severity"] == "error"]
+    out = base64.b64decode(res.json()["pdf_base64"])
+    import pikepdf
+    with pikepdf.open(io.BytesIO(out)) as p:
+        assert "/Annots" not in p.pages[0] or len(p.pages[0].Annots) == 0

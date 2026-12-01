@@ -6,7 +6,7 @@ import { handleRouteError, jsonError } from "@/lib/http";
 
 const LoginSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(1),
+  password: z.string().min(1).max(128),
 });
 
 export async function POST(req: NextRequest) {
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
     const db = getDb();
     const email = body.data.email.trim().toLowerCase();
     const user = await db.users.findOne({ email });
-    if (!user || !verifyPassword(body.data.password, user.passwordHash)) {
+    if (!user || !(await verifyPassword(body.data.password, user.passwordHash))) {
       return jsonError(401, "INVALID_CREDENTIALS", "Invalid email or password.");
     }
 
@@ -33,10 +33,13 @@ export async function POST(req: NextRequest) {
         subscriptionStatus: user.subscriptionStatus,
       },
     });
+    const isHttps =
+      req.nextUrl.protocol === "https:" ||
+      req.headers.get("x-forwarded-proto") === "https";
     res.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
+      secure: isHttps,
       path: "/",
       maxAge: 60 * 60 * 24 * 14,
     });

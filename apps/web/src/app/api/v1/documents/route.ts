@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { recordAuditLog, recordUsageAndCheckQuota } from "@/lib/audit";
 import { assertWorkspaceAccess } from "@/lib/auth";
@@ -46,48 +44,16 @@ export async function POST(req: NextRequest) {
     const guard = await requireAuth(req);
     if ("error" in guard) return guard.error;
 
-    const contentType = req.headers.get("content-type") || "";
-    let pdfBytes: Buffer;
-    let filename = "document.pdf";
-    let title = "";
-    let orgId = "";
-    let password = "";
-
-    if (contentType.includes("application/json")) {
-      // Allow 1-click loading of built-in demo PDFs from /public/samples/
-      const body = (await req.json()) as {
-        sampleName?: string;
-        title?: string;
-        orgId?: string;
-      };
-      const allowedSamples: Record<string, { file: string; label: string }> = {
-        "native-invoice": { file: "native-invoice.pdf", label: "Acme Global Invoice (Native)" },
-        "interactive-acroform": { file: "interactive-acroform.pdf", label: "Employee Onboarding (AcroForm)" },
-        "flat-visitor-form": { file: "flat-visitor-form.pdf", label: "Visitor Access Form (Non-Interactive)" },
-        "scanned-contract": { file: "scanned-contract.pdf", label: "Scanned Contract Notice (OCR)" },
-        "xfa-sample": { file: "xfa-sample.pdf", label: "Legacy XFA Form (Diagnostic)" },
-      };
-      const pick = body.sampleName ? allowedSamples[body.sampleName] : undefined;
-      if (!pick) {
-        return jsonError(400, "INVALID_SAMPLE", "Unknown sample PDF name.");
-      }
-      const samplePath = path.join(process.cwd(), "public", "samples", pick.file);
-      pdfBytes = fs.readFileSync(samplePath);
-      filename = pick.file;
-      title = body.title || pick.label;
-      orgId = body.orgId || "";
-    } else {
-      const form = await req.formData();
-      const file = form.get("file");
-      if (!(file instanceof File)) {
-        return jsonError(400, "FILE_REQUIRED", "A PDF file upload is required.");
-      }
-      orgId = String(form.get("orgId") || "");
-      title = String(form.get("title") || file.name.replace(/\.pdf$/i, "") || "Untitled PDF");
-      password = String(form.get("password") || "");
-      filename = file.name || "document.pdf";
-      pdfBytes = Buffer.from(await file.arrayBuffer());
+    const form = await req.formData().catch(() => null);
+    const file = form?.get("file");
+    if (!(file instanceof File)) {
+      return jsonError(400, "FILE_REQUIRED", "A PDF file upload is required.");
     }
+    const orgId = String(form?.get("orgId") || "");
+    const title = String(form?.get("title") || file.name.replace(/\.pdf$/i, "") || "Untitled PDF");
+    const password = String(form?.get("password") || "");
+    const filename = file.name || "document.pdf";
+    const pdfBytes = Buffer.from(await file.arrayBuffer());
 
     const workspaceType = orgId || guard.auth.kind === "apikey" ? "organization" : "personal";
     const workspaceId =
@@ -141,7 +107,7 @@ export async function POST(req: NextRequest) {
       originalFilename: filename,
       pdfBytes,
       diagnostics,
-      retentionDays: org?.retentionDays ?? null,
+      retentionDays: org?.retentionDays ?? (guard.auth.user?.isGuest ? 1 : null),
     });
 
     if (workspaceType === "organization") {

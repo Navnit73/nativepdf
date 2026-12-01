@@ -4,6 +4,7 @@ import base64
 import hashlib
 import io
 import math
+from collections import Counter
 import re
 from typing import Any
 
@@ -26,6 +27,7 @@ from app.models.schemas import (
     TrueRedactOp,
 )
 from app.services.extractor import color_tuple_to_hex
+from app.services.geometry import page_box, require_unrotated
 from app.services.validator import PdfEngineError, validate_upload_bytes
 
 Matrix = tuple[float, float, float, float, float, float]
@@ -83,15 +85,25 @@ def resolve_reportlab_font(
     is_subset: bool = False,
     page: int = 1,
     warnings: list[FidelityWarning] | None = None,
+    descriptor_flags: int | None = None,
 ) -> str:
     raw = font_name or "Helvetica"
     clean = _SUBSET_RE.sub("", raw)
     lower = clean.lower()
 
-    bold = is_bold or any(k in lower for k in ("bold", "black", "heavy", "semibold", "demi"))
-    italic = is_italic or any(k in lower for k in ("italic", "oblique", "slant"))
+    bold = is_bold or any(k in lower for k in ("bold", "black", "heavy", "semibold", "demi", "cmbx", "lmroman10-bold"))
+    italic = is_italic or any(k in lower for k in ("italic", "oblique", "slant", "cmti", "cmsl", "cmbxti"))
 
-    if "courier" in lower or "mono" in lower or "consolas" in lower:
+    # FontDescriptor /Flags: bit1 = fixed pitch, bit2 = serif. Authoritative when the PDF provides it.
+    flag_mono = bool(descriptor_flags and descriptor_flags & 1)
+    flag_serif = bool(descriptor_flags and descriptor_flags & 2)
+    name_serif = any(
+        k in lower
+        for k in ("times", "serif", "georgia", "garamond", "palatino", "minion", "cambria", "charter", "book",
+                  "cmr", "cmbx", "cmti", "cmsl", "lmroman", "lmr", "latinmodern", "nimbusrom")
+    ) and "sans" not in lower
+
+    if "courier" in lower or "mono" in lower or "consolas" in lower or flag_mono:
         base = "Courier"
         resolved = (
             "Courier-BoldOblique" if (bold and italic)
@@ -99,7 +111,7 @@ def resolve_reportlab_font(
             else "Courier-Oblique" if italic
             else "Courier"
         )
-    elif "times" in lower or "serif" in lower or "georgia" in lower or "garamond" in lower:
+    elif name_serif or flag_serif:
         base = "Times"
         resolved = (
             "Times-BoldItalic" if (bold and italic)
@@ -131,6 +143,108 @@ def resolve_reportlab_font(
             )
         )
     return resolved
+
+
+def _page_font_flags(page: pikepdf.Page) -> dict[str, int]:
+    """Map base-font name (as pdfplumber reports it) -> FontDescriptor flags for one page."""
+    out: dict[str, int] = {}
+    try:
+        fonts = page.Resources.get("/Font")
+        if fonts is None:
+            return out
+        for _, f in fonts.items():
+            base = str(f.get("/BaseFont", "")).lstrip("/")
+            desc = f.get("/FontDescriptor")
+            if desc is None and "/DescendantFonts" in f:
+                desc = f.DescendantFonts[0].get("/FontDescriptor")
+            if base and desc is not None and "/Flags" in desc:
+                out[base] = int(desc.Flags)
+    except Exception:
+        pass
+    return out
+
+
+def _free_right_edge(chars: list[dict[str, Any]], bbox: BBox, page_w: float) -> float:
+    """x where the next visible character on the same line begins (minus a small gap)."""
+    xs = [
+        float(c["x0"])
+        for c in chars
+        if str(c.get("text", "")).strip()
+        and float(c["x0"]) >= bbox.x1 - 0.5
+        and float(c["top"]) < bbox.y1
+        and float(c["bottom"]) > bbox.y0
+    ]
+    return (min(xs) - 3.0) if xs else page_w - 10.0
+
+
+def _handle_links(page: pikepdf.Page, ops: list, page_h: float, mx0: float, my0: float, pno: int,
+                  warnings: list[FidelityWarning]) -> None:
+    """Hyperlinks live outside the content stream. Redaction must drop a link under it (its URL would leak);
+    a text replacement keeps the old target, so tell the user."""
+    annots = page.obj.get("/Annots")
+    if annots is None:
+        return
+    keep, dropped_for_text = [], 0
+    for a in annots:
+        try:
+            if a.get("/Subtype") != pikepdf.Name("/Link"):
+                keep.append(a)
+                continue
+            r = [float(v) for v in a.Rect]
+            box = (min(r[0], r[2]) - mx0, page_h - (max(r[1], r[3]) - my0), max(r[0], r[2]) - mx0, page_h - (min(r[1], r[3]) - my0))
+            hit = [op for op in ops if _bbox_intersects(box, op.bbox, tol=0.5)]
+            if any(isinstance(op, TrueRedactOp) for op in hit):
+                continue  # drop: the link target would otherwise survive the redaction
+            if hit:
+                dropped_for_text += 1
+            keep.append(a)
+        except Exception:
+            keep.append(a)
+    if len(keep) != len(annots):
+        page.obj["/Annots"] = pikepdf.Array(keep)
+    if dropped_for_text:
+        warnings.append(FidelityWarning(
+            code="LINK_NOT_UPDATED",
+            message="The edited text is a clickable link. The link still points to its original address.",
+            page=pno, severity="warning"))
+
+
+def _verify_edits(raw: bytes, page_chars: dict[int, list[dict[str, Any]]], ops_by_page: dict[int, list],
+                  warnings: list[FidelityWarning]) -> None:
+    """Re-read the saved file and confirm that text under redactions is really gone and nothing else vanished."""
+    with pdfplumber.open(io.BytesIO(raw)) as doc:
+        for pno, ops in ops_by_page.items():
+            boxes = [op.bbox for op in ops]
+
+            def inside(c: dict[str, Any], tol: float = 1.5) -> bool:
+                cx, cy = (float(c["x0"]) + float(c["x1"])) / 2, (float(c["top"]) + float(c["bottom"])) / 2
+                return any(b.x0 - tol <= cx <= b.x1 + tol and b.y0 - tol <= cy <= b.y1 + tol for b in boxes)
+
+            out_chars = [c for c in doc.pages[pno - 1].chars if str(c.get("text", "")).strip()]
+            allowed = Counter(
+                ch for op in ops for ch in (getattr(op, "new_text", "") or getattr(op, "label", "") or "") if ch.strip()
+            )
+            left = Counter(c["text"] for c in out_chars if inside(c)) - allowed
+            if sum(left.values()):
+                has_redact = any(isinstance(op, TrueRedactOp) for op in ops)
+                warnings.append(FidelityWarning(
+                    code="TEXT_STILL_PRESENT" if has_redact else "ORIGINAL_TEXT_REMAINS",
+                    message=(
+                        f"{sum(left.values())} character(s) under the edited area are still in the file "
+                        "(for example text inside an embedded form). Do not rely on this redaction for sensitive data."
+                        if has_redact else
+                        f"{sum(left.values())} character(s) of the original text may still show under the edit."
+                    ),
+                    page=pno, severity="error" if has_redact else "warning"))
+
+            before = Counter(c["text"] for c in page_chars.get(pno, []) if str(c.get("text", "")).strip() and not inside(c))
+            after = Counter(c["text"] for c in out_chars if not inside(c))
+            lost = sum((before - after).values())
+            if lost:
+                warnings.append(FidelityWarning(
+                    code="NEIGHBOUR_TEXT_REMOVED",
+                    message=f"{lost} character(s) outside the edited area were removed too, because they share a text run with it. Check this page and undo if needed.",
+                    page=pno, severity="warning"))
 
 
 def _extract_op_text(operands: list[Any], op_name: str) -> str:
@@ -237,7 +351,11 @@ def _strip_content_stream_regions(
             eff_size = max(4.0, font_size * scale_y)
 
             text_str = _extract_op_text(operands, op_name)
-            est_w = max(eff_size * 0.5, len(text_str) * eff_size * 0.52 * (scale_x / max(scale_y, 0.01)))
+            # Helvetica metrics are a much closer proxy than a flat per-char constant (wide caps, narrow "i").
+            est_w = max(
+                eff_size * 0.5,
+                pdfmetrics.stringWidth(text_str, "Helvetica", eff_size) * (scale_x / max(scale_y, 0.01)),
+            )
 
             # Convert PDF user-space bottom-left -> top-left page coords
             run_x0 = ux - mx0
@@ -247,15 +365,22 @@ def _strip_content_stream_regions(
             run_y1 = baseline_top + eff_size * 0.25
 
             hit = any(_bbox_intersects((run_x0, run_y0, run_x1, run_y1), box, tol=2.5) for box in removal_boxes)
+            advance = est_w / max(scale_x, 0.01)
             if hit:
                 removed_count += 1
                 if op_name in ("'", '"'):
                     # Preserve line movement without rendering text
                     new_instructions.append(([], pikepdf.Operator("T*")))
+                else:
+                    # Replace the run with a pure kerning move so later runs keep their position.
+                    # shortcut: width is estimated (no font metrics), upgrade to real glyph widths.
+                    shift = -advance / max(font_size, 0.01) * 1000.0
+                    new_instructions.append(([pikepdf.Array([shift])], pikepdf.Operator("TJ")))
+                tm = _mat_mul((1.0, 0.0, 0.0, 1.0, advance, 0.0), tm)
                 continue
 
             # Advance text matrix horizontally for subsequent Tj in the same BT block
-            tm = _mat_mul((1.0, 0.0, 0.0, 1.0, est_w / max(scale_x, 0.01), 0.0), tm)
+            tm = _mat_mul((1.0, 0.0, 0.0, 1.0, advance, 0.0), tm)
             new_instructions.append((operands, operator))
             continue
 
@@ -385,12 +510,22 @@ def apply_native_edits(pdf_bytes: bytes, req: NativeEditRequest) -> PdfMutationR
     ops_by_page: dict[int, list] = {}
     for op in req.operations:
         ops_by_page.setdefault(op.page, []).append(op)
+        new_text = getattr(op, "new_text", "") or ""
+        if any(ord(ch) > 255 for ch in new_text):
+            warnings.append(
+                FidelityWarning(
+                    code="UNSUPPORTED_GLYPHS",
+                    message="Replacement text contains characters outside Latin-1 that the built-in PDF fonts cannot draw; they may render as blanks.",
+                    page=op.page,
+                    severity="warning",
+                )
+            )
 
     with pikepdf.open(io.BytesIO(pdf_bytes)) as pdf:
         for pno, page_ops in ops_by_page.items():
             page = pdf.pages[pno - 1]
-            mb = [float(v) for v in page.mediabox]
-            mx0, my0, mx1, my1 = mb[0], mb[1], mb[2], mb[3]
+            mx0, my0, mx1, my1 = page_box(page)
+            require_unrotated(page, pno)
             page_w, page_h = mx1 - mx0, my1 - my0
 
             # 1. Strip text operators from PDF content stream for text/paragraph/redaction ops
@@ -399,6 +534,7 @@ def apply_native_edits(pdf_bytes: bytes, req: NativeEditRequest) -> PdfMutationR
                 if isinstance(op, (NativeTextReplaceOp, NativeParagraphReplaceOp, TrueRedactOp))
             ]
             _strip_content_stream_regions(pdf, page, removal_boxes, page_w, page_h, mx0, my0)
+            _handle_links(page, page_ops, page_h, mx0, my0, pno, warnings)
 
             # 2. Permanently scrub raster pixels under redactions
             redactions = [op for op in page_ops if isinstance(op, TrueRedactOp)]
@@ -409,6 +545,7 @@ def apply_native_edits(pdf_bytes: bytes, req: NativeEditRequest) -> PdfMutationR
             c = canvas.Canvas(overlay_buf, pagesize=(page_w, page_h))
             drew_anything = False
 
+            font_flags = _page_font_flags(page)
             for op in page_ops:
                 if isinstance(op, NativeTextReplaceOp):
                     orig_font, orig_size, orig_color, is_subset = _sample_style_from_chars(
@@ -418,8 +555,28 @@ def apply_native_edits(pdf_bytes: bytes, req: NativeEditRequest) -> PdfMutationR
                     font_sz = op.font_size or (orig_size if op.preserve_style else 11.0)
                     color_hex = op.color_hex or (orig_color if op.preserve_style else "#111827")
                     rl_font = resolve_reportlab_font(
-                        font_src, is_subset=is_subset, page=pno, warnings=warnings
+                        font_src,
+                        is_subset=is_subset,
+                        page=pno,
+                        warnings=warnings,
+                        descriptor_flags=font_flags.get(font_src or ""),
                     )
+                    # Fit the new text into the free space before the next item on the line,
+                    # so a longer replacement can't collide with its neighbours.
+                    avail = _free_right_edge(page_chars.get(pno, []), op.bbox, page_w) - op.bbox.x0
+                    text_w = pdfmetrics.stringWidth(op.new_text, rl_font, font_sz)
+                    if text_w > avail > 0:
+                        fitted = max(font_sz * 0.6, font_sz * avail / text_w)
+                        font_sz = round(fitted, 2)
+                        if pdfmetrics.stringWidth(op.new_text, rl_font, font_sz) > avail + 0.5:
+                            warnings.append(
+                                FidelityWarning(
+                                    code="TEXT_OVERFLOW",
+                                    message="The new text is longer than the space available on its line and may touch nearby text. Shorten it or use Paragraph mode.",
+                                    page=pno,
+                                    severity="warning",
+                                )
+                            )
                     c.setFont(rl_font, font_sz)
                     c.setFillColor(colors.HexColor(color_hex))
                     baseline_y = (page_h - op.bbox.y1) + font_sz * 0.22
@@ -488,11 +645,12 @@ def apply_native_edits(pdf_bytes: bytes, req: NativeEditRequest) -> PdfMutationR
         pdf.save(out_buf)
         raw = out_buf.getvalue()
 
+    _verify_edits(raw, page_chars, ops_by_page, warnings)
     return PdfMutationResponse(
         pdf_base64=base64.b64encode(raw).decode("ascii"),
         sha256=hashlib.sha256(raw).hexdigest(),
         size_bytes=len(raw),
-        page_count=len(pikepdf.open(io.BytesIO(raw)).pages),
+        page_count=total_pages,
         applied_operations=len(req.operations),
         fidelity_warnings=warnings,
     )

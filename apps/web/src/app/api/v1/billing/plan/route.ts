@@ -24,9 +24,18 @@ export async function POST(req: NextRequest) {
       return jsonError(403, "SESSION_REQUIRED", "Plan changes require an interactive user session.");
     }
 
+    if (guard.auth.user.isGuest) {
+      return jsonError(403, "GUEST_NOT_ALLOWED", "Create a free account to change plans.");
+    }
+
     const parsed = PlanChangeSchema.safeParse(await req.json());
     if (!parsed.success) {
       return jsonError(400, "VALIDATION_ERROR", "Invalid plan selection.");
+    }
+
+    // No payment provider is wired up yet: outside local dev, only downgrading to free is allowed.
+    if (process.env.NODE_ENV === "production" && parsed.data.plan !== "free") {
+      return jsonError(402, "PAYMENT_REQUIRED", "Paid plans require checkout, which is not enabled yet.");
     }
 
     const db = getDb();

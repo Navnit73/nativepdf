@@ -45,6 +45,10 @@ export async function POST(req: NextRequest) {
       return jsonError(403, "SESSION_REQUIRED", "Creating an organization requires an interactive user session.");
     }
 
+    if (guard.auth.user.isGuest) {
+      return jsonError(403, "GUEST_NOT_ALLOWED", "Create a free account to create an organization.");
+    }
+
     const parsed = CreateOrgSchema.safeParse(await req.json());
     if (!parsed.success) {
       return jsonError(400, "VALIDATION_ERROR", "Invalid organization payload.", parsed.error.flatten());

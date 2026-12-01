@@ -99,7 +99,7 @@ export function PdfStudio({ documentId }: { documentId: string }) {
   const [annotType, setAnnotType] = useState<
     "highlight" | "underline" | "rectangle" | "sticky_note" | "text_callout" | "signature"
   >("highlight");
-  const [annotText, setAnnotText] = useState("Approved by Legal");
+  const [annotText, setAnnotText] = useState("");
   const [annotColor, setAnnotColor] = useState("#FACC15");
   const [sigDataUrl, setSigDataUrl] = useState("");
   const [typedSig, setTypedSig] = useState("");
@@ -112,9 +112,13 @@ export function PdfStudio({ documentId }: { documentId: string }) {
 
   const loadDocumentAndStructure = useCallback(async () => {
     setErrorMsg("");
-    const res = await fetch(`/api/v1/documents/${documentId}`, { cache: "no-store" });
-    if (res.status === 401) {
-      router.replace("/");
+    const [res, stRes] = await Promise.all([
+      fetch(`/api/v1/documents/${documentId}`, { cache: "no-store" }),
+      fetch(`/api/v1/documents/${documentId}/structure`, { cache: "no-store" }),
+    ]);
+    if (res.status === 401 || res.status === 403 || res.status === 404) {
+      // Not signed in as this document's owner (e.g. expired guest session): back to the start.
+      router.replace("/dashboard");
       return;
     }
     if (!res.ok) {
@@ -127,8 +131,6 @@ export function PdfStudio({ documentId }: { documentId: string }) {
     setCanUndo(Boolean(data.canUndo));
     setCanRedo(Boolean(data.canRedo));
 
-    // Fetch extracted structure from Python engine
-    const stRes = await fetch(`/api/v1/documents/${documentId}/structure`, { cache: "no-store" });
     if (stRes.ok) {
       const stData = (await stRes.json()) as ExtractStructureResponse;
       setStructure(stData);
@@ -161,6 +163,32 @@ export function PdfStudio({ documentId }: { documentId: string }) {
       setBusy(false);
     }
   };
+
+  // Keyboard shortcuts: Cmd/Ctrl+Z undo, Cmd/Ctrl+Shift+Z or Ctrl+Y redo, Esc clears selection.
+  // Ignored while typing in a field so text editing keeps native undo.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      const mod = e.metaKey || e.ctrlKey;
+      const k = e.key.toLowerCase();
+      if (mod && k === "z" && !e.shiftKey && canUndo && !busy) {
+        e.preventDefault();
+        void handleUndoRedo("undo");
+      } else if (mod && ((k === "z" && e.shiftKey) || k === "y") && canRedo && !busy) {
+        e.preventDefault();
+        void handleUndoRedo("redo");
+      } else if (e.key === "Escape") {
+        setSelectedSpan(null);
+        setSelectedImage(null);
+        setSelectedOcr(null);
+        setSelectedFieldId(null);
+        setDrawnRect(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }); // re-bound each render so handlers see current state
 
   // --- Engine 1 Handlers ---
   const handleApplyNativeText = async () => {
@@ -267,8 +295,12 @@ export function PdfStudio({ documentId }: { documentId: string }) {
         return;
       }
       setDrawnRect(null);
+      const warns: FidelityWarning[] = data.fidelity_warnings ?? [];
+      setLastWarnings(warns);
       setStatusMsg(
-        `True redaction committed (v${data.document.currentVersionNumber}): intersecting text tokens & image pixels permanently removed.`
+        warns.some((w) => w.severity === "error")
+          ? `Redaction applied (v${data.document.currentVersionNumber}) — but some hidden text could not be removed. See the warning below.`
+          : `Redaction applied (v${data.document.currentVersionNumber}): the covered text and image pixels were removed from the file.`
       );
       await loadDocumentAndStructure();
     } finally {
@@ -306,7 +338,8 @@ export function PdfStudio({ documentId }: { documentId: string }) {
         return;
       }
       setSelectedImage(null);
-      setStatusMsg(`Image replaced cleanly (v${data.document.currentVersionNumber}).`);
+      setLastWarnings(data.fidelity_warnings ?? []);
+      setStatusMsg(`Image replaced (v${data.document.currentVersionNumber}).`);
       await loadDocumentAndStructure();
     } finally {
       setBusy(false);
@@ -600,7 +633,7 @@ export function PdfStudio({ documentId }: { documentId: string }) {
             size="icon"
             disabled={!canUndo || busy}
             onClick={() => void handleUndoRedo("undo")}
-            title="Undo"
+            title="Undo (Ctrl/Cmd+Z)"
           >
             <Undo2 className="h-3.5 w-3.5" />
           </Button>
@@ -609,7 +642,7 @@ export function PdfStudio({ documentId }: { documentId: string }) {
             size="icon"
             disabled={!canRedo || busy}
             onClick={() => void handleUndoRedo("redo")}
-            title="Redo"
+            title="Redo (Ctrl/Cmd+Shift+Z)"
           >
             <Redo2 className="h-3.5 w-3.5" />
           </Button>
@@ -754,6 +787,26 @@ export function PdfStudio({ documentId }: { documentId: string }) {
               </button>
             </div>
           )}
+
+          {lastWarnings
+            .filter((w) => w.severity !== "info" && w.code !== "FONT_SUBSTITUTED")
+            .map((w, i) => (
+              <div
+                key={`${w.code}-${i}`}
+                role="alert"
+                className={`max-w-2xl w-full rounded-md border px-3.5 py-2 text-xs flex items-start gap-2 ${
+                  w.severity === "error"
+                    ? "border-red-300 bg-red-50 text-red-900"
+                    : "border-amber-300 bg-amber-50 text-amber-900"
+                }`}
+              >
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-px" />
+                <span>
+                  {w.page ? `Page ${w.page}: ` : ""}
+                  {w.message}
+                </span>
+              </div>
+            ))}
 
           {errorMsg && (
             <div className="max-w-2xl w-full rounded-md border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-800 flex items-center gap-2">
@@ -1316,7 +1369,7 @@ export function PdfStudio({ documentId }: { documentId: string }) {
                   <div className="space-y-1">
                     <Label>Or Typed Italic Signature</Label>
                     <Input
-                      placeholder="Alex Rivera"
+                      placeholder="Full name"
                       value={typedSig}
                       onChange={(e) => setTypedSig(e.target.value)}
                     />
@@ -1336,7 +1389,7 @@ export function PdfStudio({ documentId }: { documentId: string }) {
                   {(annotType === "sticky_note" || annotType === "text_callout") && (
                     <div className="space-y-1">
                       <Label>Note Text</Label>
-                      <Textarea value={annotText} onChange={(e) => setAnnotText(e.target.value)} />
+                      <Textarea value={annotText} placeholder="Note text" onChange={(e) => setAnnotText(e.target.value)} />
                     </div>
                   )}
                 </>

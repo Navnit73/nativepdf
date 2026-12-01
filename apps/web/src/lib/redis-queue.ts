@@ -56,6 +56,9 @@ export async function checkRateLimit(
     }
   }
 
+  if (memoryWindows.size > 5000) {
+    for (const [k, v] of memoryWindows) if (v[v.length - 1] <= now - windowMs) memoryWindows.delete(k);
+  }
   const hits = (memoryWindows.get(key) || []).filter((ts) => ts > now - windowMs);
   hits.push(now);
   memoryWindows.set(key, hits);

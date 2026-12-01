@@ -104,9 +104,11 @@ export async function commitDocumentMutation(
   const db = deps.db ?? getDb();
   const storage = deps.storage ?? getStorage();
 
-  const existingVersions = await db.documentVersions.findMany({ documentId: params.document._id });
-  const nextVersionNumber =
-    existingVersions.reduce((max, v) => Math.max(max, v.versionNumber), 0) + 1;
+  const [latest] = await db.documentVersions.findMany(
+    { documentId: params.document._id },
+    { sort: { versionNumber: -1 }, limit: 1 }
+  );
+  const nextVersionNumber = (latest?.versionNumber ?? 0) + 1;
 
   // Truncate redo branch if user edited after undoing
   if (params.document.cursorSeq < params.document.maxSeq) {
@@ -247,6 +249,15 @@ export async function purgeExpiredDocuments(
     await db.editOperations.deleteMany((op) => op.documentId === doc._id, { documentId: doc._id });
     await db.documents.deleteOne({ _id: doc._id });
     purgedDocuments++;
+  }
+
+  // Drop guest accounts older than a session lifetime that no longer own any document.
+  const cutoff = new Date(now - 14 * 86_400_000).toISOString();
+  const staleGuests = await db.users.findMany({});
+  for (const u of staleGuests) {
+    if (!u.isGuest || u.createdAt > cutoff) continue;
+    if (await db.documents.findOne({ workspaceType: "personal", workspaceId: u._id })) continue;
+    await db.users.deleteOne({ _id: u._id });
   }
   return { purgedDocuments, purgedVersions };
 }

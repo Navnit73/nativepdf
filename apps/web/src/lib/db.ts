@@ -48,11 +48,17 @@ class LocalJsonCollection<T extends WithId> implements CollectionRepo<T> {
     this.filePath = path.join(dir, `${name}.json`);
   }
 
+  private cache: { stamp: string; items: T[] } | null = null;
+
+  // Re-parse only when the file changed (mtime+size): avoids a full read+parse on every query.
   private readAll(): T[] {
-    if (!fs.existsSync(this.filePath)) return [];
     try {
-      const raw = fs.readFileSync(this.filePath, "utf-8");
-      return JSON.parse(raw) as T[];
+      const st = fs.statSync(this.filePath);
+      const stamp = `${st.mtimeMs}:${st.size}`;
+      if (this.cache?.stamp === stamp) return this.cache.items;
+      const items = JSON.parse(fs.readFileSync(this.filePath, "utf-8")) as T[];
+      this.cache = { stamp, items };
+      return items;
     } catch {
       return [];
     }
@@ -76,7 +82,7 @@ class LocalJsonCollection<T extends WithId> implements CollectionRepo<T> {
     let items = this.readAll().filter((d) => matchesFilter(d, filter));
     if (options?.sort) {
       const entries = Object.entries(options.sort) as Array<[keyof T, 1 | -1]>;
-      items = items.sort((a, b) => {
+      items = [...items].sort((a, b) => {
         for (const [field, dir] of entries) {
           const av = a[field];
           const bv = b[field];
@@ -95,14 +101,13 @@ class LocalJsonCollection<T extends WithId> implements CollectionRepo<T> {
   }
 
   async insertOne(doc: T): Promise<T> {
-    const items = this.readAll();
-    items.push(doc);
+    const items = [...this.readAll(), doc];
     this.writeAll(items);
     return doc;
   }
 
   async updateOne(filter: Partial<T>, update: Partial<T>): Promise<boolean> {
-    const items = this.readAll();
+    const items = [...this.readAll()];
     const idx = items.findIndex((d) => matchesFilter(d, filter));
     if (idx === -1) return false;
     items[idx] = { ...items[idx], ...update };

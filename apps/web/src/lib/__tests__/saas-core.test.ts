@@ -69,9 +69,9 @@ describe("NativePDF SaaS Core (Security, RBAC, Versioning, Quotas)", () => {
   });
 
   it("enforces password hashing, session auth, B2B API keys, and cross-tenant RBAC isolation", async () => {
-    const hash = hashPassword("SuperSecret123!");
-    expect(verifyPassword("SuperSecret123!", hash)).toBe(true);
-    expect(verifyPassword("WrongPass", hash)).toBe(false);
+    const hash = await hashPassword("SuperSecret123!");
+    expect(await verifyPassword("SuperSecret123!", hash)).toBe(true);
+    expect(await verifyPassword("WrongPass", hash)).toBe(false);
 
     const owner = await db.users.insertOne({
       _id: generateId("usr"),

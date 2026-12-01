@@ -10,6 +10,7 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
 from app.models.schemas import AnnotateRequest, PdfMutationResponse
+from app.services.geometry import page_box, require_unrotated
 from app.services.validator import PdfEngineError, validate_upload_bytes
 
 
@@ -28,8 +29,8 @@ def apply_annotations(pdf_bytes: bytes, req: AnnotateRequest) -> PdfMutationResp
 
         for pno, anns in by_page.items():
             page = pdf.pages[pno - 1]
-            mb = [float(v) for v in page.mediabox]
-            mx0, my0, mx1, my1 = mb[0], mb[1], mb[2], mb[3]
+            mx0, my0, mx1, my1 = page_box(page)
+            require_unrotated(page, pno)
             page_w, page_h = mx1 - mx0, my1 - my0
 
             buf = io.BytesIO()

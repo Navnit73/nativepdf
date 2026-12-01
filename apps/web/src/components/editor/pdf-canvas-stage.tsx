@@ -79,19 +79,41 @@ export default function PdfCanvasStage({
     (mode === "native" && (nativeSubTool === "redact" || nativeSubTool === "paragraph")) ||
     mode === "annotate";
 
+  // The parsed PDF is cached per (url, version) so zoom/page changes only re-render a page
+  // instead of re-downloading and re-parsing the whole document.
+  const docCache = useRef<{
+    key: string;
+    task: ReturnType<typeof pdfjsLib.getDocument>;
+    promise: Promise<pdfjsLib.PDFDocumentProxy>;
+  } | null>(null);
+
+  // Clear the ref too: a remount (React strict mode) must not reuse a destroyed document.
+  useEffect(
+    () => () => {
+      void docCache.current?.task.destroy();
+      docCache.current = null;
+    },
+    []
+  );
+
   useEffect(() => {
     let cancelled = false;
-    let loadingTask: ReturnType<typeof pdfjsLib.getDocument> | null = null;
+    let renderTask: { cancel: () => void } | null = null;
 
     async function renderPdfPage() {
       setRendering(true);
       setRenderError("");
       try {
-        loadingTask = pdfjsLib.getDocument({
-          url: `${pdfUrl}${pdfUrl.includes("?") ? "&" : "?"}vk=${encodeURIComponent(versionKey)}`,
-          withCredentials: true,
-        });
-        const pdfDoc = await loadingTask.promise;
+        const key = `${pdfUrl}|${versionKey}`;
+        if (docCache.current?.key !== key) {
+          void docCache.current?.task.destroy();
+          const task = pdfjsLib.getDocument({
+            url: `${pdfUrl}${pdfUrl.includes("?") ? "&" : "?"}vk=${encodeURIComponent(versionKey)}`,
+            withCredentials: true,
+          });
+          docCache.current = { key, task, promise: task.promise };
+        }
+        const pdfDoc = await docCache.current.promise;
         if (cancelled) return;
 
         const safePage = Math.min(Math.max(1, pageNumber), pdfDoc.numPages);
@@ -118,9 +140,13 @@ export default function PdfCanvasStage({
         canvas.style.width = `${baseViewport.width * zoom}px`;
         canvas.style.height = `${baseViewport.height * zoom}px`;
 
-        await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+        // Cancel any in-flight render before the next one starts on this canvas.
+        const task = page.render({ canvasContext: ctx, viewport, canvas });
+        renderTask = task;
+        await task.promise;
       } catch (err) {
-        if (!cancelled) {
+        const name = (err as { name?: string })?.name;
+        if (!cancelled && name !== "RenderingCancelledException") {
           setRenderError(err instanceof Error ? err.message : "Failed to render PDF page.");
         }
       } finally {
@@ -131,7 +157,7 @@ export default function PdfCanvasStage({
     void renderPdfPage();
     return () => {
       cancelled = true;
-      loadingTask?.destroy?.();
+      renderTask?.cancel();
     };
   }, [pdfUrl, versionKey, pageNumber, zoom]); // eslint-disable-line react-hooks/exhaustive-deps
 

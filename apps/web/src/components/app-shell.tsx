@@ -10,7 +10,6 @@ import {
   Layers,
   LogOut,
   ShieldCheck,
-  User,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +18,7 @@ export interface SessionUser {
   id: string;
   email: string;
   name: string;
+  isGuest?: boolean;
   plan: string;
   subscriptionStatus: string;
   storageUsedBytes: number;
@@ -56,8 +56,16 @@ export function useSessionState() {
 
   const refresh = async () => {
     try {
-      const res = await fetch("/api/v1/auth/me", { cache: "no-store" });
-      const data = await res.json();
+      let res = await fetch("/api/v1/auth/me", { cache: "no-store" });
+      let data = await res.json();
+      if (!data.user) {
+        // No login required: silently start a guest session.
+        const g = await fetch("/api/v1/auth/guest", { method: "POST" });
+        if (g.ok) {
+          res = await fetch("/api/v1/auth/me", { cache: "no-store" });
+          data = await res.json();
+        }
+      }
       setUser(data.user ?? null);
       setOrgs(data.organizations ?? []);
       const saved =
@@ -115,12 +123,17 @@ export function AppShell({
     await fetch("/api/v1/auth/logout", { method: "POST" });
     router.push("/");
   };
+  const isGuest = Boolean(user?.isGuest);
 
   const navItems = [
     { href: "/dashboard", label: "Documents", icon: FileText },
-    { href: "/templates", label: "Templates & Bulk", icon: Layers },
-    { href: "/org", label: "B2B Admin & API", icon: Building2 },
-    { href: "/billing", label: "Plans & Usage", icon: CreditCard },
+    { href: "/templates", label: "Templates", icon: Layers },
+    ...(isGuest
+      ? []
+      : [
+          { href: "/org", label: "Team & API", icon: Building2 },
+          { href: "/billing", label: "Plans", icon: CreditCard },
+        ]),
   ];
 
   return (
@@ -157,20 +170,18 @@ export function AppShell({
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-600 border border-border rounded-full px-2.5 py-1 bg-slate-50">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                engineOk === null
-                  ? "bg-slate-400"
-                  : engineOk
-                    ? "bg-emerald-500"
-                    : "bg-red-500"
-              }`}
-            />
-            <span>Python Engine {engineOk === null ? "..." : engineOk ? "Online" : "Offline"}</span>
-          </div>
+          {engineOk === false && (
+            <div
+              role="status"
+              className="flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] text-red-700"
+            >
+              <span className="h-2 w-2 rounded-full bg-red-500" />
+              <span className="hidden sm:inline">PDF service offline</span>
+              <span className="sm:hidden">Offline</span>
+            </div>
+          )}
 
-          {user && (
+          {user && !isGuest && (
             <select
               aria-label="Workspace Switcher"
               value={activeOrgId}
@@ -189,33 +200,60 @@ export function AppShell({
           {user && (
             <div className="flex items-center gap-2 border-l border-border pl-3">
               <div className="hidden lg:flex flex-col text-right leading-tight">
-                <span className="text-xs font-medium text-slate-900">{user.name}</span>
-                <span className="text-[10px] text-muted-foreground">{user.email}</span>
+                <span className="text-xs font-medium text-slate-900">{isGuest ? "Guest session" : user.name}</span>
+                <span className="text-[10px] text-muted-foreground">
+                  {isGuest ? "Files auto-delete after 24h" : user.email}
+                </span>
               </div>
-              <Badge variant="info" className="uppercase">
-                {user.plan}
-              </Badge>
-              <Button variant="ghost" size="icon" title="Sign out" onClick={handleLogout}>
-                <LogOut className="h-4 w-4 text-slate-600" />
-              </Button>
+              {isGuest ? (
+                <Link href="/?mode=register">
+                  <Button size="sm"><span className="sm:hidden">Sign up</span><span className="hidden sm:inline">Save your work — sign up</span></Button>
+                </Link>
+              ) : (
+                <>
+                  <Badge variant="info" className="uppercase">
+                    {user.plan}
+                  </Badge>
+                  <Button variant="ghost" size="icon" title="Sign out" aria-label="Sign out" onClick={handleLogout}>
+                    <LogOut className="h-4 w-4 text-slate-600" />
+                  </Button>
+                </>
+              )}
             </div>
           )}
         </div>
       </header>
 
+      <nav
+        aria-label="Main"
+        className="md:hidden sticky top-14 z-20 flex gap-1 overflow-x-auto border-b border-border bg-white px-3 py-2"
+      >
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = pathname.startsWith(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium ${
+                active ? "bg-accent text-accent-foreground" : "text-slate-600"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-border bg-white px-6 py-3 text-[11px] text-muted-foreground flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-          <span>Zero-AGPL commercial Python PDF core (pikepdf · pypdfium2 · pdfplumber · pypdf · RapidOCR)</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1">
-            <User className="h-3 w-3" /> AES-256-GCM Encrypted Storage
-          </span>
-          <span>Immutable v0 Originals</span>
-        </div>
+      <footer className="border-t border-border bg-white px-4 py-3 text-[11px] text-muted-foreground flex flex-wrap items-center justify-between gap-2 lg:px-6">
+        <span className="flex items-center gap-1.5">
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> Files are encrypted when stored
+        </span>
+        <span>Your original upload is always kept</span>
       </footer>
     </div>
   );

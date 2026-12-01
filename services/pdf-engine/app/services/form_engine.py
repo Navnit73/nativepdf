@@ -21,6 +21,7 @@ from app.models.schemas import (
     FormFillRequest,
     PdfMutationResponse,
 )
+from app.services.geometry import page_box, require_unrotated
 from app.services.validator import PdfEngineError, validate_upload_bytes
 
 
@@ -138,8 +139,7 @@ def detect_form_fields(pdf_bytes: bytes) -> FormDetectResponse:
             )
 
         for pno, page in enumerate(pdf.pages, start=1):
-            mb = [float(v) for v in page.mediabox]
-            mx0, my0, mx1, my1 = mb[0], mb[1], mb[2], mb[3]
+            mx0, my0, mx1, my1 = page_box(page)
             page_h = my1 - my0
             annots = page.get("/Annots")
             if not annots:
@@ -391,8 +391,8 @@ def fill_form_fields(pdf_bytes: bytes, req: FormFillRequest) -> PdfMutationRespo
         # 2. Draw crisp vector text / checkmarks / images for visual fields (and flattened AcroForm fields)
         for pno, entries in visual_by_page.items():
             page = pdf.pages[pno - 1]
-            mb = [float(v) for v in page.mediabox]
-            mx0, my0, mx1, my1 = mb[0], mb[1], mb[2], mb[3]
+            mx0, my0, mx1, my1 = page_box(page)
+            require_unrotated(page, pno)
             page_w, page_h = mx1 - mx0, my1 - my0
 
             buf = io.BytesIO()

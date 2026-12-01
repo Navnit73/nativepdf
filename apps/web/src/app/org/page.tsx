@@ -237,7 +237,7 @@ export default function OrganizationAdminPage() {
                 <Label>Organization Name</Label>
                 <Input
                   required
-                  placeholder="Acme Legal Operations"
+                  placeholder="Organization name"
                   value={orgName}
                   onChange={(e) => setOrgName(e.target.value)}
                 />

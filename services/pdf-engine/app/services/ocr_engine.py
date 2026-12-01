@@ -14,6 +14,7 @@ from PIL import Image
 from rapidocr_onnxruntime import RapidOCR
 from reportlab.lib import colors
 from reportlab.lib.utils import ImageReader
+from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfgen import canvas
 
 from app.models.schemas import (
@@ -30,6 +31,10 @@ from app.services.validator import PdfEngineError, validate_upload_bytes
 @lru_cache(maxsize=1)
 def _get_ocr_engine() -> RapidOCR:
     return RapidOCR()
+
+
+def _latin1(text: str) -> str:
+    return text.encode("latin-1", "replace").decode("latin-1")
 
 
 def _rgb_to_hex(rgb: tuple[int, int, int]) -> str:
@@ -228,15 +233,21 @@ def edit_scanned_pdf(pdf_bytes: bytes, req: OcrEditRequest) -> PdfMutationRespon
                         fs = max(6.0, blk.estimated_font_size)
                         t.setFont("Helvetica", fs)
                         t.setTextOrigin(blk.bbox.x0, (page_h - blk.bbox.y1) + fs * 0.2)
-                        t.textOut(blk.text)
+                        t.textOut(_latin1(blk.text))
                         c.drawText(t)
 
                 # 3. Draw sharp vector replacement text over reconstructed background
                 for rep, (fg_hex, fs) in zip(page_repls, sampled_colors):
+                    text = _latin1(rep.new_text)
+                    # Shrink (down to 60%) so the new text fits the original box instead of spilling over neighbours.
+                    if not rep.font_size:
+                        w = pdfmetrics.stringWidth(text, "Helvetica", fs)
+                        if w > rep.bbox.width > 0:
+                            fs = max(fs * 0.6, fs * rep.bbox.width / w)
                     c.setFont("Helvetica", fs)
                     c.setFillColor(colors.HexColor(fg_hex))
                     baseline_y = (page_h - rep.bbox.y1) + fs * 0.22
-                    c.drawString(rep.bbox.x0, baseline_y, rep.new_text)
+                    c.drawString(rep.bbox.x0, baseline_y, text)
 
                 c.showPage()
                 c.save()

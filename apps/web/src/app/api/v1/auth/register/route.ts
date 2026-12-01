@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createSession, generateId, hashPassword, SESSION_COOKIE_NAME } from "@/lib/auth";
+import { createSession, generateId, hashPassword, resolveAuth, SESSION_COOKIE_NAME } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { handleRouteError, jsonError } from "@/lib/http";
 
@@ -25,17 +25,29 @@ export async function POST(req: NextRequest) {
     }
 
     const now = new Date().toISOString();
-    const user = await db.users.insertOne({
-      _id: generateId("usr"),
-      email,
-      name: body.data.name.trim(),
-      passwordHash: hashPassword(body.data.password),
-      plan: "free",
-      subscriptionStatus: "active",
-      storageUsedBytes: 0,
-      createdAt: now,
-      updatedAt: now,
-    });
+    const passwordHash = await hashPassword(body.data.password);
+    // A signed-in guest upgrades in place so their documents carry over.
+    const current = await resolveAuth(req, db);
+    let user;
+    if (current?.user?.isGuest) {
+      user = { ...current.user, email, name: body.data.name.trim(), passwordHash, isGuest: false, updatedAt: now };
+      await db.users.updateOne({ _id: user._id }, user);
+      for (const d of await db.documents.findMany({ workspaceType: "personal", workspaceId: user._id })) {
+        await db.documents.updateOne({ _id: d._id }, { retentionExpiresAt: null });
+      }
+    } else {
+      user = await db.users.insertOne({
+        _id: generateId("usr"),
+        email,
+        name: body.data.name.trim(),
+        passwordHash,
+        plan: "free",
+        subscriptionStatus: "active",
+        storageUsedBytes: 0,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
 
     const token = await createSession(user._id, db);
     const res = NextResponse.json(
@@ -50,10 +62,13 @@ export async function POST(req: NextRequest) {
       },
       { status: 201 }
     );
+    const isHttps =
+      req.nextUrl.protocol === "https:" ||
+      req.headers.get("x-forwarded-proto") === "https";
     res.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
+      secure: isHttps,
       path: "/",
       maxAge: 60 * 60 * 24 * 14,
     });

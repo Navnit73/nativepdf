@@ -118,6 +118,7 @@ export interface UserDoc {
   email: string;
   name: string;
   passwordHash: string;
+  isGuest?: boolean;
   plan: PlanTier;
   subscriptionStatus: "active" | "trialing" | "past_due" | "canceled";
   storageUsedBytes: number;

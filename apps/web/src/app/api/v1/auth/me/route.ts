@@ -11,13 +11,14 @@ export async function GET(req: NextRequest) {
 
   const db = getDb();
   const memberships = await db.memberships.findMany({ userId: auth.user._id, status: "active" });
-  const orgs = [];
-  for (const m of memberships) {
-    const org = await db.organizations.findOne({ _id: m.orgId });
-    if (org) {
-      orgs.push({ ...org, role: m.role });
-    }
-  }
+  const orgs = (
+    await Promise.all(
+      memberships.map(async (m) => {
+        const org = await db.organizations.findOne({ _id: m.orgId });
+        return org ? { ...org, role: m.role } : null;
+      })
+    )
+  ).filter((o) => o !== null);
 
   const period = new Date().toISOString().slice(0, 7);
   const usage = await db.usageCounters.findOne({ workspaceId: auth.user._id, period });
@@ -27,6 +28,7 @@ export async function GET(req: NextRequest) {
       id: auth.user._id,
       email: auth.user.email,
       name: auth.user.name,
+      isGuest: Boolean(auth.user.isGuest),
       plan: auth.user.plan,
       subscriptionStatus: auth.user.subscriptionStatus,
       storageUsedBytes: auth.user.storageUsedBytes,

@@ -19,3 +19,6 @@ apps/web/out/
 apps/web/.data/
 *.log
 .DS_Store
+
+# Playwright MCP browser-test output
+.playwright-mcp/

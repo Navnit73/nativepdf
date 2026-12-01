@@ -85,11 +85,11 @@ async def health() -> dict:
     response_model=DocumentDiagnostics,
     dependencies=[Depends(verify_internal_secret)],
 )
-async def validate_endpoint(
+def validate_endpoint(
     file: UploadFile = File(...),
     password: str = Form(default=""),
 ) -> DocumentDiagnostics:
-    raw = await file.read()
+    raw = file.file.read()
     return inspect_pdf(raw, password=password)
 
 
@@ -98,12 +98,12 @@ async def validate_endpoint(
     response_model=ExtractStructureResponse,
     dependencies=[Depends(verify_internal_secret)],
 )
-async def extract_structure_endpoint(
+def extract_structure_endpoint(
     file: UploadFile = File(...),
     pages: Optional[str] = Query(default=None),
     password: str = Form(default=""),
 ) -> ExtractStructureResponse:
-    raw = await file.read()
+    raw = file.file.read()
     pages_filter = [int(p.strip()) for p in pages.split(",") if p.strip()] if pages else None
     return extract_structure(raw, pages_filter=pages_filter, password=password)
 
@@ -112,13 +112,13 @@ async def extract_structure_endpoint(
     "/api/v1/render/page",
     dependencies=[Depends(verify_internal_secret)],
 )
-async def render_page_endpoint(
+def render_page_endpoint(
     file: UploadFile = File(...),
     page: int = Query(default=1, ge=1),
     dpi: int = Query(default=150, ge=36, le=300),
     password: str = Form(default=""),
 ) -> Response:
-    raw = await file.read()
+    raw = file.file.read()
     png = render_page_png(raw, page=page, dpi=dpi, password=password)
     return Response(content=png, media_type="image/png")
 
@@ -128,11 +128,11 @@ async def render_page_endpoint(
     response_model=PdfMutationResponse,
     dependencies=[Depends(verify_internal_secret)],
 )
-async def native_edit_endpoint(
+def native_edit_endpoint(
     file: UploadFile = File(...),
     operations: str = Form(...),
 ) -> PdfMutationResponse:
-    raw = await file.read()
+    raw = file.file.read()
     try:
         req = NativeEditRequest.model_validate(json.loads(operations))
     except Exception as exc:
@@ -145,10 +145,10 @@ async def native_edit_endpoint(
     response_model=FormDetectResponse,
     dependencies=[Depends(verify_internal_secret)],
 )
-async def forms_detect_endpoint(
+def forms_detect_endpoint(
     file: UploadFile = File(...),
 ) -> FormDetectResponse:
-    raw = await file.read()
+    raw = file.file.read()
     return detect_form_fields(raw)
 
 
@@ -157,11 +157,11 @@ async def forms_detect_endpoint(
     response_model=PdfMutationResponse,
     dependencies=[Depends(verify_internal_secret)],
 )
-async def forms_fill_endpoint(
+def forms_fill_endpoint(
     file: UploadFile = File(...),
     payload: str = Form(...),
 ) -> PdfMutationResponse:
-    raw = await file.read()
+    raw = file.file.read()
     try:
         req = FormFillRequest.model_validate(json.loads(payload))
     except Exception as exc:
@@ -174,12 +174,12 @@ async def forms_fill_endpoint(
     response_model=OcrAnalyzeResponse,
     dependencies=[Depends(verify_internal_secret)],
 )
-async def ocr_analyze_endpoint(
+def ocr_analyze_endpoint(
     file: UploadFile = File(...),
     pages: Optional[str] = Query(default=None),
     dpi: int = Query(default=200, ge=100, le=300),
 ) -> OcrAnalyzeResponse:
-    raw = await file.read()
+    raw = file.file.read()
     pages_filter = [int(p.strip()) for p in pages.split(",") if p.strip()] if pages else None
     return analyze_scanned_pdf(raw, pages_filter=pages_filter, dpi=dpi)
 
@@ -189,11 +189,11 @@ async def ocr_analyze_endpoint(
     response_model=PdfMutationResponse,
     dependencies=[Depends(verify_internal_secret)],
 )
-async def ocr_edit_endpoint(
+def ocr_edit_endpoint(
     file: UploadFile = File(...),
     payload: str = Form(...),
 ) -> PdfMutationResponse:
-    raw = await file.read()
+    raw = file.file.read()
     try:
         req = OcrEditRequest.model_validate(json.loads(payload))
     except Exception as exc:
@@ -206,11 +206,11 @@ async def ocr_edit_endpoint(
     response_model=PdfMutationResponse,
     dependencies=[Depends(verify_internal_secret)],
 )
-async def annotate_endpoint(
+def annotate_endpoint(
     file: UploadFile = File(...),
     annotations: str = Form(...),
 ) -> PdfMutationResponse:
-    raw = await file.read()
+    raw = file.file.read()
     try:
         req = AnnotateRequest.model_validate(json.loads(annotations))
     except Exception as exc:
@@ -222,17 +222,17 @@ async def annotate_endpoint(
     "/api/v1/pages/operate",
     dependencies=[Depends(verify_internal_secret)],
 )
-async def pages_operate_endpoint(
+def pages_operate_endpoint(
     file: UploadFile = File(...),
     operation: str = Form(...),
     merge_files: list[UploadFile] = File(default=[]),
 ):
-    raw = await file.read()
+    raw = file.file.read()
     try:
         op_req = PageOperationRequest.model_validate(json.loads(operation))
     except Exception as exc:
         raise PdfEngineError("INVALID_PAYLOAD", f"Invalid page operation payload: {exc}", 400) from exc
-    extras = [await mf.read() for mf in merge_files]
+    extras = [mf.file.read() for mf in merge_files]
     return operate_pages(raw, op_req, merge_files=extras)
 
 
@@ -241,11 +241,11 @@ async def pages_operate_endpoint(
     response_model=ExportResponse,
     dependencies=[Depends(verify_internal_secret)],
 )
-async def export_endpoint(
+def export_endpoint(
     file: UploadFile = File(...),
     options: str = Form(default="{}"),
 ) -> ExportResponse:
-    raw = await file.read()
+    raw = file.file.read()
     try:
         opt_req = ExportOptionsRequest.model_validate(json.loads(options))
     except Exception as exc:
