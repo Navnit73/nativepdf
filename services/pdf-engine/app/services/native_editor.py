@@ -247,6 +247,38 @@ def _verify_edits(raw: bytes, page_chars: dict[int, list[dict[str, Any]]], ops_b
                     page=pno, severity="warning"))
 
 
+def _fit_replacement(
+    text: str, font: str, size: float, avail: float, bbox: BBox, chars: list[dict[str, Any]],
+    page_h: float, pno: int, warnings: list[FidelityWarning],
+) -> tuple[list[str], float]:
+    """Pick the largest font size (down to 55%) at which the text fits without touching other text:
+    one line if it fits the free width, extra lines only where the space below is empty."""
+    if avail <= 0 or pdfmetrics.stringWidth(text, font, size) <= avail:
+        return [text], size
+    below = [
+        float(c["top"]) for c in chars
+        if str(c.get("text", "")).strip()
+        and float(c["top"]) > bbox.y1 - bbox.height * 0.4
+        and float(c["x1"]) > bbox.x0 and float(c["x0"]) < bbox.x0 + avail
+        and float(c["top"]) > bbox.y0 + bbox.height * 0.6
+    ]
+    room = (min(below) if below else page_h - 8.0) - bbox.y1  # empty height under this line
+    for step in range(0, 10):  # 100% .. 55%
+        s = round(size * (1.0 - 0.05 * step), 2)
+        lines = _wrap_paragraph(text, font, s, avail)
+        if len(lines) <= 1 + int(max(0.0, room) // (s * 1.2)):
+            if len(lines) > 1:
+                warnings.append(FidelityWarning(
+                    code="TEXT_WRAPPED", message="The new text is longer than the line, so it continues on the empty space below.",
+                    page=pno, severity="info"))
+            return lines, s
+    raise PdfEngineError(
+        "TEXT_TOO_LONG",
+        "That text is too long to fit here without covering other text. Shorten it, or select the whole paragraph and use Paragraph mode.",
+        422,
+    )
+
+
 def _extract_op_text(operands: list[Any], op_name: str) -> str:
     try:
         if op_name in ("Tj", "'"):
@@ -267,20 +299,25 @@ def _extract_op_text(operands: list[Any], op_name: str) -> str:
 def _strip_content_stream_regions(
     pdf: pikepdf.Pdf,
     page: pikepdf.Page,
-    removal_boxes: list[BBox],
+    removal_boxes: list[tuple[BBox, bool]],  # (box, generous) — generous=True for redactions
     page_w: float,
     page_h: float,
     mx0: float,
     my0: float,
+    source: Any = None,
+    ctm0: Matrix = IDENTITY,
+    depth: int = 0,
 ) -> int:
-    """Parse PDF content stream with real CTM + Text Matrix tracking and excise intersecting text operators."""
+    """Parse PDF content stream with real CTM + Text Matrix tracking and excise intersecting text operators.
+    Recurses into Form XObjects (an earlier edit's overlay lives in one), on a private copy of each form."""
     if not removal_boxes:
         return 0
 
-    instructions = list(pikepdf.parse_content_stream(page))
+    source = page if source is None else source
+    instructions = list(pikepdf.parse_content_stream(source))
     new_instructions: list[tuple[list[Any], pikepdf.Operator]] = []
 
-    ctm: Matrix = IDENTITY
+    ctm: Matrix = ctm0
     ctm_stack: list[Matrix] = []
     tm: Matrix = IDENTITY
     tlm: Matrix = IDENTITY
@@ -296,12 +333,34 @@ def _strip_content_stream_regions(
             new_instructions.append((operands, operator))
             continue
         if op_name == "Q":
-            ctm = ctm_stack.pop() if ctm_stack else IDENTITY
+            ctm = ctm_stack.pop() if ctm_stack else ctm0
             new_instructions.append((operands, operator))
             continue
         if op_name == "cm" and len(operands) == 6:
             m = tuple(float(v) for v in operands)
             ctm = _mat_mul(m, ctm)
+            new_instructions.append((operands, operator))
+            continue
+        if op_name == "Do" and len(operands) == 1 and depth < 4:
+            try:
+                res = source.get("/Resources", page.get("/Resources"))
+                xobjs = res["/XObject"]
+                form = xobjs[str(operands[0])]
+                if form.get("/Subtype") == pikepdf.Name("/Form"):
+                    clone = pdf.make_stream(form.read_bytes())
+                    for k, v in form.items():
+                        if k not in ("/Length", "/Filter", "/DecodeParms"):
+                            clone[k] = v
+                    fm = tuple(float(v) for v in form.get("/Matrix", [1, 0, 0, 1, 0, 0]))
+                    n = _strip_content_stream_regions(
+                        pdf, page, removal_boxes, page_w, page_h, mx0, my0,
+                        source=clone, ctm0=_mat_mul(fm, ctm), depth=depth + 1,
+                    )
+                    if n:
+                        xobjs[str(operands[0])] = clone
+                        removed_count += n
+            except Exception:
+                pass  # unreadable form: leave it; the post-edit check reports anything that survives
             new_instructions.append((operands, operator))
             continue
         if op_name == "BT":
@@ -364,7 +423,16 @@ def _strip_content_stream_regions(
             run_y0 = baseline_top - eff_size * 0.90
             run_y1 = baseline_top + eff_size * 0.25
 
-            hit = any(_bbox_intersects((run_x0, run_y0, run_x1, run_y1), box, tol=2.5) for box in removal_boxes)
+            line_cy = baseline_top - eff_size * 0.3
+
+            def _hits(box: BBox, generous: bool) -> bool:
+                if generous:
+                    return _bbox_intersects((run_x0, run_y0, run_x1, run_y1), box, tol=2.5)
+                return _bbox_intersects((run_x0, line_cy, run_x1, line_cy), box, tol=2.5) and (
+                    box.y0 - 1.5 <= line_cy <= box.y1 + 1.5
+                )
+
+            hit = any(_hits(box, generous) for box, generous in removal_boxes)
             advance = est_w / max(scale_x, 0.01)
             if hit:
                 removed_count += 1
@@ -387,7 +455,11 @@ def _strip_content_stream_regions(
         new_instructions.append((operands, operator))
 
     if removed_count > 0:
-        page.Contents = pdf.make_stream(pikepdf.unparse_content_stream(new_instructions))
+        data = pikepdf.unparse_content_stream(new_instructions)
+        if source is page:
+            page.Contents = pdf.make_stream(data)
+        else:
+            source.write(data)
     return removed_count
 
 
@@ -462,10 +534,25 @@ def _wrap_paragraph(text: str, font_name: str, font_size: float, max_width: floa
         if not words:
             lines.append("")
             continue
-        cur = words[0]
-        for word in words[1:]:
+        limit = max(24.0, max_width)
+
+        def break_long(word: str) -> list[str]:
+            parts, cur_part = [], ""
+            for ch in word:
+                if cur_part and pdfmetrics.stringWidth(cur_part + ch, font_name, font_size) > limit:
+                    parts.append(cur_part)
+                    cur_part = ch
+                else:
+                    cur_part += ch
+            return parts + [cur_part]
+
+        pieces = [w for word in words for w in break_long(word)] if any(
+            pdfmetrics.stringWidth(w, font_name, font_size) > limit for w in words
+        ) else words
+        cur = pieces[0]
+        for word in pieces[1:]:
             candidate = f"{cur} {word}"
-            if pdfmetrics.stringWidth(candidate, font_name, font_size) <= max(24.0, max_width):
+            if pdfmetrics.stringWidth(candidate, font_name, font_size) <= limit:
                 cur = candidate
             else:
                 lines.append(cur)
@@ -529,8 +616,9 @@ def apply_native_edits(pdf_bytes: bytes, req: NativeEditRequest) -> PdfMutationR
             page_w, page_h = mx1 - mx0, my1 - my0
 
             # 1. Strip text operators from PDF content stream for text/paragraph/redaction ops
-            removal_boxes: list[BBox] = [
-                op.bbox for op in page_ops
+            removal_boxes: list[tuple[BBox, bool]] = [
+                (op.bbox, isinstance(op, TrueRedactOp))
+                for op in page_ops
                 if isinstance(op, (NativeTextReplaceOp, NativeParagraphReplaceOp, TrueRedactOp))
             ]
             _strip_content_stream_regions(pdf, page, removal_boxes, page_w, page_h, mx0, my0)
@@ -563,24 +651,16 @@ def apply_native_edits(pdf_bytes: bytes, req: NativeEditRequest) -> PdfMutationR
                     )
                     # Fit the new text into the free space before the next item on the line,
                     # so a longer replacement can't collide with its neighbours.
-                    avail = _free_right_edge(page_chars.get(pno, []), op.bbox, page_w) - op.bbox.x0
-                    text_w = pdfmetrics.stringWidth(op.new_text, rl_font, font_sz)
-                    if text_w > avail > 0:
-                        fitted = max(font_sz * 0.6, font_sz * avail / text_w)
-                        font_sz = round(fitted, 2)
-                        if pdfmetrics.stringWidth(op.new_text, rl_font, font_sz) > avail + 0.5:
-                            warnings.append(
-                                FidelityWarning(
-                                    code="TEXT_OVERFLOW",
-                                    message="The new text is longer than the space available on its line and may touch nearby text. Shorten it or use Paragraph mode.",
-                                    page=pno,
-                                    severity="warning",
-                                )
-                            )
+                    chars = page_chars.get(pno, [])
+                    avail = _free_right_edge(chars, op.bbox, page_w) - op.bbox.x0
+                    lines, font_sz = _fit_replacement(
+                        op.new_text, rl_font, font_sz, avail, op.bbox, chars, page_h, pno, warnings
+                    )
                     c.setFont(rl_font, font_sz)
                     c.setFillColor(colors.HexColor(color_hex))
                     baseline_y = (page_h - op.bbox.y1) + font_sz * 0.22
-                    c.drawString(op.bbox.x0, baseline_y, op.new_text)
+                    for i, line in enumerate(lines):
+                        c.drawString(op.bbox.x0, baseline_y - i * font_sz * 1.2, line)
                     drew_anything = True
 
                 elif isinstance(op, NativeParagraphReplaceOp):

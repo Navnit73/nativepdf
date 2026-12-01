@@ -324,14 +324,16 @@ def test_rotated_pages_are_refused_instead_of_drawn_in_the_wrong_place():
     assert res.json()["error"]["code"] == "ROTATED_PAGE_UNSUPPORTED"
 
 
-def test_redaction_reports_text_that_survives_inside_a_form_xobject():
+def test_redaction_removes_text_inside_a_form_xobject():
     pdf = _simple_pdf(b"BT /F1 12 Tf 20 50 Td (Visible) Tj ET", form_text=True)
     with pdfplumber.open(io.BytesIO(pdf)) as d:
         top = next(c["top"] for c in d.pages[0].chars if c["text"] == "H")
     res = _edit(pdf, {"type": "redact", "page": 1, "bbox": {"x0": 10, "y0": top - 3, "x1": 120, "y1": top + 15}})
     assert res.status_code == 200
-    codes = [w["code"] for w in res.json()["fidelity_warnings"]]
-    assert "TEXT_STILL_PRESENT" in codes
+    out = base64.b64decode(res.json()["pdf_base64"])
+    with pdfplumber.open(io.BytesIO(out)) as d:
+        assert "HIDDEN" not in "".join(c["text"] for c in d.pages[0].chars)
+    assert not [w for w in res.json()["fidelity_warnings"] if w["severity"] == "error"]
 
 
 def test_redaction_drops_link_under_it_and_clean_redaction_has_no_error_warning():
@@ -345,3 +347,60 @@ def test_redaction_drops_link_under_it_and_clean_redaction_has_no_error_warning(
     import pikepdf
     with pikepdf.open(io.BytesIO(out)) as p:
         assert "/Annots" not in p.pages[0] or len(p.pages[0].Annots) == 0
+
+
+def test_editing_the_same_line_twice_replaces_the_first_edit_instead_of_stacking():
+    pdf = _simple_pdf(b"BT /F1 12 Tf 20 100 Td (Original line) Tj ET")
+    span = _find_span(pdf, "Original")
+    r1 = _edit(pdf, {"type": "replace_text", "page": 1, "bbox": span["bbox"], "new_text": "First edit"})
+    out1 = base64.b64decode(r1.json()["pdf_base64"])
+    span2 = _find_span(out1, "First")
+    r2 = _edit(out1, {"type": "replace_text", "page": 1, "bbox": span2["bbox"], "new_text": "Second edit"})
+    assert r2.status_code == 200
+    out2 = base64.b64decode(r2.json()["pdf_base64"])
+    with pdfplumber.open(io.BytesIO(out2)) as d:
+        text = "".join(c["text"] for c in d.pages[0].chars if c["text"].strip())
+    assert text == "Secondedit", text
+
+
+def test_long_replacement_wraps_to_following_lines_and_stays_on_the_page():
+    pdf = _simple_pdf(b"BT /F1 12 Tf 20 100 Td (Short) Tj ET")
+    span = _find_span(pdf, "Short")
+    long_text = "word " * 12 + "x" * 80  # many words plus one unbreakable run
+    res = _edit(pdf, {"type": "replace_text", "page": 1, "bbox": span["bbox"], "new_text": long_text})
+    assert res.status_code == 200
+    assert "TEXT_WRAPPED" in [w["code"] for w in res.json()["fidelity_warnings"]]
+    out = base64.b64decode(res.json()["pdf_base64"])
+    with pdfplumber.open(io.BytesIO(out)) as d:
+        chars = [c for c in d.pages[0].chars if c["text"].strip()]
+    assert len({round(c["top"]) for c in chars}) > 1  # more than one line
+    assert max(c["x1"] for c in chars) <= 300  # nothing past the page edge
+
+
+def _two_lines() -> bytes:
+    return _simple_pdf(b"BT /F1 12 Tf 20 120 Td (Edit this line please) Tj 0 -14 Td (Keep this line intact) Tj ET")
+
+
+def test_editing_a_line_never_deletes_or_covers_the_line_below():
+    pdf = _two_lines()
+    span = _find_span(pdf, "Edit")
+    # about 1.5x the original width: must shrink onto one line, not wrap over the next line
+    res = _edit(pdf, {"type": "replace_text", "page": 1, "bbox": span["bbox"],
+                      "new_text": "Edit this line please and then some more words"})
+    assert res.status_code == 200, res.text
+    out = base64.b64decode(res.json()["pdf_base64"])
+    with pdfplumber.open(io.BytesIO(out)) as d:
+        chars = [c for c in d.pages[0].chars if c["text"].strip()]
+    keep = [c for c in chars if c["top"] > span["bbox"]["y1"] + 2]
+    assert "".join(c["text"] for c in keep) == "Keepthislineintact"  # neighbour untouched
+    edited = [c for c in chars if c not in keep]
+    assert len({round(c["top"]) for c in edited}) == 1  # single line
+    assert max(c["bottom"] for c in edited) <= min(c["top"] for c in keep) + 1  # no overlap with the line below
+
+
+def test_text_too_long_for_the_space_is_refused_instead_of_overlapping():
+    pdf = _two_lines()
+    span = _find_span(pdf, "Edit")
+    res = _edit(pdf, {"type": "replace_text", "page": 1, "bbox": span["bbox"], "new_text": "very long words " * 30})
+    assert res.status_code == 422
+    assert res.json()["error"]["code"] == "TEXT_TOO_LONG"
