@@ -1,0 +1,150 @@
+- generic [active] [ref=e1]:
+  - alert [ref=e74]
+  - generic [ref=e366]:
+    - banner [ref=e367]:
+      - generic [ref=e368]:
+        - link [ref=e369] [cursor=pointer]:
+          - /url: /dashboard
+          - button "Workspace" [ref=e370]
+        - generic [ref=e375]:
+          - generic [ref=e376]: Visitor Access Form (Non-Interactive)
+          - generic [ref=e377]: v0
+      - generic [ref=e378]:
+        - button "Undo" [disabled]
+        - button "Redo" [disabled]
+        - button [disabled]
+        - generic [ref=e380]: 1 / 1
+        - button [disabled]
+        - button [ref=e382] [cursor=pointer]
+        - generic [ref=e386]: 110%
+        - button [ref=e387] [cursor=pointer]
+      - generic [ref=e391]:
+        - link [ref=e392] [cursor=pointer]:
+          - /url: /api/v1/documents/doc_22e16022062e3f550c/file?version=original&download=1
+          - button "Original v0" [ref=e393]
+        - button "Export PDF" [ref=e394] [cursor=pointer]
+    - generic [ref=e398]:
+      - complementary [ref=e399]:
+        - generic [ref=e400]: Editing Engines
+        - button "Native Content Stream edit & redact" [ref=e401] [cursor=pointer]:
+          - generic [ref=e406]:
+            - generic [ref=e407]: Native Content
+            - generic [ref=e408]: Stream edit & redact
+        - button "Universal Forms AcroForm + visual" [ref=e409] [cursor=pointer]:
+          - generic [ref=e412]:
+            - generic [ref=e413]: Universal Forms
+            - generic [ref=e414]: AcroForm + visual
+        - button "Scanned OCR RapidOCR + inpaint" [ref=e415] [cursor=pointer]:
+          - generic [ref=e421]:
+            - generic [ref=e422]: Scanned OCR
+            - generic [ref=e423]: RapidOCR + inpaint
+        - button "Sign & Annotate Signatures & notes" [ref=e424] [cursor=pointer]:
+          - generic [ref=e430]:
+            - generic [ref=e431]: Sign & Annotate
+            - generic [ref=e432]: Signatures & notes
+        - button "Pages & Versions Organize & history" [ref=e433] [cursor=pointer]:
+          - generic [ref=e438]:
+            - generic [ref=e439]: Pages & Versions
+            - generic [ref=e440]: Organize & history
+        - generic [ref=e441]:
+          - generic [ref=e442]: Fidelity Diagnostics
+          - generic [ref=e443]: Clean vector PDF · No XFA or encryption conflicts.
+      - generic [ref=e484]:
+        - generic [ref=e485]: Detected 9 interactive & visual form field(s). Review and fill below.
+        - button "Dismiss" [ref=e486] [cursor=pointer]
+      - complementary [ref=e450]:
+        - generic [ref=e477]:
+          - generic [ref=e478]:
+            - heading "Universal PDF Form Filler" [level=2] [ref=e479]
+            - paragraph [ref=e480]: Auto-detects interactive AcroForm fields AND non-interactive visual lines, boxes, checkboxes, dates, signatures, and photo placeholders.
+          - button "Auto-Detect All Form Fields" [ref=e481] [cursor=pointer]
+          - generic [ref=e487]:
+            - generic [ref=e488]:
+              - generic [ref=e489]: Detected Fields (9)
+              - generic [ref=e490]:
+                - checkbox "Flatten" [ref=e491]
+                - text: Flatten
+            - generic [ref=e492]:
+              - generic [ref=e493]:
+                - generic [ref=e494]:
+                  - generic [ref=e495]: Attach Photo
+                  - generic [ref=e496]:
+                    - generic [ref=e497]: photo
+                    - generic [ref=e498]: visual
+                    - button "Remove detected field" [ref=e499] [cursor=pointer]
+                - button "Choose File" [ref=e503]
+              - generic [ref=e504]:
+                - generic [ref=e505]:
+                  - generic [ref=e506]: Company Name
+                  - generic [ref=e507]:
+                    - generic [ref=e508]: text
+                    - generic [ref=e509]: visual
+                    - button "Remove detected field" [ref=e510] [cursor=pointer]
+                - textbox "Enter Company Name" [ref=e514]
+              - generic [ref=e515]:
+                - generic [ref=e516]:
+                  - generic [ref=e517]: Standard Visitor
+                  - generic [ref=e518]:
+                    - generic [ref=e519]: checkbox
+                    - generic [ref=e520]: visual
+                    - button "Remove detected field" [ref=e521] [cursor=pointer]
+                - generic [ref=e525]:
+                  - checkbox "Checked" [ref=e526]
+                  - text: Checked
+              - generic [ref=e527]:
+                - generic [ref=e528]:
+                  - generic [ref=e529]: Escorted Lab Access
+                  - generic [ref=e530]:
+                    - generic [ref=e531]: checkbox
+                    - generic [ref=e532]: visual
+                    - button "Remove detected field" [ref=e533] [cursor=pointer]
+                - generic [ref=e537]:
+                  - checkbox "Checked" [ref=e538]
+                  - text: Checked
+              - generic [ref=e539]:
+                - generic [ref=e540]:
+                  - generic [ref=e541]: Applicant Signature
+                  - generic [ref=e542]:
+                    - generic [ref=e543]: signature
+                    - generic [ref=e544]: visual
+                    - button "Remove detected field" [ref=e545] [cursor=pointer]
+                - textbox "Type signature or paste image" [ref=e549]
+              - generic [ref=e550]:
+                - generic [ref=e551]:
+                  - generic [ref=e552]: Date Signed
+                  - generic [ref=e553]:
+                    - generic [ref=e554]: signature
+                    - generic [ref=e555]: visual
+                    - button "Remove detected field" [ref=e556] [cursor=pointer]
+                - textbox "Type signature or paste image" [ref=e560]
+              - generic [ref=e561]:
+                - generic [ref=e562]:
+                  - generic [ref=e563]: Applicant Name
+                  - generic [ref=e564]:
+                    - generic [ref=e565]: text
+                    - generic [ref=e566]: visual
+                    - button "Remove detected field" [ref=e567] [cursor=pointer]
+                - textbox "Enter Applicant Name" [ref=e571]
+              - generic [ref=e572]:
+                - generic [ref=e573]:
+                  - generic [ref=e574]: Email Address
+                  - generic [ref=e575]:
+                    - generic [ref=e576]: email
+                    - generic [ref=e577]: visual
+                    - button "Remove detected field" [ref=e578] [cursor=pointer]
+                - textbox "Enter Email Address" [ref=e582]
+              - generic [ref=e583]:
+                - generic [ref=e584]:
+                  - generic [ref=e585]: Date of Birth
+                  - generic [ref=e586]:
+                    - generic [ref=e587]: date
+                    - generic [ref=e588]: visual
+                    - button "Remove detected field" [ref=e589] [cursor=pointer]
+                - textbox [ref=e593]:
+                  - /placeholder: Enter Date of Birth
+            - button "Apply & Fill PDF Form" [ref=e594] [cursor=pointer]
+            - generic [ref=e599]:
+              - text: Save as Shared Template (for Bulk Filling)
+              - generic [ref=e600]:
+                - textbox "e.g. Visitor Access v1" [ref=e601]
+                - button "Save" [disabled]

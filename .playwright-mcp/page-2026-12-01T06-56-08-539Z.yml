@@ -1,0 +1,60 @@
+- generic [ref=e1]:
+  - alert [ref=e74]: NativePDF — Intelligent PDF Editor & Universal Form Platform
+  - generic [ref=e75]:
+    - banner [ref=e76]:
+      - generic [ref=e77]:
+        - link [ref=e78] [cursor=pointer]:
+          - /url: /dashboard
+          - button "Workspace" [ref=e79]
+        - generic [ref=e84]:
+          - generic [ref=e85]: Employee Onboarding (AcroForm)
+          - generic [ref=e86]: v1
+      - generic [ref=e87]:
+        - button "Undo" [ref=e88] [cursor=pointer]
+        - button "Redo" [disabled]
+        - button [disabled]
+        - generic [ref=e93]: 1 / 1
+        - button [disabled]
+        - button [ref=e95] [cursor=pointer]
+        - generic [ref=e99]: 110%
+        - button [ref=e100] [cursor=pointer]
+      - generic [ref=e104]:
+        - link [ref=e105] [cursor=pointer]:
+          - /url: /api/v1/documents/doc_cbe38b313581a33f3e/file?version=original&download=1
+          - button "Original v0" [ref=e106]
+        - button "Export PDF" [ref=e107] [cursor=pointer]
+    - generic [ref=e111]:
+      - complementary [ref=e112]:
+        - generic [ref=e113]: Editing Engines
+        - button "Native Content Stream edit & redact" [ref=e114] [cursor=pointer]:
+          - generic [ref=e119]:
+            - generic [ref=e120]: Native Content
+            - generic [ref=e121]: Stream edit & redact
+        - button "Universal Forms AcroForm + visual" [active] [ref=e122] [cursor=pointer]:
+          - generic [ref=e125]:
+            - generic [ref=e126]: Universal Forms
+            - generic [ref=e127]: AcroForm + visual
+        - button "Scanned OCR RapidOCR + inpaint" [ref=e128] [cursor=pointer]:
+          - generic [ref=e134]:
+            - generic [ref=e135]: Scanned OCR
+            - generic [ref=e136]: RapidOCR + inpaint
+        - button "Sign & Annotate Signatures & notes" [ref=e137] [cursor=pointer]:
+          - generic [ref=e143]:
+            - generic [ref=e144]: Sign & Annotate
+            - generic [ref=e145]: Signatures & notes
+        - button "Pages & Versions Organize & history" [ref=e146] [cursor=pointer]:
+          - generic [ref=e151]:
+            - generic [ref=e152]: Pages & Versions
+            - generic [ref=e153]: Organize & history
+        - generic [ref=e154]:
+          - generic [ref=e155]: Fidelity Diagnostics
+          - generic [ref=e156]: Clean vector PDF · No XFA or encryption conflicts.
+      - generic [ref=e158]:
+        - generic [ref=e159]: RapidOCR detected 6 text block(s). Click any box on the page to edit.
+        - button "Dismiss" [ref=e160] [cursor=pointer]
+      - complementary [ref=e166]:
+        - generic [ref=e199]:
+          - generic [ref=e200]:
+            - heading "Universal PDF Form Filler" [level=2] [ref=e201]
+            - paragraph [ref=e202]: Auto-detects interactive AcroForm fields AND non-interactive visual lines, boxes, checkboxes, dates, signatures, and photo placeholders.
+          - button "Auto-Detect All Form Fields" [ref=e203] [cursor=pointer]

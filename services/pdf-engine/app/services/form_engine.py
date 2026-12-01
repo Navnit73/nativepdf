@@ -28,10 +28,10 @@ def _infer_semantic_type(label: str, default: FormFieldType = "text", w: float =
     low = (label or "").lower()
     if any(k in low for k in ("photo", "headshot", "picture", "portrait", "passport")):
         return "photo"
-    if any(k in low for k in ("sign", "signature", "authorized by", "initials")):
-        return "signature"
     if any(k in low for k in ("date", "dob", "birth", "signed on", "mm/dd", "yyyy")):
         return "date"
+    if any(k in low for k in ("sign", "signature", "authorized by", "initials")):
+        return "signature"
     if "email" in low or "e-mail" in low:
         return "email"
     if any(k in low for k in ("phone", "tel", "mobile", "fax")):

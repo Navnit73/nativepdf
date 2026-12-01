@@ -1,0 +1,1444 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Eraser,
+  FileEdit,
+  FormInput,
+  History,
+  Image as ImageIcon,
+  Layers,
+  PenTool,
+  Redo2,
+  RotateCw,
+  Save,
+  ScanText,
+  ShieldAlert,
+  Trash2,
+  Undo2,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input, Label, Textarea } from "@/components/ui/input";
+import { SignaturePad } from "@/components/editor/signature-pad";
+import type { NativeSubTool, StudioMode } from "@/components/editor/pdf-canvas-stage";
+import type {
+  BBox,
+  DetectedFormField,
+  DocumentDoc,
+  DocumentVersionDoc,
+  ExtractStructureResponse,
+  FidelityWarning,
+  ImageElement,
+  OcrTextBlock,
+  TextSpan,
+} from "@/lib/types";
+
+const PdfCanvasStage = dynamic(() => import("./pdf-canvas-stage"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-[612px] h-[792px] bg-white border border-border rounded flex items-center justify-center text-xs text-muted-foreground">
+      Initializing PDF.js + Konva workspace...
+    </div>
+  ),
+});
+
+export function PdfStudio({ documentId }: { documentId: string }) {
+  const router = useRouter();
+  const [doc, setDoc] = useState<DocumentDoc | null>(null);
+  const [versions, setVersions] = useState<DocumentVersionDoc[]>([]);
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
+  const [structure, setStructure] = useState<ExtractStructureResponse | null>(null);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [zoom, setZoom] = useState(1.1);
+  const [mode, setMode] = useState<StudioMode>("native");
+  const [nativeSubTool, setNativeSubTool] = useState<NativeSubTool>("text");
+  const [busy, setBusy] = useState(false);
+  const [statusMsg, setStatusMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [lastWarnings, setLastWarnings] = useState<FidelityWarning[]>([]);
+
+  // Engine 1 state
+  const [selectedSpan, setSelectedSpan] = useState<TextSpan | null>(null);
+  const [editText, setEditText] = useState("");
+  const [editFontSize, setEditFontSize] = useState("11");
+  const [editColor, setEditColor] = useState("#111827");
+  const [selectedImage, setSelectedImage] = useState<ImageElement | null>(null);
+  const [drawnRect, setDrawnRect] = useState<BBox | null>(null);
+  const [paragraphText, setParagraphText] = useState("");
+  const [paragraphAlign, setParagraphAlign] = useState<"left" | "center" | "right">("left");
+  const [redactLabel, setRedactLabel] = useState("REDACTED");
+
+  // Engine 2 (Universal Forms) state
+  const [formFields, setFormFields] = useState<DetectedFormField[]>([]);
+  const [xfaWarning, setXfaWarning] = useState<string | null>(null);
+  const [formValues, setFormValues] = useState<Record<string, string | boolean>>({});
+  const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
+  const [flattenOnFill, setFlattenOnFill] = useState(false);
+  const [templateName, setTemplateName] = useState("");
+
+  // Engine 3 (Scanned OCR) state
+  const [ocrBlocks, setOcrBlocks] = useState<OcrTextBlock[]>([]);
+  const [selectedOcr, setSelectedOcr] = useState<OcrTextBlock | null>(null);
+  const [ocrReplacementText, setOcrReplacementText] = useState("");
+  const [ocrBgMode, setOcrBgMode] = useState<"inpaint" | "solid">("inpaint");
+  const [embedSearchable, setEmbedSearchable] = useState(true);
+
+  // Annotations & Signatures state
+  const [annotType, setAnnotType] = useState<
+    "highlight" | "underline" | "rectangle" | "sticky_note" | "text_callout" | "signature"
+  >("highlight");
+  const [annotText, setAnnotText] = useState("Approved by Legal");
+  const [annotColor, setAnnotColor] = useState("#FACC15");
+  const [sigDataUrl, setSigDataUrl] = useState("");
+  const [typedSig, setTypedSig] = useState("");
+
+  // Export panel state
+  const [showExport, setShowExport] = useState(false);
+  const [expFlatten, setExpFlatten] = useState(false);
+  const [expStripMeta, setExpStripMeta] = useState(true);
+  const [expPassword, setExpPassword] = useState("");
+
+  const loadDocumentAndStructure = useCallback(async () => {
+    setErrorMsg("");
+    const res = await fetch(`/api/v1/documents/${documentId}`, { cache: "no-store" });
+    if (res.status === 401) {
+      router.replace("/");
+      return;
+    }
+    if (!res.ok) {
+      setErrorMsg("Failed to load document.");
+      return;
+    }
+    const data = await res.json();
+    setDoc(data.document);
+    setVersions(data.versions ?? []);
+    setCanUndo(Boolean(data.canUndo));
+    setCanRedo(Boolean(data.canRedo));
+
+    // Fetch extracted structure from Python engine
+    const stRes = await fetch(`/api/v1/documents/${documentId}/structure`, { cache: "no-store" });
+    if (stRes.ok) {
+      const stData = (await stRes.json()) as ExtractStructureResponse;
+      setStructure(stData);
+      if (stData.diagnostics.scanned_pages.length > 0) {
+        setStatusMsg("Scanned page(s) detected — switch to Scanned OCR mode for background inpainting & editing.");
+      }
+    }
+  }, [documentId, router]);
+
+  useEffect(() => {
+    void loadDocumentAndStructure();
+  }, [loadDocumentAndStructure]);
+
+  const currentPageStruct = structure?.pages.find((p) => p.page === pageNumber);
+
+  // --- Undo / Redo ---
+  const handleUndoRedo = async (dir: "undo" | "redo") => {
+    setBusy(true);
+    setErrorMsg("");
+    try {
+      const res = await fetch(`/api/v1/documents/${documentId}/${dir}`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error?.message || `Could not ${dir}.`);
+        return;
+      }
+      setStatusMsg(`${dir === "undo" ? "Undid" : "Redid"} to v${data.document.currentVersionNumber}`);
+      await loadDocumentAndStructure();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // --- Engine 1 Handlers ---
+  const handleApplyNativeText = async () => {
+    if (!selectedSpan) return;
+    setBusy(true);
+    setErrorMsg("");
+    try {
+      const res = await fetch(`/api/v1/documents/${documentId}/edit/native`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          summary: `Replaced native text on page ${pageNumber}`,
+          operations: [
+            {
+              type: "replace_text",
+              page: pageNumber,
+              bbox: selectedSpan.bbox,
+              original_text: selectedSpan.text,
+              new_text: editText,
+              font_name: selectedSpan.font_name,
+              font_size: Number(editFontSize) || selectedSpan.font_size,
+              color_hex: editColor,
+              preserve_style: true,
+            },
+          ],
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error?.message || "Native edit failed.");
+        return;
+      }
+      setLastWarnings(data.fidelity_warnings ?? []);
+      setSelectedSpan(null);
+      setStatusMsg(`Content stream rewritten cleanly (v${data.document.currentVersionNumber}).`);
+      await loadDocumentAndStructure();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleApplyParagraph = async () => {
+    if (!drawnRect || !paragraphText.trim()) return;
+    setBusy(true);
+    setErrorMsg("");
+    try {
+      const res = await fetch(`/api/v1/documents/${documentId}/edit/native`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          summary: `Reflowed paragraph on page ${pageNumber}`,
+          operations: [
+            {
+              type: "replace_paragraph",
+              page: pageNumber,
+              bbox: drawnRect,
+              new_text: paragraphText,
+              font_size: Number(editFontSize) || 11,
+              color_hex: editColor,
+              align: paragraphAlign,
+            },
+          ],
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error?.message || "Paragraph replacement failed.");
+        return;
+      }
+      setLastWarnings(data.fidelity_warnings ?? []);
+      setDrawnRect(null);
+      setParagraphText("");
+      setStatusMsg(`Paragraph reconstructed natively (v${data.document.currentVersionNumber}).`);
+      await loadDocumentAndStructure();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleApplyRedaction = async () => {
+    if (!drawnRect) return;
+    setBusy(true);
+    setErrorMsg("");
+    try {
+      const res = await fetch(`/api/v1/documents/${documentId}/edit/native`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          summary: `True redaction on page ${pageNumber}`,
+          operations: [
+            {
+              type: "redact",
+              page: pageNumber,
+              bbox: drawnRect,
+              fill_color_hex: "#000000",
+              label: redactLabel,
+            },
+          ],
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error?.message || "Redaction failed.");
+        return;
+      }
+      setDrawnRect(null);
+      setStatusMsg(
+        `True redaction committed (v${data.document.currentVersionNumber}): intersecting text tokens & image pixels permanently removed.`
+      );
+      await loadDocumentAndStructure();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleReplaceImageFile = async (file: File) => {
+    if (!selectedImage) return;
+    setBusy(true);
+    setErrorMsg("");
+    try {
+      const buf = await file.arrayBuffer();
+      const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+      const mimeType = file.type === "image/jpeg" ? "image/jpeg" : "image/png";
+      const res = await fetch(`/api/v1/documents/${documentId}/edit/native`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          summary: `Replaced image on page ${pageNumber}`,
+          operations: [
+            {
+              type: "replace_image",
+              page: pageNumber,
+              bbox: selectedImage.bbox,
+              image_base64: b64,
+              mime_type: mimeType,
+            },
+          ],
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error?.message || "Image replacement failed.");
+        return;
+      }
+      setSelectedImage(null);
+      setStatusMsg(`Image replaced cleanly (v${data.document.currentVersionNumber}).`);
+      await loadDocumentAndStructure();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // --- Engine 2 Handlers (Universal Form Filler) ---
+  const handleDetectForms = async () => {
+    setBusy(true);
+    setErrorMsg("");
+    try {
+      const res = await fetch(`/api/v1/documents/${documentId}/forms/detect`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error?.message || "Form detection failed.");
+        return;
+      }
+      setFormFields(data.fields ?? []);
+      setXfaWarning(data.xfa_warning ?? null);
+      const initialVals: Record<string, string | boolean> = {};
+      for (const f of data.fields ?? []) {
+        initialVals[f.field_id] = f.value ?? (f.field_type === "checkbox" ? false : "");
+      }
+      setFormValues(initialVals);
+      setStatusMsg(`Detected ${(data.fields ?? []).length} interactive & visual form field(s). Review and fill below.`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleApplyFormFill = async () => {
+    const entries = formFields
+      .filter((f) => {
+        const v = formValues[f.field_id];
+        return v !== undefined && v !== "" && v !== false;
+      })
+      .map((f) => ({
+        field_id: f.field_id,
+        name: f.name,
+        source: f.source,
+        field_type: f.field_type,
+        page: f.page,
+        bbox: f.bbox,
+        value: formValues[f.field_id],
+      }));
+    if (entries.length === 0) {
+      setErrorMsg("Enter at least one field value before applying.");
+      return;
+    }
+    setBusy(true);
+    setErrorMsg("");
+    try {
+      const res = await fetch(`/api/v1/documents/${documentId}/forms/fill`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fields: entries, flatten: flattenOnFill }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error?.message || "Form fill failed.");
+        return;
+      }
+      setStatusMsg(`Filled ${entries.length} form field(s) into v${data.document.currentVersionNumber}.`);
+      await loadDocumentAndStructure();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSaveTemplate = async () => {
+    if (!templateName.trim() || formFields.length === 0) return;
+    setBusy(true);
+    try {
+      const res = await fetch("/api/v1/templates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: templateName.trim(),
+          description: `Universal form template (${formFields.length} fields)`,
+          sourceDocumentId: documentId,
+          detectedFields: formFields,
+          orgId: doc?.workspaceType === "organization" ? doc.workspaceId : undefined,
+        }),
+      });
+      if (res.ok) {
+        setStatusMsg(`Saved reusable template "${templateName}" for bulk form processing.`);
+        setTemplateName("");
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // --- Engine 3 Handlers (Scanned OCR & Inpainting) ---
+  const handleRunOcr = async () => {
+    setBusy(true);
+    setErrorMsg("");
+    try {
+      const res = await fetch(`/api/v1/documents/${documentId}/ocr/analyze?dpi=180`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error?.message || "OCR analysis failed.");
+        return;
+      }
+      setOcrBlocks(data.blocks ?? []);
+      setStatusMsg(`RapidOCR detected ${(data.blocks ?? []).length} text block(s). Click any box on the page to edit.`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleApplyOcrEdit = async () => {
+    setBusy(true);
+    setErrorMsg("");
+    try {
+      const replacements = selectedOcr
+        ? [
+            {
+              page: selectedOcr.page,
+              bbox: selectedOcr.bbox,
+              new_text: ocrReplacementText,
+              font_size: selectedOcr.estimated_font_size,
+              color_hex: selectedOcr.estimated_color_hex,
+              background_mode: ocrBgMode,
+            },
+          ]
+        : [];
+      const res = await fetch(`/api/v1/documents/${documentId}/ocr/edit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          replacements,
+          embed_searchable_layer: embedSearchable,
+          dpi: 180,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error?.message || "OCR reconstruction failed.");
+        return;
+      }
+      setSelectedOcr(null);
+      setOcrBlocks([]);
+      setLastWarnings(data.fidelity_warnings ?? []);
+      setStatusMsg(
+        `Scanned page reconstructed with OpenCV Telea inpainting & searchable text layer (v${data.document.currentVersionNumber}).`
+      );
+      await loadDocumentAndStructure();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // --- Annotations & Signatures ---
+  const handleApplyAnnotation = async () => {
+    if (!drawnRect) {
+      setErrorMsg("Drag a target box on the PDF canvas first to place the annotation/signature.");
+      return;
+    }
+    setBusy(true);
+    setErrorMsg("");
+    try {
+      const op: Record<string, unknown> = {
+        type: annotType,
+        page: pageNumber,
+        bbox: drawnRect,
+        color_hex: annotColor,
+        opacity: 0.35,
+      };
+      if (annotType === "sticky_note" || annotType === "text_callout") op.text = annotText;
+      if (annotType === "signature") {
+        if (sigDataUrl) op.image_base64 = sigDataUrl;
+        else op.text = typedSig || "Signed Electronically";
+      }
+
+      const res = await fetch(`/api/v1/documents/${documentId}/annotate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ annotations: [op] }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error?.message || "Annotation failed.");
+        return;
+      }
+      setDrawnRect(null);
+      setStatusMsg(`Embedded ${annotType.replace("_", " ")} natively (v${data.document.currentVersionNumber}).`);
+      await loadDocumentAndStructure();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // --- Page Operations ---
+  const handlePageOp = async (payload: Record<string, unknown>) => {
+    setBusy(true);
+    setErrorMsg("");
+    try {
+      const res = await fetch(`/api/v1/documents/${documentId}/pages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error?.message || "Page operation failed.");
+        return;
+      }
+      setStatusMsg(`Applied page operation '${String(payload.action)}' (v${data.document.currentVersionNumber}).`);
+      setPageNumber(1);
+      await loadDocumentAndStructure();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // --- Export ---
+  const handleExport = async () => {
+    setBusy(true);
+    setErrorMsg("");
+    try {
+      const res = await fetch(`/api/v1/documents/${documentId}/export`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          flatten_forms: expFlatten,
+          strip_metadata: expStripMeta,
+          compress_streams: true,
+          encrypt_user_password: expPassword || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error?.message || "Export failed.");
+        return;
+      }
+      const bytes = Uint8Array.from(atob(data.pdf_base64), (c) => c.charCodeAt(0));
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `exported-${doc?.originalFilename || "document.pdf"}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setShowExport(false);
+      setStatusMsg("Validated and exported PDF cleanly.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!doc) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">
+        {errorMsg || "Loading PDF studio..."}
+      </div>
+    );
+  }
+
+  const allWarnings = [...(doc.diagnostics?.warnings ?? []), ...lastWarnings];
+
+  return (
+    <div className="h-screen flex flex-col bg-slate-100 overflow-hidden">
+      {/* Top Studio Toolbar */}
+      <header className="h-13 border-b border-border bg-white px-4 flex items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link href="/dashboard">
+            <Button variant="ghost" size="sm" className="px-2">
+              <ArrowLeft className="h-4 w-4" /> Workspace
+            </Button>
+          </Link>
+          <div className="h-5 w-px bg-border" />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold text-slate-900 truncate max-w-[240px]">
+                {doc.title}
+              </span>
+              <Badge variant="outline" className="font-mono text-[10px]">
+                v{doc.currentVersionNumber}
+              </Badge>
+              {doc.diagnostics.has_xfa && <Badge variant="destructive">XFA</Badge>}
+              {doc.diagnostics.scanned_pages.length > 0 && <Badge variant="warning">Scanned</Badge>}
+            </div>
+          </div>
+        </div>
+
+        {/* Center Page + Zoom + Undo/Redo */}
+        <div className="flex items-center gap-1.5">
+          <Button
+            variant="outline"
+            size="icon"
+            disabled={!canUndo || busy}
+            onClick={() => void handleUndoRedo("undo")}
+            title="Undo"
+          >
+            <Undo2 className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            disabled={!canRedo || busy}
+            onClick={() => void handleUndoRedo("redo")}
+            title="Redo"
+          >
+            <Redo2 className="h-3.5 w-3.5" />
+          </Button>
+
+          <div className="h-5 w-px bg-border mx-1" />
+
+          <Button
+            variant="outline"
+            size="icon"
+            disabled={pageNumber <= 1}
+            onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
+          >
+            <ChevronLeft className="h-3.5 w-3.5" />
+          </Button>
+          <span className="text-xs font-mono px-2 text-slate-700">
+            {pageNumber} / {doc.pageCount}
+          </span>
+          <Button
+            variant="outline"
+            size="icon"
+            disabled={pageNumber >= doc.pageCount}
+            onClick={() => setPageNumber((p) => Math.min(doc.pageCount, p + 1))}
+          >
+            <ChevronRight className="h-3.5 w-3.5" />
+          </Button>
+
+          <div className="h-5 w-px bg-border mx-1" />
+
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.15).toFixed(2))))}
+          >
+            <ZoomOut className="h-3.5 w-3.5" />
+          </Button>
+          <span className="text-xs font-mono w-12 text-center text-slate-700">
+            {Math.round(zoom * 100)}%
+          </span>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setZoom((z) => Math.min(2.0, Number((z + 0.15).toFixed(2))))}
+          >
+            <ZoomIn className="h-3.5 w-3.5" />
+          </Button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <a href={`/api/v1/documents/${documentId}/file?version=original&download=1`}>
+            <Button variant="ghost" size="sm">
+              Original v0
+            </Button>
+          </a>
+          <Button size="sm" onClick={() => setShowExport((v) => !v)}>
+            <Download className="h-3.5 w-3.5" /> Export PDF
+          </Button>
+        </div>
+      </header>
+
+      {/* Main 3-Column Studio Body */}
+      <div className="flex-1 flex min-h-0">
+        {/* Left Engine Mode Rail */}
+        <aside className="w-52 border-r border-border bg-white p-3 flex flex-col gap-1 shrink-0 overflow-y-auto">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-2 pb-1">
+            Editing Engines
+          </div>
+          {[
+            { id: "native" as const, label: "Native Content", sub: "Stream edit & redact", icon: FileEdit },
+            { id: "forms" as const, label: "Universal Forms", sub: "AcroForm + visual", icon: FormInput },
+            { id: "ocr" as const, label: "Scanned OCR", sub: "RapidOCR + inpaint", icon: ScanText },
+            { id: "annotate" as const, label: "Sign & Annotate", sub: "Signatures & notes", icon: PenTool },
+            { id: "pages" as const, label: "Pages & Versions", sub: "Organize & history", icon: Layers },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = mode === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setMode(item.id);
+                  setDrawnRect(null);
+                  setErrorMsg("");
+                }}
+                className={`flex items-start gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                  active
+                    ? "bg-accent text-accent-foreground border border-blue-200"
+                    : "text-slate-700 hover:bg-slate-50 border border-transparent"
+                }`}
+              >
+                <Icon className="h-4 w-4 mt-0.5 shrink-0" />
+                <div>
+                  <div className="text-xs font-medium leading-tight">{item.label}</div>
+                  <div className="text-[10px] text-muted-foreground mt-0.5">{item.sub}</div>
+                </div>
+              </button>
+            );
+          })}
+
+          {/* Diagnostics Box */}
+          <div className="mt-auto pt-4 border-t border-border space-y-2">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1">
+              Fidelity Diagnostics
+            </div>
+            {allWarnings.length === 0 ? (
+              <div className="rounded-md bg-emerald-50 border border-emerald-200 p-2 text-[11px] text-emerald-800">
+                Clean vector PDF · No XFA or encryption conflicts.
+              </div>
+            ) : (
+              <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                {allWarnings.slice(-4).map((w, i) => (
+                  <div
+                    key={`${w.code}-${i}`}
+                    className={`rounded-md border p-2 text-[10px] leading-snug ${
+                      w.severity === "error" || w.code === "XFA_UNSUPPORTED"
+                        ? "bg-red-50 border-red-200 text-red-800"
+                        : w.severity === "warning"
+                          ? "bg-amber-50 border-amber-200 text-amber-900"
+                          : "bg-blue-50 border-blue-200 text-blue-800"
+                    }`}
+                  >
+                    <div className="font-mono font-semibold">{w.code}</div>
+                    <div className="mt-0.5">{w.message}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </aside>
+
+        {/* Center Interactive PDF.js + Konva Canvas */}
+        <section className="flex-1 overflow-auto p-6 flex flex-col items-center gap-3">
+          {statusMsg && (
+            <div className="max-w-2xl w-full rounded-md border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs text-blue-900 flex items-center justify-between">
+              <span>{statusMsg}</span>
+              <button
+                type="button"
+                onClick={() => setStatusMsg("")}
+                className="text-blue-700 hover:underline ml-3 text-[11px] cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          {errorMsg && (
+            <div className="max-w-2xl w-full rounded-md border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-800 flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          <PdfCanvasStage
+            pdfUrl={`/api/v1/documents/${documentId}/file?version=current`}
+            versionKey={`${doc.currentVersionId}-${doc.updatedAt}`}
+            pageNumber={pageNumber}
+            zoom={zoom}
+            mode={mode}
+            nativeSubTool={nativeSubTool}
+            textSpans={currentPageStruct?.text_spans ?? []}
+            images={currentPageStruct?.images ?? []}
+            formFields={formFields}
+            ocrBlocks={ocrBlocks}
+            selectedId={
+              mode === "native"
+                ? nativeSubTool === "image"
+                  ? selectedImage?.id ?? null
+                  : selectedSpan?.id ?? null
+                : mode === "forms"
+                  ? selectedFieldId
+                  : mode === "ocr"
+                    ? selectedOcr?.id ?? null
+                    : null
+            }
+            drawnRect={drawnRect}
+            onSelectSpan={(span) => {
+              setSelectedSpan(span);
+              setEditText(span.text);
+              setEditFontSize(String(span.font_size));
+              setEditColor(span.color_hex);
+            }}
+            onSelectImage={(img) => setSelectedImage(img)}
+            onSelectFormField={(f) => setSelectedFieldId(f.field_id)}
+            onSelectOcrBlock={(blk) => {
+              setSelectedOcr(blk);
+              setOcrReplacementText(blk.text);
+            }}
+            onDrawRectComplete={(box) => setDrawnRect(box)}
+          />
+        </section>
+
+        {/* Right Context Inspector */}
+        <aside className="w-80 border-l border-border bg-white p-4 overflow-y-auto shrink-0 space-y-4">
+          {/* Export Panel Modal-like Drawer */}
+          {showExport && (
+            <div className="rounded-lg border border-blue-200 bg-blue-50/40 p-3.5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-semibold text-slate-900">Export & Security Options</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowExport(false)}
+                  className="text-[11px] text-slate-500 hover:text-slate-800 cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+              <label className="flex items-center gap-2 text-xs text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={expFlatten}
+                  onChange={(e) => setExpFlatten(e.target.checked)}
+                />
+                Flatten interactive AcroForm fields
+              </label>
+              <label className="flex items-center gap-2 text-xs text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={expStripMeta}
+                  onChange={(e) => setExpStripMeta(e.target.checked)}
+                />
+                Strip document metadata & XMP
+              </label>
+              <div className="space-y-1">
+                <Label>Encrypt with AES-256 Password (optional)</Label>
+                <Input
+                  type="password"
+                  placeholder="Leave blank for unencrypted"
+                  value={expPassword}
+                  onChange={(e) => setExpPassword(e.target.value)}
+                />
+              </div>
+              <Button className="w-full" size="sm" disabled={busy} onClick={() => void handleExport()}>
+                <Download className="h-3.5 w-3.5" /> Validate & Download PDF
+              </Button>
+            </div>
+          )}
+
+          {/* MODE 1: Native Content Editor */}
+          {mode === "native" && (
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">Native PDF Content Editor</h2>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Rewrites underlying PDF content streams via pikepdf—old text and redacted pixels are genuinely removed.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  { id: "text" as const, label: "Edit Text", icon: FileEdit },
+                  { id: "paragraph" as const, label: "Paragraph", icon: Layers },
+                  { id: "redact" as const, label: "True Redact", icon: ShieldAlert },
+                  { id: "image" as const, label: "Replace Img", icon: ImageIcon },
+                ].map((t) => {
+                  const Icon = t.icon;
+                  return (
+                    <Button
+                      key={t.id}
+                      variant={nativeSubTool === t.id ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => {
+                        setNativeSubTool(t.id);
+                        setDrawnRect(null);
+                      }}
+                    >
+                      <Icon className="h-3.5 w-3.5" /> {t.label}
+                    </Button>
+                  );
+                })}
+              </div>
+
+              {nativeSubTool === "text" && (
+                <div className="space-y-3 border-t border-border pt-3">
+                  {!selectedSpan ? (
+                    <div className="text-xs text-muted-foreground bg-slate-50 border border-border rounded-md p-3">
+                      Click any highlighted text block on the PDF canvas to modify its content, size, or color natively.
+                      <div className="mt-2 font-mono text-[10px]">
+                        Detected spans on page {pageNumber}: {currentPageStruct?.text_spans.length ?? 0}
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="text-[11px] text-slate-600 bg-slate-50 rounded p-2 font-mono">
+                        Font: {selectedSpan.font_name}
+                        {selectedSpan.is_subset_font ? " (subset)" : ""} · {selectedSpan.font_size}pt
+                      </div>
+                      <div className="space-y-1">
+                        <Label>Replacement Text</Label>
+                        <Textarea value={editText} onChange={(e) => setEditText(e.target.value)} />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="space-y-1">
+                          <Label>Font Size (pt)</Label>
+                          <Input
+                            type="number"
+                            step="0.5"
+                            value={editFontSize}
+                            onChange={(e) => setEditFontSize(e.target.value)}
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label>Color Hex</Label>
+                          <Input
+                            type="color"
+                            value={editColor}
+                            onChange={(e) => setEditColor(e.target.value)}
+                            className="h-9 p-1"
+                          />
+                        </div>
+                      </div>
+                      <Button className="w-full" disabled={busy} onClick={() => void handleApplyNativeText()}>
+                        <Save className="h-3.5 w-3.5" /> Rewrite Content Stream
+                      </Button>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {nativeSubTool === "paragraph" && (
+                <div className="space-y-3 border-t border-border pt-3">
+                  <p className="text-xs text-muted-foreground">
+                    Drag a box across a multi-line paragraph on the PDF canvas to excise the existing lines and reflow new text.
+                  </p>
+                  {drawnRect && (
+                    <div className="text-[10px] font-mono bg-blue-50 text-blue-800 px-2 py-1 rounded">
+                      Region: ({drawnRect.x0}, {drawnRect.y0}) → ({drawnRect.x1}, {drawnRect.y1})
+                    </div>
+                  )}
+                  <div className="space-y-1">
+                    <Label>New Paragraph Copy</Label>
+                    <Textarea
+                      placeholder="Enter replacement paragraph..."
+                      value={paragraphText}
+                      onChange={(e) => setParagraphText(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                      <Label>Align</Label>
+                      <select
+                        value={paragraphAlign}
+                        onChange={(e) => setParagraphAlign(e.target.value as "left" | "center" | "right")}
+                        className="h-9 w-full rounded-md border border-input bg-white px-2 text-xs"
+                      >
+                        <option value="left">Left</option>
+                        <option value="center">Center</option>
+                        <option value="right">Right</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label>Font Size</Label>
+                      <Input
+                        type="number"
+                        value={editFontSize}
+                        onChange={(e) => setEditFontSize(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <Button
+                    className="w-full"
+                    disabled={busy || !drawnRect || !paragraphText.trim()}
+                    onClick={() => void handleApplyParagraph()}
+                  >
+                    Replace & Reflow Paragraph
+                  </Button>
+                </div>
+              )}
+
+              {nativeSubTool === "redact" && (
+                <div className="space-y-3 border-t border-border pt-3">
+                  <div className="rounded-md bg-red-50 border border-red-200 p-2.5 text-[11px] text-red-900">
+                    <strong>True Content-Stream Redaction:</strong> Drag across sensitive text or image regions.
+                    Underlying text tokens and raster pixels are permanently deleted—never merely covered up.
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Redaction Label (optional)</Label>
+                    <Input value={redactLabel} onChange={(e) => setRedactLabel(e.target.value)} />
+                  </div>
+                  <Button
+                    variant="destructive"
+                    className="w-full"
+                    disabled={busy || !drawnRect}
+                    onClick={() => void handleApplyRedaction()}
+                  >
+                    <Eraser className="h-3.5 w-3.5" /> Permanently Redact Region
+                  </Button>
+                </div>
+              )}
+
+              {nativeSubTool === "image" && (
+                <div className="space-y-3 border-t border-border pt-3">
+                  <p className="text-xs text-muted-foreground">
+                    Click a dashed teal image box on the page, then upload a replacement PNG or JPEG.
+                  </p>
+                  {selectedImage ? (
+                    <div className="space-y-2">
+                      <div className="text-[11px] font-mono bg-slate-50 p-2 rounded">
+                        Selected: {selectedImage.name} ({selectedImage.width_px}×{selectedImage.height_px}px)
+                      </div>
+                      <Input
+                        type="file"
+                        accept="image/png,image/jpeg"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) void handleReplaceImageFile(f);
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <div className="text-xs text-muted-foreground">
+                      Images detected on page {pageNumber}: {currentPageStruct?.images.length ?? 0}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* MODE 2: Universal Form Filler */}
+          {mode === "forms" && (
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">Universal PDF Form Filler</h2>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Auto-detects interactive AcroForm fields AND non-interactive visual lines, boxes, checkboxes, dates, signatures, and photo placeholders.
+                </p>
+              </div>
+
+              <Button className="w-full" disabled={busy} onClick={() => void handleDetectForms()}>
+                <FormInput className="h-3.5 w-3.5" /> Auto-Detect All Form Fields
+              </Button>
+
+              {xfaWarning && (
+                <div className="rounded-md bg-red-50 border border-red-200 p-2.5 text-[11px] text-red-800">
+                  {xfaWarning}
+                </div>
+              )}
+
+              {formFields.length > 0 && (
+                <div className="space-y-3 border-t border-border pt-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-slate-800">
+                      Detected Fields ({formFields.length})
+                    </span>
+                    <label className="flex items-center gap-1.5 text-[11px] text-slate-600">
+                      <input
+                        type="checkbox"
+                        checked={flattenOnFill}
+                        onChange={(e) => setFlattenOnFill(e.target.checked)}
+                      />
+                      Flatten
+                    </label>
+                  </div>
+
+                  <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+                    {formFields.map((field) => (
+                      <div
+                        key={field.field_id}
+                        className={`rounded-md border p-2.5 space-y-1.5 ${
+                          selectedFieldId === field.field_id
+                            ? "border-primary bg-blue-50/40"
+                            : "border-border bg-slate-50/50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-xs font-medium text-slate-900 truncate">
+                            {field.label}
+                          </span>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <Badge variant="outline" className="text-[9px] uppercase">
+                              {field.field_type}
+                            </Badge>
+                            <Badge variant={field.source === "acroform" ? "info" : "warning"} className="text-[9px]">
+                              {field.source}
+                            </Badge>
+                            <button
+                              type="button"
+                              title="Remove detected field"
+                              onClick={() =>
+                                setFormFields((prev) => prev.filter((x) => x.field_id !== field.field_id))
+                              }
+                              className="text-slate-400 hover:text-red-600 cursor-pointer"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {field.field_type === "checkbox" || field.field_type === "radio" ? (
+                          <label className="flex items-center gap-2 text-xs text-slate-700">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(formValues[field.field_id])}
+                              onChange={(e) =>
+                                setFormValues((prev) => ({
+                                  ...prev,
+                                  [field.field_id]: e.target.checked,
+                                }))
+                              }
+                            />
+                            Checked
+                          </label>
+                        ) : field.field_type === "dropdown" && field.options.length > 0 ? (
+                          <select
+                            value={String(formValues[field.field_id] ?? "")}
+                            onChange={(e) =>
+                              setFormValues((prev) => ({ ...prev, [field.field_id]: e.target.value }))
+                            }
+                            className="h-8 w-full rounded border border-input bg-white px-2 text-xs"
+                          >
+                            {field.options.map((opt) => (
+                              <option key={opt} value={opt}>
+                                {opt}
+                              </option>
+                            ))}
+                          </select>
+                        ) : field.field_type === "photo" ? (
+                          <Input
+                            type="file"
+                            accept="image/png,image/jpeg"
+                            className="h-8 text-[11px]"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const buf = await file.arrayBuffer();
+                              const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+                              setFormValues((prev) => ({ ...prev, [field.field_id]: b64 }));
+                            }}
+                          />
+                        ) : (
+                          <Input
+                            type={field.field_type === "date" ? "date" : "text"}
+                            placeholder={
+                              field.field_type === "signature"
+                                ? "Type signature or paste image"
+                                : `Enter ${field.label}`
+                            }
+                            value={String(formValues[field.field_id] ?? "")}
+                            onChange={(e) =>
+                              setFormValues((prev) => ({ ...prev, [field.field_id]: e.target.value }))
+                            }
+                            className="h-8 text-xs"
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  <Button className="w-full" disabled={busy} onClick={() => void handleApplyFormFill()}>
+                    <Save className="h-3.5 w-3.5" /> Apply & Fill PDF Form
+                  </Button>
+
+                  <div className="border-t border-border pt-3 space-y-2">
+                    <Label>Save as Shared Template (for Bulk Filling)</Label>
+                    <div className="flex gap-1.5">
+                      <Input
+                        placeholder="e.g. Visitor Access v1"
+                        value={templateName}
+                        onChange={(e) => setTemplateName(e.target.value)}
+                        className="h-8 text-xs"
+                      />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={!templateName.trim() || busy}
+                        onClick={() => void handleSaveTemplate()}
+                      >
+                        Save
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* MODE 3: Scanned PDF OCR & Inpainting */}
+          {mode === "ocr" && (
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">Scanned PDF OCR Editor</h2>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Detects scanned text via RapidOCR (ONNX PP-OCRv4), reconstructs backgrounds using OpenCV Telea inpainting, and embeds a searchable text layer.
+                </p>
+              </div>
+
+              <Button className="w-full" disabled={busy} onClick={() => void handleRunOcr()}>
+                <ScanText className="h-3.5 w-3.5" /> Run RapidOCR Analysis
+              </Button>
+
+              <label className="flex items-center gap-2 text-xs text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={embedSearchable}
+                  onChange={(e) => setEmbedSearchable(e.target.checked)}
+                />
+                Embed invisible searchable PDF text layer
+              </label>
+
+              {ocrBlocks.length > 0 && (
+                <div className="space-y-3 border-t border-border pt-3">
+                  {selectedOcr ? (
+                    <>
+                      <div className="text-[11px] bg-amber-50 border border-amber-200 rounded p-2 text-amber-900">
+                        <div>
+                          Detected: <strong>{selectedOcr.text}</strong>
+                        </div>
+                        <div className="font-mono text-[10px] mt-0.5">
+                          Confidence: {Math.round(selectedOcr.confidence * 100)}% · Est{" "}
+                          {selectedOcr.estimated_font_size}pt · FG {selectedOcr.estimated_color_hex}
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <Label>Replacement Text</Label>
+                        <Textarea
+                          value={ocrReplacementText}
+                          onChange={(e) => setOcrReplacementText(e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label>Background Reconstruction</Label>
+                        <select
+                          value={ocrBgMode}
+                          onChange={(e) => setOcrBgMode(e.target.value as "inpaint" | "solid")}
+                          className="h-9 w-full rounded-md border border-input bg-white px-2 text-xs"
+                        >
+                          <option value="inpaint">OpenCV Telea Inpainting (preserves paper texture)</option>
+                          <option value="solid">Solid Median Paper Fill</option>
+                        </select>
+                      </div>
+                      <Button className="w-full" disabled={busy} onClick={() => void handleApplyOcrEdit()}>
+                        Inpaint Background & Replace Text
+                      </Button>
+                    </>
+                  ) : (
+                    <div className="space-y-2">
+                      <p className="text-xs text-muted-foreground">
+                        Click any amber OCR box on the page (or pick from the list below) to edit it:
+                      </p>
+                      <div className="max-h-60 overflow-y-auto space-y-1.5">
+                        {ocrBlocks.map((b) => (
+                          <button
+                            key={b.id}
+                            type="button"
+                            onClick={() => {
+                              setPageNumber(b.page);
+                              setSelectedOcr(b);
+                              setOcrReplacementText(b.text);
+                            }}
+                            className="w-full text-left rounded border border-border hover:border-amber-500 px-2.5 py-1.5 text-xs bg-slate-50 cursor-pointer"
+                          >
+                            <div className="truncate font-medium text-slate-900">{b.text}</div>
+                            <div className="text-[10px] text-muted-foreground">
+                              Page {b.page} · {Math.round(b.confidence * 100)}% confidence
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full"
+                        disabled={busy}
+                        onClick={() => void handleApplyOcrEdit()}
+                      >
+                        Make Searchable Only (No Text Edits)
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* MODE 4: Sign & Annotate */}
+          {mode === "annotate" && (
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">Signatures & Annotations</h2>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Choose a tool, drag a placement box on the canvas, then embed natively into the PDF.
+                </p>
+              </div>
+
+              <div className="space-y-1">
+                <Label>Annotation Type</Label>
+                <select
+                  value={annotType}
+                  onChange={(e) => setAnnotType(e.target.value as typeof annotType)}
+                  className="h-9 w-full rounded-md border border-input bg-white px-2 text-xs"
+                >
+                  <option value="signature">Signature (Drawn or Typed)</option>
+                  <option value="highlight">Highlight</option>
+                  <option value="underline">Underline</option>
+                  <option value="rectangle">Rectangle Markup</option>
+                  <option value="sticky_note">Native PDF Sticky Note</option>
+                  <option value="text_callout">Text Callout Box</option>
+                </select>
+              </div>
+
+              {annotType === "signature" ? (
+                <div className="space-y-3">
+                  <SignaturePad onChangeDataUrl={setSigDataUrl} />
+                  <div className="space-y-1">
+                    <Label>Or Typed Italic Signature</Label>
+                    <Input
+                      placeholder="Alex Rivera"
+                      value={typedSig}
+                      onChange={(e) => setTypedSig(e.target.value)}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-1">
+                    <Label>Color</Label>
+                    <Input
+                      type="color"
+                      value={annotColor}
+                      onChange={(e) => setAnnotColor(e.target.value)}
+                      className="h-9 p-1"
+                    />
+                  </div>
+                  {(annotType === "sticky_note" || annotType === "text_callout") && (
+                    <div className="space-y-1">
+                      <Label>Note Text</Label>
+                      <Textarea value={annotText} onChange={(e) => setAnnotText(e.target.value)} />
+                    </div>
+                  )}
+                </>
+              )}
+
+              <Button
+                className="w-full"
+                disabled={busy || !drawnRect}
+                onClick={() => void handleApplyAnnotation()}
+              >
+                Embed on Page {pageNumber}
+              </Button>
+            </div>
+          )}
+
+          {/* MODE 5: Pages & Version History */}
+          {mode === "pages" && (
+            <div className="space-y-5">
+              <div className="space-y-2.5">
+                <h2 className="text-sm font-semibold text-slate-900">Page Management</h2>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() =>
+                      void handlePageOp({ action: "rotate", pages: [pageNumber], degrees: 90 })
+                    }
+                  >
+                    <RotateCw className="h-3.5 w-3.5" /> Rotate 90°
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={busy || doc.pageCount <= 1}
+                    onClick={() => void handlePageOp({ action: "delete", pages: [pageNumber] })}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Delete Page
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={busy || doc.pageCount <= 1}
+                    onClick={() => {
+                      const order = Array.from({ length: doc.pageCount }, (_, i) => i + 1).reverse();
+                      void handlePageOp({ action: "reorder", order });
+                    }}
+                  >
+                    Reverse Pages
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => void handlePageOp({ action: "extract", pages: [pageNumber] })}
+                  >
+                    Keep Only Pg {pageNumber}
+                  </Button>
+                </div>
+              </div>
+
+              <div className="space-y-2 border-t border-border pt-4">
+                <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                  <History className="h-4 w-4 text-primary" />
+                  Version History ({versions.length})
+                </div>
+                <div className="space-y-2 max-h-80 overflow-y-auto">
+                  {versions.map((v) => (
+                    <div
+                      key={v._id}
+                      className={`rounded-md border p-2.5 text-xs ${
+                        v._id === doc.currentVersionId
+                          ? "border-primary bg-blue-50/40"
+                          : "border-border bg-slate-50/50"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono font-semibold text-slate-900">
+                          v{v.versionNumber} {v.versionNumber === 0 ? "(Original)" : ""}
+                        </span>
+                        <Badge variant="outline" className="text-[9px]">
+                          {v.engine}
+                        </Badge>
+                      </div>
+                      <p className="text-[11px] text-slate-600 mt-1">{v.summary}</p>
+                      <div className="flex items-center justify-between mt-1.5 text-[10px] text-muted-foreground">
+                        <span>{new Date(v.createdAt).toLocaleTimeString()}</span>
+                        <a
+                          href={`/api/v1/documents/${documentId}/file?version=${v.versionNumber}&download=1`}
+                          className="text-primary hover:underline"
+                        >
+                          Download
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}
