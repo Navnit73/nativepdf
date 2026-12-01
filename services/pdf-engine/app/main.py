@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import threading
 from typing import Optional
 
 import pdfplumber
@@ -62,6 +63,19 @@ def verify_internal_secret(x_internal_secret: Optional[str] = Header(default=Non
         settings.internal_service_secret.encode("utf-8"),
     ):
         raise HTTPException(status_code=401, detail="Unauthorized internal service request")
+
+
+_ocr_slots = threading.BoundedSemaphore(settings.ocr_concurrency)
+
+
+def limit_ocr():
+    # Bounds CPU/RAM-heavy OCR; excess requests wait 30s then get 503 instead of piling up.
+    if not _ocr_slots.acquire(timeout=30):
+        raise HTTPException(status_code=503, detail="OCR busy, retry shortly", headers={"Retry-After": "10"})
+    try:
+        yield
+    finally:
+        _ocr_slots.release()
 
 
 @app.get("/health")
@@ -172,7 +186,7 @@ def forms_fill_endpoint(
 @app.post(
     "/api/v1/ocr/analyze",
     response_model=OcrAnalyzeResponse,
-    dependencies=[Depends(verify_internal_secret)],
+    dependencies=[Depends(verify_internal_secret), Depends(limit_ocr)],
 )
 def ocr_analyze_endpoint(
     file: UploadFile = File(...),
@@ -187,7 +201,7 @@ def ocr_analyze_endpoint(
 @app.post(
     "/api/v1/ocr/edit",
     response_model=PdfMutationResponse,
-    dependencies=[Depends(verify_internal_secret)],
+    dependencies=[Depends(verify_internal_secret), Depends(limit_ocr)],
 )
 def ocr_edit_endpoint(
     file: UploadFile = File(...),
