@@ -1,7 +1,7 @@
 ---
 status: published
 title: Privacy Policy | PDFMonkey
-description: How PDFMonkey handles your PDFs and account data: encrypted storage, automatic deletion of guest files after 24 hours, and no ads or trackers.
+description: How PDFMonkey handles your PDFs and account data: encrypted storage, automatic deletion of guest files after 24 hours, and no ads.
 h1: Privacy Policy
 updated: "[FILL IN: date you publish this]"
 ---
@@ -19,13 +19,16 @@ The PDFs you upload and every edited version you create. We need them to show, e
 If you create an account: your name, email address, and a one-way hash of your password (we never store the password itself). If you use the site without signing up, we create an anonymous guest account with no name or email.
 
 ### A session cookie
-One cookie, `npdf_session`, keeps you signed in. It is HTTP-only (scripts on the page cannot read it) and expires after 14 days. We do not use advertising or analytics cookies.
+One cookie, `npdf_session`, keeps you signed in. It is HTTP-only (scripts on the page cannot read it) and expires after 14 days. We do not use advertising cookies. Microsoft Clarity sets its own analytics cookies (see Analytics below).
 
 ### Technical data
 Your IP address is used briefly to limit abuse (for example, too many sign-in attempts) and is not stored with your documents. Our servers keep standard error logs.
 
+### Analytics
+We use Microsoft Clarity to record how people use the site, including the editor: clicks, scrolling, session replays, and text typed into the editor and other fields (password fields are always hidden). Clarity sets cookies to recognise returning visitors. This data is stored by Microsoft under the [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement) and is used only to improve PDFMonkey.
+
 ## What we do not do
-- No advertising, no third-party analytics or tracking scripts.
+- No advertising. The only third-party script is Microsoft Clarity (see Analytics).
 - We do not sell or share your files or personal data.
 - We do not use your files to train AI models. Text recognition (OCR) runs on our own servers.
 

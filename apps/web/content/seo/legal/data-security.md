@@ -25,7 +25,7 @@ Files are encrypted with AES-256-GCM before they are written to disk, and are on
 Documents are stored and processed on our own servers. Text recognition (OCR) runs on those servers too. Account and document details are kept in a managed MongoDB Atlas database. Website traffic passes through Cloudflare, which protects the site and speeds it up.
 
 ## Analytics
-We use Microsoft Clarity to understand how visitors use our public pages (for example, where people click and scroll) so we can improve them. Inside the editor and your workspace, Clarity is set to mask page content, so your documents, file names, and account details are not recorded.
+We use Microsoft Clarity to record how people use PDFMonkey (clicks, scrolling, and session replays) so we can improve the site and the editor. This includes the editor and your workspace: recordings can capture text you type into the editor, file names, and other content shown on screen. Clarity does not capture the rendered PDF pages themselves, and it always hides password fields. Recordings are stored by Microsoft and handled under the [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement). Do not use PDFMonkey for documents you would not want included in these recordings.
 
 ## Your control
 - Delete any document at any time from your dashboard.

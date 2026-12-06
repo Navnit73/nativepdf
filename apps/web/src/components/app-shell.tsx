@@ -243,7 +243,7 @@ export function AppShell({
         })}
       </nav>
 
-      <main className="flex-1" data-clarity-mask="True">{children}</main>
+      <main className="flex-1" data-clarity-unmask="true">{children}</main>
 
       <footer className="border-t border-border bg-white px-4 py-3 text-[11px] text-muted-foreground flex flex-wrap items-center justify-between gap-2 lg:px-6">
         <span className="flex items-center gap-1.5">

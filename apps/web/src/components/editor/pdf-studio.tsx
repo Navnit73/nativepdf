@@ -754,7 +754,7 @@ export function PdfStudio({
   const allWarnings = [...(doc.diagnostics?.warnings ?? []), ...lastWarnings];
 
   return (
-    <div className="h-screen flex flex-col bg-slate-100 overflow-hidden" data-clarity-mask="True">
+    <div className="h-screen flex flex-col bg-slate-100 overflow-hidden" data-clarity-unmask="true">
       {/* Top Studio Toolbar */}
       <header className="min-h-13 border-b border-border bg-white px-2 py-2 md:px-4 md:py-0 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-3 gap-y-2 shrink-0">
         <div className="flex items-center gap-3 min-w-0">

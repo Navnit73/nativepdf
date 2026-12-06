@@ -21,7 +21,7 @@ Most free editors convert a PDF to another format, or lay boxes over the page. P
 We would rather tell you up front: PDFMonkey does not convert to Word or Excel, merge or split files, create new fillable form fields, or add certificate-based digital signatures. Files are limited to 15 MB.
 
 ## Privacy by default
-Files are encrypted at rest and guest files are deleted automatically after about 24 hours. There are no ads or trackers. Details are in the [Privacy Policy](/privacy).
+Files are encrypted at rest and guest files are deleted automatically after about 24 hours. There are no ads. We use Microsoft Clarity to record how the site and editor are used. Details are in the [Privacy Policy](/privacy).
 
 ## Get in touch
 Found a bug or need a feature? See the [Contact](/contact) page.
