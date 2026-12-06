@@ -68,6 +68,9 @@ class LocalJsonCollection<T extends WithId> implements CollectionRepo<T> {
     const tmp = `${this.filePath}.${process.pid}.${Date.now()}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(items, null, 2), "utf-8");
     fs.renameSync(tmp, this.filePath);
+    // Coarse mtime (Linux) + same-size rewrite would leave the old stamp valid; cache what we wrote.
+    const st = fs.statSync(this.filePath);
+    this.cache = { stamp: `${st.mtimeMs}:${st.size}`, items };
   }
 
   async findOne(filter: Partial<T>): Promise<T | null> {
