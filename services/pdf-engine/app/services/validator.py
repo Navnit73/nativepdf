@@ -20,6 +20,15 @@ class PdfEngineError(Exception):
         self.details = details or {}
 
 
+# ~50 MP keeps one rendered page well under 200 MB of RGB(A) memory.
+MAX_RENDER_PIXELS = 50_000_000
+
+
+def check_render_size(width_pt: float, height_pt: float, scale: float) -> None:
+    if (width_pt * scale) * (height_pt * scale) > MAX_RENDER_PIXELS:
+        raise PdfEngineError("PAGE_TOO_LARGE", "This page is too large to render. Try a lower resolution.", 413)
+
+
 def validate_upload_bytes(data: bytes) -> None:
     if not data:
         raise PdfEngineError("EMPTY_FILE", "Uploaded file is empty.", 400)

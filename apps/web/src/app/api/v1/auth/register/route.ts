@@ -49,6 +49,12 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    // Activate org invitations that were sent to this email before the account existed.
+    const invites = await db.memberships.findMany({ userEmail: email, status: "invited" });
+    for (const invite of invites) {
+      await db.memberships.updateOne({ _id: invite._id }, { userId: user._id, status: "active" });
+    }
+
     const token = await createSession(user._id, db);
     const res = NextResponse.json(
       {

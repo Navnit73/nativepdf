@@ -33,7 +33,12 @@ export default function BillingPage() {
       if (res.ok) {
         setNotice(`Switched ${isOrgTier ? "organization" : "account"} plan to ${plan.toUpperCase()}.`);
         await refresh();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setNotice(data.error?.message || "Could not change the plan. Please try again.");
       }
+    } catch {
+      setNotice("Network error. Check your connection and try again.");
     } finally {
       setUpdating(null);
     }

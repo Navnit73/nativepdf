@@ -266,8 +266,30 @@ export function parseMarkdownBody(body: string): {
     }
   };
 
+  // The renderer only knows paragraphs and bullet lists, so tables and numbered lists become
+  // bullets and blockquotes become paragraphs instead of rendering as run-on "| a | b |" text.
+  let tableHeader: string[] | null = null;
   for (const line of body.split("\n")) {
-    const trimmed = line.trim();
+    let trimmed = line.trim();
+    if (trimmed.startsWith("|")) {
+      const cells = trimmed.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      if (cells.every((c) => /^:?-{2,}:?$/.test(c))) continue; // separator row
+      if (!tableHeader) {
+        flushParagraph();
+        tableHeader = cells;
+        continue;
+      }
+      const rest = cells
+        .slice(1)
+        .map((c, i) => (cells.length > 2 && tableHeader?.[i + 1] ? `${tableHeader[i + 1]}: ${c}` : c))
+        .join(" · ");
+      trimmed = `- **${cells[0].replace(/\*\*/g, "")}**: ${rest}`;
+    } else {
+      tableHeader = null;
+      const numbered = trimmed.match(/^\d+[.)]\s+(.*)$/);
+      if (numbered) trimmed = `- ${numbered[1]}`;
+      else if (trimmed.startsWith("> ")) trimmed = trimmed.slice(2).trim();
+    }
 
     if (!trimmed) {
       flushParagraph();
@@ -543,4 +565,44 @@ export function buildEditorQuery(page: Pick<SeoToolPage, "editorMode" | "editorS
   if (page.editorAnnot) qs.set("annot", page.editorAnnot);
   if (page.redactFill) qs.set("fill", page.redactFill);
   return qs.toString();
+}
+
+// --- Trust pages (privacy, terms, about, contact) ---
+export const LEGAL_SLUGS = ["about", "contact", "privacy", "terms"] as const;
+export type LegalSlug = (typeof LEGAL_SLUGS)[number];
+
+export interface LegalPage {
+  slug: LegalSlug;
+  status: SeoStatus;
+  title: string;
+  description: string;
+  h1: string;
+  updated: string;
+  introParagraphs: string[];
+  sections: MarkdownSection[];
+  filePath: string;
+}
+
+/** A trust page counts as published only once every [FILL IN] placeholder has been replaced. */
+export function getLegalPage(slug: LegalSlug): LegalPage {
+  const filePath = path.join(getSeoContentDir(), "legal", `${slug}.md`);
+  const raw = fs.readFileSync(filePath, "utf8");
+  const { data, body } = parseFrontmatter(raw);
+  const { introParagraphs, sections } = parseMarkdownBody(body);
+  const unfilled = raw.includes("[FILL IN");
+  return {
+    slug,
+    status: asString(data, "status") === "published" && !unfilled ? "published" : "draft",
+    title: asString(data, "title"),
+    description: asString(data, "description"),
+    h1: asString(data, "h1"),
+    updated: asString(data, "updated"),
+    introParagraphs,
+    sections,
+    filePath,
+  };
+}
+
+export function getPublishedLegalPages(): LegalPage[] {
+  return LEGAL_SLUGS.map(getLegalPage).filter((p) => p.status === "published");
 }

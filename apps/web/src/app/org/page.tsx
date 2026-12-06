@@ -234,8 +234,8 @@ export default function OrganizationAdminPage() {
           <CardContent>
             <form onSubmit={handleCreateOrg} className="flex flex-wrap items-end gap-3">
               <div className="flex-1 min-w-[220px] space-y-1">
-                <Label>Organization Name</Label>
-                <Input
+                <Label htmlFor="org-organization-name">Organization Name</Label>
+                <Input id="org-organization-name"
                   required
                   placeholder="Organization name"
                   value={orgName}
@@ -243,8 +243,8 @@ export default function OrganizationAdminPage() {
                 />
               </div>
               <div className="w-44 space-y-1">
-                <Label>Plan</Label>
-                <select
+                <Label htmlFor="org-plan">Plan</Label>
+                <select id="org-plan"
                   value={orgPlan}
                   onChange={(e) => setOrgPlan(e.target.value as "team" | "business" | "enterprise")}
                   className="h-9 w-full rounded-md border border-input bg-white px-2 text-xs"
@@ -412,8 +412,8 @@ export default function OrganizationAdminPage() {
 
                 <div className="border-t border-border pt-3 flex flex-wrap items-end gap-2">
                   <div className="space-y-1 flex-1 min-w-[160px]">
-                    <Label>Document Retention Policy (days, blank = forever)</Label>
-                    <Input
+                    <Label htmlFor="org-document-retention-policy">Document Retention Policy (days, blank = forever)</Label>
+                    <Input id="org-document-retention-policy"
                       type="number"
                       min="1"
                       max="3650"

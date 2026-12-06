@@ -1,6 +1,7 @@
 ---
 slug: convert-pdf-to-fillable-form
-status: published
+status: draft
+draftReason: "Unpublished: the product cannot create interactive form fields, so this page could not satisfy searchers."
 priority: 12
 volume: 500
 competition: Low

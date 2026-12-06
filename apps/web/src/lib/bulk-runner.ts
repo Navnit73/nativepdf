@@ -54,7 +54,7 @@ async function processBulkFormJob(
     await db.jobs.updateOne({ _id: jobId }, { status: "processing", updatedAt: new Date().toISOString() });
 
     const srcDoc = await db.documents.findOne({ _id: template.sourceDocumentId });
-    if (!srcDoc) throw new Error("Template source document not found.");
+    if (!srcDoc || srcDoc.workspaceId !== template.workspaceId) throw new Error("Template source document not found.");
     const srcVer = await db.documentVersions.findOne({ _id: srcDoc.currentVersionId });
     if (!srcVer) throw new Error("Template source version missing.");
     const srcBytes = await loadVersionBytes(srcVer);

@@ -53,6 +53,10 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) {
       return jsonError(400, "VALIDATION_ERROR", "Invalid organization payload.", parsed.error.flatten());
     }
+    // Same rule as billing/plan: no checkout yet, so paid tiers can't be self-assigned in production.
+    if (process.env.NODE_ENV === "production" && parsed.data.plan !== "team") {
+      return jsonError(402, "PAYMENT_REQUIRED", "Paid plans require checkout, which is not enabled yet.");
+    }
 
     const db = getDb();
     const baseSlug = parsed.data.name

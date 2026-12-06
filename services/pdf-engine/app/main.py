@@ -57,6 +57,43 @@ async def pdf_engine_error_handler(_request: Request, exc: PdfEngineError) -> JS
     )
 
 
+@app.exception_handler(pikepdf.PasswordError)
+@app.exception_handler(pypdf.errors.FileNotDecryptedError)
+async def encrypted_pdf_handler(_request: Request, _exc: Exception) -> JSONResponse:
+    return JSONResponse(
+        status_code=422,
+        content={"error": {"code": "ENCRYPTED_PDF", "message": "This PDF is password-protected. Remove the password first.", "details": {}}},
+    )
+
+
+@app.exception_handler(pikepdf.PdfError)
+@app.exception_handler(pypdf.errors.PdfReadError)
+@app.exception_handler(pypdfium2.PdfiumError)
+async def corrupt_pdf_handler(_request: Request, _exc: Exception) -> JSONResponse:
+    return JSONResponse(
+        status_code=400,
+        content={"error": {"code": "CORRUPT_PDF", "message": "This PDF is damaged or could not be read.", "details": {}}},
+    )
+
+
+def _read_upload(file: UploadFile) -> bytes:
+    """Reads at most the size limit + 1 byte so oversized uploads are rejected without loading them whole."""
+    max_bytes = settings.max_upload_mb * 1024 * 1024
+    raw = file.file.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise PdfEngineError("FILE_TOO_LARGE", f"File exceeds maximum allowed size of {settings.max_upload_mb} MB.", 413)
+    return raw
+
+
+def _parse_pages_query(pages: Optional[str]) -> Optional[list[int]]:
+    if not pages:
+        return None
+    try:
+        return [int(p.strip()) for p in pages.split(",") if p.strip()]
+    except ValueError as exc:
+        raise PdfEngineError("INVALID_PAGES", "pages must be a comma-separated list of page numbers.", 400) from exc
+
+
 def verify_internal_secret(x_internal_secret: Optional[str] = Header(default=None)) -> None:
     if not x_internal_secret or not hmac.compare_digest(
         x_internal_secret.encode("utf-8"),
@@ -103,7 +140,7 @@ def validate_endpoint(
     file: UploadFile = File(...),
     password: str = Form(default=""),
 ) -> DocumentDiagnostics:
-    raw = file.file.read()
+    raw = _read_upload(file)
     return inspect_pdf(raw, password=password)
 
 
@@ -117,8 +154,8 @@ def extract_structure_endpoint(
     pages: Optional[str] = Query(default=None),
     password: str = Form(default=""),
 ) -> ExtractStructureResponse:
-    raw = file.file.read()
-    pages_filter = [int(p.strip()) for p in pages.split(",") if p.strip()] if pages else None
+    raw = _read_upload(file)
+    pages_filter = _parse_pages_query(pages)
     return extract_structure(raw, pages_filter=pages_filter, password=password)
 
 
@@ -132,7 +169,7 @@ def render_page_endpoint(
     dpi: int = Query(default=150, ge=36, le=300),
     password: str = Form(default=""),
 ) -> Response:
-    raw = file.file.read()
+    raw = _read_upload(file)
     png = render_page_png(raw, page=page, dpi=dpi, password=password)
     return Response(content=png, media_type="image/png")
 
@@ -146,7 +183,7 @@ def native_edit_endpoint(
     file: UploadFile = File(...),
     operations: str = Form(...),
 ) -> PdfMutationResponse:
-    raw = file.file.read()
+    raw = _read_upload(file)
     try:
         req = NativeEditRequest.model_validate(json.loads(operations))
     except Exception as exc:
@@ -162,7 +199,7 @@ def native_edit_endpoint(
 def forms_detect_endpoint(
     file: UploadFile = File(...),
 ) -> FormDetectResponse:
-    raw = file.file.read()
+    raw = _read_upload(file)
     return detect_form_fields(raw)
 
 
@@ -175,7 +212,7 @@ def forms_fill_endpoint(
     file: UploadFile = File(...),
     payload: str = Form(...),
 ) -> PdfMutationResponse:
-    raw = file.file.read()
+    raw = _read_upload(file)
     try:
         req = FormFillRequest.model_validate(json.loads(payload))
     except Exception as exc:
@@ -193,8 +230,8 @@ def ocr_analyze_endpoint(
     pages: Optional[str] = Query(default=None),
     dpi: int = Query(default=200, ge=100, le=300),
 ) -> OcrAnalyzeResponse:
-    raw = file.file.read()
-    pages_filter = [int(p.strip()) for p in pages.split(",") if p.strip()] if pages else None
+    raw = _read_upload(file)
+    pages_filter = _parse_pages_query(pages)
     return analyze_scanned_pdf(raw, pages_filter=pages_filter, dpi=dpi)
 
 
@@ -207,7 +244,7 @@ def ocr_edit_endpoint(
     file: UploadFile = File(...),
     payload: str = Form(...),
 ) -> PdfMutationResponse:
-    raw = file.file.read()
+    raw = _read_upload(file)
     try:
         req = OcrEditRequest.model_validate(json.loads(payload))
     except Exception as exc:
@@ -224,7 +261,7 @@ def annotate_endpoint(
     file: UploadFile = File(...),
     annotations: str = Form(...),
 ) -> PdfMutationResponse:
-    raw = file.file.read()
+    raw = _read_upload(file)
     try:
         req = AnnotateRequest.model_validate(json.loads(annotations))
     except Exception as exc:
@@ -241,12 +278,14 @@ def pages_operate_endpoint(
     operation: str = Form(...),
     merge_files: list[UploadFile] = File(default=[]),
 ):
-    raw = file.file.read()
+    raw = _read_upload(file)
     try:
         op_req = PageOperationRequest.model_validate(json.loads(operation))
     except Exception as exc:
         raise PdfEngineError("INVALID_PAYLOAD", f"Invalid page operation payload: {exc}", 400) from exc
-    extras = [mf.file.read() for mf in merge_files]
+    if len(merge_files) > 20:
+        raise PdfEngineError("TOO_MANY_FILES", "At most 20 files can be merged at once.", 400)
+    extras = [_read_upload(mf) for mf in merge_files]
     return operate_pages(raw, op_req, merge_files=extras)
 
 
@@ -259,7 +298,7 @@ def export_endpoint(
     file: UploadFile = File(...),
     options: str = Form(default="{}"),
 ) -> ExportResponse:
-    raw = file.file.read()
+    raw = _read_upload(file)
     try:
         opt_req = ExportOptionsRequest.model_validate(json.loads(options))
     except Exception as exc:

@@ -1,6 +1,7 @@
 ---
 slug: pdf-handwriting-to-text
-status: published
+status: draft
+draftReason: "Unpublished: the OCR model is built for printed text; handwriting results would disappoint searchers."
 priority: 33
 volume: 50
 competition: Low

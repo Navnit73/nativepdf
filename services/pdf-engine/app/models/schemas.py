@@ -1,7 +1,10 @@
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 from pydantic import BaseModel, Field
+
+# Reject values like "red" at the boundary instead of crashing in reportlab with a 500.
+HexColor = Annotated[str, Field(pattern=r"^#[0-9A-Fa-f]{6}$")]
 
 
 class BBox(BaseModel):
@@ -90,7 +93,7 @@ class NativeTextReplaceOp(BaseModel):
     new_text: str
     font_name: Optional[str] = None
     font_size: Optional[float] = None
-    color_hex: Optional[str] = None
+    color_hex: Optional[HexColor] = None
     preserve_style: bool = True
 
 
@@ -101,7 +104,7 @@ class NativeParagraphReplaceOp(BaseModel):
     new_text: str
     font_name: Optional[str] = None
     font_size: Optional[float] = None
-    color_hex: Optional[str] = None
+    color_hex: Optional[HexColor] = None
     line_height: float = 1.25
     align: Literal["left", "center", "right"] = "left"
 
@@ -110,7 +113,7 @@ class TrueRedactOp(BaseModel):
     type: Literal["redact"] = "redact"
     page: int = Field(..., ge=1)
     bbox: BBox
-    fill_color_hex: str = "#000000"
+    fill_color_hex: HexColor = "#000000"
     label: str = ""
 
 
@@ -180,7 +183,7 @@ class FormFillEntry(BaseModel):
     bbox: BBox
     value: str | bool
     font_size: Optional[float] = None
-    color_hex: str = "#111827"
+    color_hex: HexColor = "#111827"
 
 
 class FormFillRequest(BaseModel):
@@ -212,7 +215,7 @@ class OcrReplacement(BaseModel):
     bbox: BBox
     new_text: str
     font_size: Optional[float] = None
-    color_hex: Optional[str] = None
+    color_hex: Optional[HexColor] = None
     background_mode: Literal["inpaint", "solid"] = "inpaint"
 
 
@@ -228,10 +231,10 @@ class AnnotationOp(BaseModel):
     type: Literal["highlight", "underline", "rectangle", "freehand_ink", "sticky_note", "text_callout", "signature"]
     page: int = Field(..., ge=1)
     bbox: BBox
-    color_hex: str = "#FACC15"
+    color_hex: HexColor = "#FACC15"
     opacity: float = Field(default=0.35, ge=0.05, le=1.0)
     text: Optional[str] = None
-    points: list[list[float]] = Field(default_factory=list)
+    points: list[Annotated[list[float], Field(min_length=2, max_length=2)]] = Field(default_factory=list)
     image_base64: Optional[str] = None
     font_size: float = 12.0
 

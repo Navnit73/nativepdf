@@ -25,7 +25,7 @@ from app.models.schemas import (
     OcrTextBlock,
     PdfMutationResponse,
 )
-from app.services.validator import PdfEngineError, validate_upload_bytes
+from app.services.validator import PdfEngineError, _detect_scanned_pages, check_render_size, validate_upload_bytes
 
 
 @lru_cache(maxsize=1)
@@ -80,6 +80,7 @@ def _render_pdf_page_rgb(doc: pdfium.PdfDocument, page_index: int, dpi: int) -> 
     page = doc[page_index]
     width_pt, height_pt = page.get_size()
     scale = dpi / 72.0
+    check_render_size(width_pt, height_pt, scale)
     pil_img = page.render(scale=scale).to_pil().convert("RGB")
     return np.array(pil_img), float(width_pt), float(height_pt)
 
@@ -187,9 +188,10 @@ def edit_scanned_pdf(pdf_bytes: bytes, req: OcrEditRequest) -> PdfMutationRespon
     pdfium_doc = pdfium.PdfDocument(pdf_bytes)
     try:
         total_pages = len(pdfium_doc)
-        target_pages = sorted(
-            set(repls_by_page.keys()) | (set(range(1, total_pages + 1)) if req.embed_searchable_layer else set())
-        )
+        # Only rebuild edited pages and scanned pages: re-rasterizing native text pages would
+        # turn their real fonts, vectors and links into a lossy JPEG.
+        scanned = set(_detect_scanned_pages(pdf_bytes)) if req.embed_searchable_layer else set()
+        target_pages = sorted(set(repls_by_page.keys()) | scanned)
         for pno in target_pages:
             if pno < 1 or pno > total_pages:
                 raise PdfEngineError("PAGE_OUT_OF_RANGE", f"Page {pno} out of range (1..{total_pages}).", 400)

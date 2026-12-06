@@ -61,16 +61,16 @@ Yes, completely free.
     expect(parsed.faqs).toEqual([{ question: "Is it free?", answer: "Yes, completely free." }]);
   });
 
-  it("accounts for all 41 URLs (1 homepage + 26 published + 14 draft) with drafts hidden from public lookup", () => {
+  it("accounts for all 61 URLs (1 homepage + 40 published + 20 draft) with drafts hidden from public lookup", () => {
     const home = getHomeSeoPage();
     const allTools = getAllToolPages();
     const published = getPublishedToolPages();
     const drafts = allTools.filter((p) => p.status === "draft");
 
     expect(home.status).toBe("published");
-    expect(allTools).toHaveLength(40);
-    expect(published).toHaveLength(26);
-    expect(drafts).toHaveLength(14);
+    expect(allTools).toHaveLength(60);
+    expect(published).toHaveLength(40);
+    expect(drafts).toHaveLength(20);
 
     // Every draft must return null from public slug lookup (404 on /[slug]).
     for (const draft of drafts) {
@@ -90,12 +90,12 @@ Yes, completely free.
     expect(buildEditorQuery(getPublishedToolPageBySlug("delete-text-from-pdf")!)).toBe(
       "mode=native&tool=redact&fill=white"
     );
-    expect(buildEditorQuery(getPublishedToolPageBySlug("blur-or-hide-text-in-pdf")!)).toBe(
-      "mode=native&tool=redact&fill=black"
+    expect(buildEditorQuery(getPublishedToolPageBySlug("redact-pdf-online")!)).toBe(
+      "mode=native&tool=redact"
     );
   });
 
-  it("enforces strict no-cannibalization across all 41 pages and homepage isolation rules", () => {
+  it("enforces strict no-cannibalization across all 61 pages and homepage isolation rules", () => {
     const home = getHomeSeoPage();
     const allTools = getAllToolPages();
 
@@ -123,7 +123,7 @@ Yes, completely free.
       for (const kw of page.supportingKeywords) register(kw, `/${page.slug}`, false);
     }
 
-    // Homepage rule: do not repeat any of the 40 tool primary keywords in homepage H1 or body copy.
+    // Homepage rule: do not repeat any tool primary keywords in homepage H1 or body copy.
     const homeText = normalize(`${home.h1} ${home.heroSubtitle} ${home.rawBody}`);
     for (const page of allTools) {
       expect(

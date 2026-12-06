@@ -1,6 +1,7 @@
 ---
 slug: blur-or-hide-text-in-pdf
-status: published
+status: draft
+draftReason: "Merged into /redact-pdf-online: hiding text and redacting use the same tool; it also promised un-redacting, which the product cannot do."
 priority: 34
 volume: 50
 competition: n/a

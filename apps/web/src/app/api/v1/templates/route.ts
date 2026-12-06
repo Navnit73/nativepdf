@@ -56,6 +56,10 @@ export async function POST(req: NextRequest) {
 
     const access = await assertWorkspaceAccess(guard.auth, workspaceType, workspaceId, "editor", "documents:write");
     if (!access.allowed) return jsonError(403, "FORBIDDEN", access.reason || "Access denied.");
+    // The source PDF must live in the same workspace, or bulk-fill could copy another tenant's file.
+    if (srcDoc.workspaceType !== workspaceType || srcDoc.workspaceId !== workspaceId) {
+      return jsonError(404, "NOT_FOUND", "Source document not found.");
+    }
 
     const now = new Date().toISOString();
     const template = await db.templates.insertOne({

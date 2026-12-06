@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import type { MetadataRoute } from "next";
 import { env } from "@/lib/env";
-import { getHomeSeoPage, getPublishedToolPages } from "@/lib/seo-content";
+import { getHomeSeoPage, getPublishedLegalPages, getPublishedToolPages } from "@/lib/seo-content";
 
 function fileLastMod(filePath: string): Date {
   try {
@@ -28,5 +28,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     ...toolEntries,
+    ...getPublishedLegalPages().map((page) => ({
+      url: `${env.siteUrl}/${page.slug}`,
+      lastModified: fileLastMod(page.filePath),
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    })),
   ];
 }

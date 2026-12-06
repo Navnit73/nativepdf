@@ -7,106 +7,91 @@ competition: Med
 silo: Edit
 primaryKeyword: edit pdf pages online free
 supportingKeywords:
-  - edit pdf page online free
   - pdf page editor free online
-  - pdf file page editor
-  - edit page pdf free
   - edit pages in pdf online free
-  - edit pages pdf online
-  - pdf online page editor
-  - pdf page add editor
-  - pdf page edit online free
-  - pdf page text editor online
-  - pdf pages editor free
   - pdf pages editor online free
-  - pdf add page editor
-  - pdf edit page online free
-  - pdf file page editor online
-  - edit pdf online add pages
-  - edit pdf online free add pages
-  - edit pdf pages free online
-  - edit page pdf online free
-  - edit pages from pdf online
+  - edit pages pdf online
 title: Edit PDF Pages Online Free | NativePDF
-description: Edit PDF pages online free with NativePDF. Reorder, rotate, delete, extract, split, merge, or rewrite individual pages in your browser—no watermark, no sign-up.
+description: Edit PDF pages online free: rotate, delete, reorder or keep selected pages in one panel. A quick guide to which page tool fits your job, no sign-up.
 h1: Edit PDF Pages Online Free
-heroSubtitle: Reorder, rotate, delete, split, merge, or tweak text on individual PDF pages directly in your browser with instant undo.
+heroSubtitle: Rotate, delete, move or keep pages from one panel. The table below points you to the right guide for your job.
 editorMode: pages
 ctaLabel: Upload PDF to Edit Pages
-imageAlt: NativePDF workspace to edit pdf pages online free by rotating, deleting, and reordering pages
-competitorNotes: "Smallpdf, iLovePDF, Sejda, and PDF24 split page organizing and text editing into separate siloed tools, forcing multiple uploads/downloads. NativePDF combines full page operations (reorder, rotate, delete, extract, split, merge) AND per-page content editing inside one versioned studio."
+imageAlt: Pages panel with rotate, delete and move buttons to edit pdf pages online free
+competitorNotes: "Smallpdf, iLovePDF, Sejda and PDF24 offer separate page tools, usually with thumbnail grids, plus merge and split. NativePDF's Pages mode has rotate 90 degrees (current page), delete page, move earlier/later, reverse, keep only current page, and a page-range box with Keep These Pages / Delete These Pages. No merge, no split into several files, no insert page, no drag-and-drop. This hub routes to the four task pages."
 related:
+  - slug: rotate-pdf-pages
+    anchor: rotate pdf pages online free
+  - slug: delete-pages-from-pdf
+    anchor: delete pages from pdf free
+  - slug: rearrange-pdf-pages
+    anchor: rearrange pages in pdf online
+  - slug: extract-pages-from-pdf
+    anchor: extract pages from pdf free
   - slug: edit-pdf-text-online-free
     anchor: edit pdf text online free
-  - slug: white-out-pdf
-    anchor: white out pdf online free
-  - slug: highlight-pdf-text
-    anchor: highlight text in a pdf
-  - slug: edit-scanned-pdf-online
-    anchor: edit scanned pdf online free
 ---
 
-Most web utilities force you to bounce between five separate tools just to fix one multi-page document—one site to rotate upside-down scans, another to drop a blank appendix, a third to merge an extra attachment, and a fourth to fix a typo on page four. NativePDF lets you **edit pdf pages online free** inside a single browser studio so structural page work and page-level content edits happen together without re-uploading your file.
+When people say they want to edit pages, they usually mean one of four jobs: turn a sideways page, remove pages, change the order, or keep only some pages. You can **edit PDF pages online free** for all four in NativePDF's Pages mode, which puts every page tool in one panel. This page helps you pick the right one and links to a step-by-step guide for each.
 
-Upload your PDF once and switch cleanly between organizing pages and editing what sits on them. Every page rotation, deletion, reorder, split, or merge creates a tracked version checkpoint while your untouched v0 upload remains safely recoverable with one click.
+It is free, with no account and no watermark, for files up to 15 MB. To be clear about scope: there is no merge, no split into several files, and no way to insert a new page.
 
-## How to Edit PDF Pages Online Free in 3 Steps
+## Which tool do I need?
 
-### Step 1: Upload Your PDF
-Drop your multi-page document into the tool above or browse from your device. NativePDF inspects the page count and opens straight into the Pages panel with your file ready to organize.
+| I want to... | Use | Step-by-step guide |
+|---|---|---|
+| Turn a sideways or upside-down page | Rotate 90° | [Rotate pages](/rotate-pdf-pages) |
+| Remove a blank or unwanted page | Delete Page or Delete These Pages | [Delete pages](/delete-pages-from-pdf) |
+| Fix pages that are out of order | Move Page Earlier / Later, Reverse Pages | [Rearrange pages](/rearrange-pdf-pages) |
+| Send only part of a document | Keep Only Pg, or Keep These Pages | [Extract pages](/extract-pages-from-pdf) |
+| Change the words on a page | Native Content mode, not Pages | [Edit text](/edit-pdf-text-online-free) |
 
-### Step 2: Reorder, Rotate, Delete, Split, or Merge Pages
-Choose the exact page action you need: spin sideways scans by 90°, 180°, or 270°, remove blank or outdated sheets, specify a custom page sequence, extract a focused page range, or append pages from another PDF. Need to fix text on a single page afterward? Switch straight to Edit Text without leaving the session.
+## What the Pages panel contains
 
-### Step 3: Download Your Updated File
-Preview each page on the interactive canvas, undo anything if you change your mind, and click Export to download your clean, watermark-free PDF immediately.
+- **Rotate 90°** turns the page you are viewing a quarter turn clockwise. Click twice for upside-down pages.
+- **Delete Page** removes the current page.
+- **Move Page Earlier** and **Move Page Later** shift the current page one place.
+- **Reverse Pages** flips the whole order, which fixes a stack scanned back to front.
+- **Keep Only Pg** keeps the current page and drops the rest.
+- **Several pages (e.g. 1-3, 5)** takes a list of pages and ranges. Then choose **Keep These Pages** or **Delete These Pages**.
 
-## Edit PDF Pages Online Free Features
+## Edit PDF Pages Online Free in Four Steps
 
-### Complete Page Operations in One Panel
-This **pdf page editor free online** handles page reordering, 90°/180°/270° rotation, single or multi-page deletion, range extraction, document splitting, and merging additional PDFs—without forcing you to pay per action.
+1. Drop the PDF into the box above. It opens with the Pages panel showing.
+2. Use the arrows in the toolbar to go to the page you want to change.
+3. Click the button for the job. The view updates and the change is saved as a version.
+4. Page through the result, then click **Export PDF** to download it.
 
-### Seamlessly Combine Structure and Content Edits
-Unlike single-purpose organizers, NativePDF is also a full **pdf page text editor online**. After dropping an extra cover sheet or merging an addendum, you can jump straight to page two to correct a heading, fill a form field, or drop in a signature.
+## Doing several page jobs in one go
 
-### Non-Destructive Versioned Undo
-Accidentally deleted page seven or reversed the wrong range? Every structural change increments your document revision instead of overwriting the source, so **edit pages in pdf online free** stays stress-free from start to finish.
+Most real fixes involve more than one step, such as a scan with a blank page, one sideways page and the last page first. The order you work in saves clicks:
 
-## Common Ways to Use This Tool
+- **Delete first.** Removing blank or unwanted pages before reordering means fewer pages to move past.
+- **Then fix the order.** If most of the file is backwards, start with Reverse Pages and adjust single pages after.
+- **Rotate last, or before annotating.** Rotation does not affect order. If you plan to highlight or sign a sideways page, rotate it upright first, because annotating a rotated page needs it upright.
+- **Check the page range box format.** "1-3, 5" means pages 1, 2, 3 and 5. Page numbers refer to the current order, so recheck them after a delete.
 
-### Edit PDF Page Online Free After Scanning Multi-Page Packets
-Office scanners love feeding landscape charts upside down or leaving blank backs between sheets. Use NativePDF to **edit pdf page online free** by rotating skewed pages upright and removing empty filler pages in seconds.
+Every click is a version. Undo takes back the last one, and Version History keeps the original upload.
 
-### PDF File Page Editor for Combining Appendices and Invoices
-When you need to **edit pdf online free add pages**—such as attaching a signed exhibit, W-9, or cover letter onto an existing proposal—merge the secondary PDF straight into your working document and reorder the pages into the final presentation sequence.
+## What page editing here does not cover
 
-### Split and Extract Selected Pages From Large Reports
-Rather than emailing a 60-page annual packet when a recipient only needs pages 12 through 16, use the **pdf pages editor online free** extract or split controls to pull out just the relevant pages into a compact file.
+- **Merging files.** You cannot combine two PDFs into one.
+- **Splitting into several files.** There is a workaround: use Keep These Pages for the first part and export, then restore the original from Version History, keep the next range and export again.
+- **Inserting pages,** blank or from another file.
+- **Cropping or resizing pages.**
 
-### Quick Per-Page Cleanup Before Printing or Submitting
-Need to **edit page pdf free** before uploading to a portal with strict page limits? Trim cover pages, straighten rotated attachments, and update a date or footnote on the final page inside one continuous workflow.
-
-## Who Uses This Tool
-
-### Students and Teachers
-Combine separate assignment exports into a single submission, remove blank rubric sheets, rotate photographed notebook pages, and extract key chapters for study groups.
-
-### Small Businesses and Freelancers
-Assemble client deliverables by merging cover decks with pricing sheets, removing internal draft pages, and keeping every page oriented cleanly before emailing prospects.
-
-### HR, Legal and Admin Teams
-Split scanned hiring packets into individual employee files, reorder contract exhibits accurately, extract signed signature pages, and audit every structural revision.
+If you need any of those, you will need a different tool for that step. For text on a page, switch to Native Content mode and see the guide to [edit pdf text online free](/edit-pdf-text-online-free).
 
 ## Frequently Asked Questions
 
-### Is it free to edit PDF pages online?
-Yes. You can **edit pdf pages free online** in NativePDF with no watermarks and no required account. Guest sessions support files up to 15 MB and let you rotate, reorder, delete, extract, split, and merge pages right away.
+### Can I add a blank page?
+No. Pages mode can rotate, delete, move and keep pages, but it cannot insert new ones.
 
-### Will rotating or deleting pages reduce my document quality?
-No. Page operations manipulate the underlying PDF page tree directly rather than rasterizing your document into blurry images, so vector text, links, and crisp graphics keep their original sharpness.
+### Does rotating a page change its content?
+No. The text and images stay the same; only the orientation changes.
 
-### Is my PDF safe and private?
-Yes. Uploads are protected with AES-256-GCM encryption at rest, and guest files automatically delete after 24 hours. You can also strip hidden document metadata during export.
+### I deleted the wrong page. Can I get it back?
+Yes, while you are working. Click Undo, or restore an earlier version from Version History. Guest files are kept for 24 hours.
 
-### Does it work on phone and tablet?
-Yes. NativePDF works across desktop and mobile web browsers on macOS, Windows, Chromebook, iOS, and Android, making it easy to **edit pages from pdf online** wherever you are.
+### Can I rotate or delete several pages at once?
+Delete, yes: type the pages in the Several pages box and click Delete These Pages. Rotate works on the current page, one click per page.

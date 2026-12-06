@@ -36,6 +36,7 @@ export function PdfUploadDropzone({
   };
 
   const handleFile = async (file: File) => {
+    if (uploading) return; // a second drop mid-upload would start a parallel upload and navigate twice
     if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
       setError("Please select a valid PDF file (.pdf).");
       return;

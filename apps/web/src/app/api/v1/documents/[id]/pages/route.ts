@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { recordAuditLog, recordUsageAndCheckQuota } from "@/lib/audit";
 import { getDb } from "@/lib/db";
 import { commitDocumentMutation, loadVersionBytes } from "@/lib/document-service";
 import { handleRouteError, jsonError } from "@/lib/http";
 import { pdfEngineClient } from "@/lib/pdf-engine-client";
 import { requireDocumentAccess } from "@/lib/route-guards";
+
+const pageList = z.array(z.number().int().min(1)).max(5000);
+const PageOpSchema = z.object({
+  action: z.enum(["reorder", "rotate", "delete", "extract", "split", "merge"]),
+  order: pageList.optional(),
+  pages: pageList.optional(),
+  degrees: z.union([z.literal(90), z.literal(180), z.literal(270)]).optional(),
+  ranges: z.array(z.string().max(200)).max(100).optional(),
+  mergeDocumentIds: z.array(z.string().max(100)).max(20).optional(),
+});
 
 export async function POST(
   req: NextRequest,
@@ -15,14 +26,15 @@ export async function POST(
     const guard = await requireDocumentAccess(req, id, "editor", "documents:write");
     if ("error" in guard) return guard.error;
 
-    const body = (await req.json()) as {
-      action: "reorder" | "rotate" | "delete" | "extract" | "split" | "merge";
-      order?: number[];
-      pages?: number[];
-      degrees?: 90 | 180 | 270;
-      ranges?: string[];
-      mergeDocumentIds?: string[];
-    };
+    const parsed = PageOpSchema.safeParse(await req.json());
+    if (!parsed.success) return jsonError(400, "VALIDATION_ERROR", "Invalid page operation.");
+    const body = parsed.data;
+    if ((body.action === "delete" || body.action === "extract") && !body.pages?.length) {
+      return jsonError(400, "NO_PAGES_SELECTED", "Choose at least one page.");
+    }
+    if (body.pages?.some((p) => p > guard.document.pageCount)) {
+      return jsonError(400, "PAGE_OUT_OF_RANGE", `Pages must be between 1 and ${guard.document.pageCount}.`);
+    }
 
     const quota = await recordUsageAndCheckQuota({
       workspaceId: guard.document.workspaceId,

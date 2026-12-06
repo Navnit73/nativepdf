@@ -3,7 +3,7 @@ from __future__ import annotations
 import io
 import pypdfium2 as pdfium
 
-from app.services.validator import PdfEngineError, validate_upload_bytes
+from app.services.validator import PdfEngineError, check_render_size, validate_upload_bytes
 
 
 def render_page_png(pdf_bytes: bytes, page: int = 1, dpi: int = 150, password: str = "") -> bytes:
@@ -20,6 +20,7 @@ def render_page_png(pdf_bytes: bytes, page: int = 1, dpi: int = 150, password: s
         if page < 1 or page > len(doc):
             raise PdfEngineError("PAGE_OUT_OF_RANGE", f"Page {page} out of range (1..{len(doc)}).", 400)
         pdf_page = doc[page - 1]
+        check_render_size(*pdf_page.get_size(), scale)
         bitmap = pdf_page.render(scale=scale)
         pil_img = bitmap.to_pil()
         out = io.BytesIO()

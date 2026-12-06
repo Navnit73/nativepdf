@@ -7,106 +7,98 @@ competition: Low
 silo: OCR
 primaryKeyword: convert pdf image to text
 supportingKeywords:
-  - image text ocr
-  - ocr photo to text
   - pdf image text recognition
-  - convert a pdf image to text
-  - change pdf image to text
-  - word convert picture to text
-  - convert pdf from image to text
-  - convert pdf images into text
-  - convert pdf picture to pdf text
-  - converting image to text in word
   - convert pdf picture to text
-  - convert pdf with images to text
-  - convert photo pdf to text pdf
-  - add text to pdf image
-  - convert image pdf to pdf text
-  - convert jpg to pdf text
   - convert pdf of images to text
-  - convert pdf text to image
-  - convert pdf text to pdf image
+  - convert photo pdf to text pdf
   - change image pdf to text
-title: Convert PDF Image to Text | NativePDF
-description: Convert PDF image to text online free with NativePDF RapidOCR. Extract selectable text from screenshots or photo PDFs with a searchable layer.
+title: Convert PDF Image to Text You Can Copy | NativePDF
+description: Convert PDF image to text you can copy. OCR reads the scanned page, then you paste the words into email, Word or Google Docs. No .txt or .docx export.
 h1: Convert PDF Image to Text
-heroSubtitle: Extract selectable, copyable, searchable text from image-based PDFs, screenshots, and photographed pages directly in your browser.
+heroSubtitle: Read the words out of a scanned or photographed PDF, then paste them into whatever app you are writing in.
 editorMode: ocr
-ctaLabel: Upload Image PDF to Extract Text
-imageAlt: NativePDF RapidOCR panel used to convert pdf image to text and embed a selectable text layer
-competitorNotes: "Competitors like iLovePDF, Smallpdf, and OCR2Edit either lock OCR behind Pro plans or spit out unformatted plain strings stripped from page context. NativePDF runs PP-OCRv4 (RapidOCR) on every image page, lists every recognized text block with confidence scores so you can copy or edit individual lines right beside the page, AND embeds an invisible searchable PDF text layer (3 Tr) into the exported PDF."
+ctaLabel: Upload Image PDF
+imageAlt: OCR text list beside a scanned page, used to convert pdf image to text
+competitorNotes: "OCR2Edit, Smallpdf and iLovePDF offer image-to-text or PDF-to-Word with OCR, often behind paid tiers. NativePDF does not export .txt or .docx. It runs RapidOCR on image pages and gives two copy routes: copy a recognised line from the Replacement Text box, or embed a searchable layer, export, and copy from any PDF reader. Layout (columns, tables) is not preserved; printed text only."
 related:
   - slug: pdf-ocr-online-free
     anchor: online free pdf ocr
-  - slug: edit-scanned-pdf-online
-    anchor: edit scanned pdf online free
   - slug: scanned-pdf-to-editable-pdf
     anchor: scanned pdf to editable pdf online
   - slug: change-pdf-file-name
     anchor: change name of pdf file
+  - slug: rotate-pdf-pages
+    anchor: rotate pdf pages online free
 ---
 
-Ever opened a PDF exported from phone photos, slide decks, or screenshots only to discover you cannot highlight a single word or run `Ctrl+F`? That happens because every page is stored as a flat picture rather than digital characters. NativePDF lets you **convert pdf image to text** straight in your browser using RapidOCR—detecting printed words on each page, surfacing every recognized line in an interactive side list so you can copy or fix it, and embedding a selectable text layer directly into your PDF.
+Someone sent you a PDF that is really a set of pictures: a phone scan of a letter, screenshots saved as PDF, a faxed contract. You want to quote a paragraph or reuse a list, but the text will not select. To **convert PDF image to text** with NativePDF, you run OCR on the file and then copy the recognised words into the app you are working in.
 
-Instead of blindly dumping garbled text into a blank download, you see every detected bounding box overlaid right on top of your PDF image alongside its confidence score. That lets you verify numbers, names, and technical terms visually before copying them or saving a searchable copy.
+To be clear up front: there is no download as a .txt or Word file. The result is text you copy and paste. For a paragraph, a list or a few pages, that is usually all you need.
 
-## How to Convert PDF Image to Text in 3 Steps
+## First, check whether you need OCR at all
 
-### Step 1: Upload Your Image-Based PDF
-Drop your photo-based or screenshot PDF into the upload box above. NativePDF automatically inspects each page, flags image-only pages, and opens directly into the **Scanned OCR** workspace.
+Open the PDF in any reader and try to select a sentence.
 
-### Step 2: Run RapidOCR and Inspect Detected Text Blocks
-Click **Run OCR Analysis**. NativePDF renders the page cleanly and identifies every line of printed wording across the image. Click any highlighted box on the canvas to read, copy, or edit the extracted string in the right inspector, and leave **Embed invisible searchable text layer** checked.
+- **The words highlight one by one:** the file already has real text. Just copy it; no OCR needed.
+- **Nothing selects, or the whole page highlights as one block:** the page is an image. Carry on below.
 
-### Step 3: Copy Text or Download Your Searchable Text PDF
-Copy extracted snippets right from the inspector for notes or emails, or click **Apply OCR Edits & Embed Layer** and export a **convert image pdf to pdf text** file where every word can be highlighted, searched, and copied in any PDF reader.
+Mixed files are common. A contract might be typed except for a scanned signature page. OCR only processes the image pages and leaves real text alone.
 
-## Convert PDF Image to Text Features
+## How to Convert PDF Image to Text and Copy It
 
-### Visual Block-by-Block Image Text OCR
-With **pdf image text recognition** powered by PP-OCRv4 (ONNX Runtime), every detected region appears directly over its spot on the page—making it fast to verify tables, receipts, and slide captions rather than hunting through a wall of raw text.
+### Step 1: Upload the file
+Drop the PDF above (up to 15 MB). It opens in Scanned OCR mode.
 
-### Copy Directly or Embed a Searchable PDF Layer
-Grab a paragraph straight from the inspector pane, or **convert photo pdf to text pdf** output by embedding an invisible `3 Tr` text layer aligned underneath the original picture so your PDF stays visually identical while becoming 100% selectable.
+### Step 2: Click Run RapidOCR Analysis
+The whole document is read. Each detected line gets an amber box on the page and an entry in the side panel with a confidence score.
 
-### Edit Imaged Text Right in Place
-Need to correct a figure or typo inside an imaged page? NativePDF does not stop at extraction—it also lets you replace recognized text with OpenCV background reconstruction so you can **add text to pdf image** pages seamlessly.
+### Step 3: Copy the text, using one of two routes
 
-## Common Ways to Use This Tool
+**Route A: a line or two.** Click a line on the page or in the list. The **Replacement Text** box fills with the recognised words. Select them there and press Ctrl+C (Cmd+C on a Mac). Copying changes nothing; the page is only edited if you click **Inpaint Background & Replace Text**, so leave that button alone.
 
-### Image Text OCR for Screenshot and Slide-Deck PDFs
-Webinars, design reviews, and exported slide decks frequently flatten text into static pictures. Running **image text ocr** in NativePDF lets you pull quotes, bullet points, and URLs straight off the slides without retyping a single line.
+**Route B: whole pages.** Click **Make Searchable Only (No Text Edits)** with the searchable layer option ticked, then **Export PDF**. Open the download in any PDF reader, drag across the text you want (or use Select All on that page), and copy. This is quicker when you need more than a handful of lines.
 
-### OCR Photo to Text for Mobile-Captured Documents
-When someone snaps phone photos of printed flyers, textbook pages, or receipts and combines them into a PDF, **ocr photo to text** unlocks every printed word so you can search, archive, or quote it effortlessly.
+## Pasting into other apps
 
-### Convert PDF with Images to Text for Archival Indexing
-Legal packets, accounting bundles, and research folders often contain mixed pages—some vector text, some pasted pictures of exhibits. Upload the bundle to **convert pdf with images to text** so desktop search and `Ctrl+F` find every keyword across the entire file.
+Text copied from a scan arrives as plain lines. How it lands depends on where you paste:
 
-### Skip Manual Retyping on Printed Notices and Labels
-Whether you need to **convert a pdf image to text** from a shipping manifest, ingredient sheet, or event schedule, visual block recognition pulls out lines in seconds while preserving clear line separation.
+| Pasting into | How to paste cleanly | What to expect |
+|---|---|---|
+| Word | Paste Options > Keep Text Only | One paragraph per printed line until you join them |
+| Google Docs | Ctrl+Shift+V (paste without formatting) | Same line breaks as the scan |
+| Email or notes app | Normal paste | Fine for short passages |
+| Google Sheets or Excel | Normal paste | Each line in its own row; table columns are not kept |
 
-## Who Uses This Tool
+To remove the extra line breaks in Word, use Find and Replace: search for ^p and replace with a space, then put back the real paragraph breaks.
 
-### Students and Teachers
-Extract selectable study quotes from photographed textbook pages, turn image-only slide handouts into searchable PDFs, and grab citations quickly while writing papers.
+## Check the text before you use it
 
-### Small Businesses and Freelancers
-Pull line items, addresses, and invoice references out of photographed receipts and vendor PDFs without manual data entry.
+OCR makes predictable mistakes, and a quick proofread catches most of them:
 
-### HR, Legal and Admin Teams
-Convert image-heavy compliance exhibits and photographed identification packets into searchable PDF archives with AES-256 encrypted handling.
+- **Look-alike characters:** 0 and O, 1 and l and I, "rn" and "m".
+- **Numbers:** decimal points, commas and currency symbols are easy to drop. Check every amount against the scan.
+- **Hyphenated words** at line ends come through split, as "inform-" and "ation".
+- **Columns:** two-column pages can come through in an order that mixes the columns. Copy one column at a time with Route B.
+
+The confidence score next to each line is a useful hint. Lines with a low score are the ones to read carefully.
+
+## Limits worth knowing
+
+- **Printed text only.** Handwriting recognises poorly.
+- **Image quality matters.** Blurry phone shots and small, low-resolution screenshots give more errors. A page that came out sideways should be rotated upright before OCR.
+- **No layout.** Fonts, bold, tables and columns are not carried over, only the words.
+- **No export formats.** There is no .txt, .docx or spreadsheet download.
 
 ## Frequently Asked Questions
 
-### Is it free to convert a PDF image to text online?
-Yes. NativePDF lets you **convert pdf images into text** for free right in your browser with no watermark and no sign-up required. Free sessions support files up to 15 MB and up to 20 OCR pages per month.
+### Can I download the text as a Word or .txt file?
+No. Copy the text and paste it into Word, Google Docs or a text editor, then save it from there.
 
-### Will converting an image PDF to a text PDF change how the page looks?
-No—unless you choose to edit specific words. Embedding the invisible searchable text layer keeps the original image pixels untouched visually while letting you highlight, copy, and search every recognized word.
+### Why do pasted lines break in the middle of sentences?
+Each printed line on the scan becomes its own line of text. Join them with a find-and-replace in your word processor.
 
-### Is my PDF safe and private?
-Yes. Uploaded files are encrypted at rest with AES-256-GCM encryption, and guest uploads automatically delete after 24 hours.
+### Does it work on screenshots saved as a PDF?
+Yes, if the text in the screenshot is large and sharp enough to read comfortably when you zoom in. Tiny text in a small screenshot recognises badly.
 
-### Does it work on phone and tablet?
-Yes. NativePDF runs cleanly in Safari, Chrome, Edge, and Firefox across iPhone, iPad, Android, Windows, macOS, and Chromebook.
+### Does running OCR change my PDF?
+Running the analysis does not. Making the file searchable or editing a line creates a new version, and the original stays in Version History.

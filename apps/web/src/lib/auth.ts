@@ -168,7 +168,11 @@ export async function assertWorkspaceAccess(
     if (requiredScope && !auth.apiKeyScopes?.includes(requiredScope)) {
       return { allowed: false, reason: `API key missing required scope '${requiredScope}'.` };
     }
-    return { allowed: true, role: "admin" };
+    // API keys act as editors: org administration (members, keys, settings, billing) needs a signed-in admin.
+    if (!hasOrgRole("editor", requiredRole)) {
+      return { allowed: false, reason: "API keys cannot perform organization admin actions." };
+    }
+    return { allowed: true, role: "editor" };
   }
 
   if (workspaceType === "personal") {

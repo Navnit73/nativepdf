@@ -7,27 +7,19 @@ competition: Low
 silo: Edit
 primaryKeyword: change name of pdf file
 supportingKeywords:
-  - change name pdf file
-  - pdf name change online
-  - change name in pdf
   - change pdf name online
-  - edit pdf name online
-  - pdf file name change online
-  - online pdf name change
-  - online pdf name editor
-  - change name in pdf file
-  - change name in pdf online
-  - change name of pdf file online
+  - change name in pdf
   - edit name in pdf online
-title: Change Name of PDF File | NativePDF
-description: Change name of PDF file before downloading and edit names printed inside the document with NativePDF. Strip hidden PDF title metadata—free, no watermark.
+  - pdf file name change online
+title: How to Change Name of PDF File on Any Device | NativePDF
+description: Change name of PDF file on Windows, Mac, iPhone, or Android in seconds, then fix the old title a browser tab still shows and edit names inside the page.
 h1: Change Name of PDF File
-heroSubtitle: Rename your PDF cleanly before download, strip outdated embedded title metadata, or update a person or company name inside the document itself.
+heroSubtitle: Renaming takes a few seconds in your file manager. Here is how on each device, plus how to fix the old title that still appears when the PDF opens.
 editorMode: native
 editorSubTool: text
-ctaLabel: Upload PDF to Change Name
-imageAlt: NativePDF export and native text editor to change name of pdf file and update names inside a document
-competitorNotes: "Searchers for 'change name of pdf file' have two distinct intents: (1) renaming the file + cleaning the hidden internal PDF Title tag that still shows the old filename in browser tabs, and (2) changing a person/company name printed inside a certificate, resume, or contract. Generic answers only tell users to hit F2 on Windows—missing internal PDF metadata and inside-page name edits! NativePDF handles ALL three cleanly."
+ctaLabel: Upload PDF to Fix Title or Text
+imageAlt: Export panel with a custom download file name to change name of pdf file
+competitorNotes: "Searchers mean one of three things: rename the file (an OS task), fix the internal Title metadata that keeps showing an old name in browser tabs and reader title bars, or change a person or company name printed in the document. Most results cover only F2 on Windows. This page answers the OS question first for all four platforms, then covers export with a custom file name plus strip metadata, and in-page name edits."
 related:
   - slug: delete-text-from-pdf
     anchor: delete text from pdf
@@ -35,71 +27,67 @@ related:
     anchor: add text to pdf free
   - slug: pdf-to-editable-pdf-online
     anchor: pdf to editable pdf online
-  - slug: pdf-handwriting-to-text
-    anchor: pdf handwriting to text
+  - slug: edit-pdf-text-online-free
+    anchor: edit pdf text online free
 ---
 
-People searching how to **change name of pdf file** usually run into one of two headaches that a simple desktop rename never fixes. First, even after you rename a file on Windows or Mac, Chrome and Acrobat tabs often keep displaying the old internal PDF Title metadata—such as `Microsoft Word - Draft_v3_FINAL.docx`. Second, you often need to **change name in pdf** pages themselves—fixing a misspelled recipient on a certificate, updating a married name, or swapping a client company name across a contract.
+To change name of PDF file, you do not need a PDF editor. A PDF's file name is handled by your computer or phone, the same as any other file, and you can rename it in a few seconds. The steps for each device are below.
 
-NativePDF solves both problems in one quick browser session. Upload your file to edit any name printed on the page natively in the matching font, strip stale internal metadata automatically on export, and save the finished document with your exact new download filename.
+There are two related problems that renaming does not fix: the old title that still appears when the PDF opens, and a name printed inside the document. Those are covered after the device steps.
 
-## How to Change Name of PDF File in 3 Steps
+## Rename the File on Your Device
 
-### Step 1: Upload Your PDF
-Drag your document into the upload dropzone above or pick it from your device. NativePDF opens the file directly in the native text workspace with every text block ready to inspect.
+### Windows
+Open File Explorer and click the PDF once to select it. Press F2, or right-click it and choose Rename (on Windows 11 it may be under the rename icon at the top of the menu). Type the new name, keep the .pdf ending, and press Enter.
 
-### Step 2: Update Names Inside the Document or Set a New File Name
-Need to **edit name in pdf online** on the page itself? Click the printed name, type the corrected spelling with automatic font matching, and apply. Next, click **Export** in the top toolbar, enter your preferred **Download File Name**, and leave **Strip document metadata & XMP** checked so old hidden titles disappear completely.
+### Mac
+In Finder, click the file once, then press Return. Or click the name a second time after a short pause. Type the new name and press Return again. You can also right-click and choose Rename.
 
-### Step 3: Download Your Renamed File
-Click **Validate & Download PDF**. Your browser saves the file under your new name, with clean browser-tab metadata and zero NativePDF watermarks.
+### iPhone and iPad
+Open the Files app and find the PDF. Long-press the file and tap Rename. Type the new name and tap Done.
 
-## Change Name of PDF File Features
+### Android
+Open your Files app (Files by Google or the one from your phone maker). Long-press the PDF, then tap the three-dot menu and choose Rename. Type the new name and tap OK.
 
-### Custom Download Filename Before Saving
-Set a clear, client-ready file name inside the Export drawer before saving—ideal when you are working on a shared computer, mobile browser, or portal download named `scan_00481.pdf` and need a quick **pdf file name change online**.
+Keep the .pdf extension. If you remove it, the file may stop opening in your PDF reader.
 
-### Strip Hidden Internal PDF Title Metadata
-Standard OS renaming leaves old author names and draft titles baked inside the PDF Info dictionary and XMP packet. NativePDF removes those hidden fields cleanly during export so recipients see only the filename you chose.
+## Why the Old Name Still Shows Up
 
-### Edit Printed Names Inside the PDF Content
-Functioning as a genuine **online pdf name editor**, NativePDF also lets you fix typos in recipient names, swap business entities on templates, or update signer labels directly in the PDF stream without breaking layout.
+You renamed the file to "Lease-2026-final.pdf", but when it opens in Chrome or Edge, the tab says "Untitled document 3" or the name of a file from two years ago. That text comes from the PDF's internal Title field, part of the document metadata. Many programs fill it in when the PDF is created and never update it. Renaming the file does not touch it.
 
-## Common Ways to Use This Tool
+It matters most when you send the file to a client, a school, or an employer, because they see that title too. It can also reveal the author's name or the program used to make the file.
 
-### Change Name PDF File Exports Before Uploading to Portals
-Job applications, visa portals, and university admissions systems often reject cryptic filenames like `IMG_2940_merged.pdf`. Upload your file to strip internal metadata and export a clean filename such as `Jordan-Taylor-Resume.pdf` in seconds.
+## Fix the Title When You Change Name of PDF File
 
-### Change Name in PDF Certificates, Letters, and Invoices
-Reusing an award certificate, reference letter, or recurring invoice for another person? Click the existing name block to **change name in pdf file** content natively while keeping the original font size, centering, and paper styling intact.
+1. Upload the PDF to NativePDF (up to 15 MB, no account).
+2. Click Export.
+3. Leave **Strip document metadata & XMP** turned on. This clears the old title, author, and similar fields.
+4. Type the name you want in **Download File Name (optional)**. If you leave it blank, the download is called "exported-" plus the original name.
+5. Download. Open the new file in a browser to confirm the tab no longer shows the old title.
 
-### Remove Embarrassing Old Draft Titles From Browser Tabs
-Ever renamed a pitch deck to `Acme-Proposal.pdf`, emailed it, and watched the client's browser tab display `Competitor-Template-Copy.pdf`? Using NativePDF's metadata strip during your **online pdf name change** eliminates hidden document titles permanently.
+You can add an open password in the same step if the file needs one.
 
-### PDF Name Change Online From Mobile or Chromebook
-On phones, tablets, and locked-down school Chromebooks, renaming downloaded files and editing embedded titles can be surprisingly awkward. NativePDF lets you handle **pdf name change online** right in the browser and save a properly named copy anywhere.
+## Changing a Name Printed Inside the PDF
 
-## Who Uses This Tool
+If the name you want to change is on the page itself, such as a person's name on a certificate, a company name on a letterhead, or your name on a resume, that is a text edit:
 
-### Students and Teachers
-Rename scanned homework packets to match syllabus naming rules, clean up old template titles on lab reports, and update student names on digital participation certificates.
+1. Upload the PDF. It opens in Native Content mode.
+2. Click the line with the name. A blue box shows the line is editable.
+3. Retype it. NativePDF tries to match the original font, or you can choose Helvetica, Times Roman, or Courier and adjust size and colour.
+4. Repeat wherever the name appears, then export.
 
-### Small Businesses and Freelancers
-Customize client names on standard service agreements, remove leftover draft metadata before pitching new accounts, and download neatly named invoices ready for bookkeeping.
-
-### HR, Legal and Admin Teams
-Sanitize internal template metadata before external distribution, update employee or beneficiary names on standard PDF notices, and keep versioned audit trails of every change.
+If the page is a scan, the name is part of an image. Use Scanned OCR mode to recognise the text and retype it. Very decorative fonts on certificates may not match exactly, because edits use standard PDF fonts.
 
 ## Frequently Asked Questions
 
-### Is it free to change the name of a PDF file here?
-Yes. You can **change pdf name online**, strip stale PDF title metadata, and edit names printed inside the document for free in NativePDF with no watermark and no sign-up required.
+### Does renaming a PDF change its contents?
+No. Renaming only changes the file name. The pages, text, and metadata inside are the same.
 
-### Why did my PDF still show the old name in Chrome after I renamed it on my computer?
-Browsers read the PDF's internal `/Title` metadata field before falling back to the filename on disk. Checking **Strip document metadata & XMP** in NativePDF's Export panel deletes that old internal title so viewers show your new filename instead.
+### Why can't I rename the PDF?
+Usually the file is open in another program. Close your PDF reader or browser tab and try again. On a work computer, the folder may also be read-only.
 
-### Is my PDF safe and private?
-Yes. Uploads are encrypted at rest using AES-256-GCM encryption, and guest files automatically delete after 24 hours.
+### Can I change the name of a PDF on a phone without an app?
+Yes. The Files app on iPhone and Android can rename it. NativePDF also runs in the phone's browser if you need to fix the title or text.
 
-### Does it work on phone and tablet?
-Yes. NativePDF works cleanly in mobile and desktop browsers across iOS, Android, Windows, macOS, and Chromebook so you can **change name of pdf file online** anywhere.
+### Will stripping metadata change how the document looks?
+No. It clears hidden fields like title and author. The pages look the same.

@@ -44,6 +44,12 @@ export async function POST(req: NextRequest) {
     const guard = await requireAuth(req);
     if ("error" in guard) return guard.error;
 
+    // Refuse oversized bodies before buffering them in memory (largest plan limit + multipart overhead).
+    const maxPlanBytes = Math.max(...Object.values(PLAN_LIMITS).map((l) => l.maxFileSizeMb)) * 1024 * 1024;
+    if (Number(req.headers.get("content-length") || 0) > maxPlanBytes + 1024 * 1024) {
+      return jsonError(413, "FILE_TOO_LARGE", "File is too large.");
+    }
+
     const form = await req.formData().catch(() => null);
     const file = form?.get("file");
     if (!(file instanceof File)) {
@@ -53,7 +59,6 @@ export async function POST(req: NextRequest) {
     const title = String(form?.get("title") || file.name.replace(/\.pdf$/i, "") || "Untitled PDF");
     const password = String(form?.get("password") || "");
     const filename = file.name || "document.pdf";
-    const pdfBytes = Buffer.from(await file.arrayBuffer());
 
     const workspaceType = orgId || guard.auth.kind === "apikey" ? "organization" : "personal";
     const workspaceId =
@@ -73,13 +78,14 @@ export async function POST(req: NextRequest) {
     // Upload validation: magic bytes & plan file size limit
     const plan = await resolveWorkspacePlan(workspaceType, workspaceId);
     const maxBytes = PLAN_LIMITS[plan].maxFileSizeMb * 1024 * 1024;
-    if (pdfBytes.length > maxBytes) {
+    if (file.size > maxBytes) {
       return jsonError(
         413,
         "FILE_TOO_LARGE",
         `File exceeds ${PLAN_LIMITS[plan].maxFileSizeMb} MB limit for plan '${plan}'.`
       );
     }
+    const pdfBytes = Buffer.from(await file.arrayBuffer());
     if (!pdfBytes.subarray(0, 1024).includes(Buffer.from("%PDF-"))) {
       return jsonError(400, "INVALID_PDF", "Uploaded file is not a valid PDF document.");
     }

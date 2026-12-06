@@ -18,6 +18,7 @@ from app.models.schemas import (
     FidelityWarning,
     FormDetectResponse,
     FormFieldType,
+    FormFillEntry,
     FormFillRequest,
     PdfMutationResponse,
 )
@@ -338,11 +339,66 @@ def detect_form_fields(pdf_bytes: bytes) -> FormDetectResponse:
     )
 
 
+def _is_checked(value: str | bool) -> bool:
+    return bool(value) and str(value).lower() not in ("false", "0", "off", "")
+
+
+def _on_state(annot: pikepdf.Dictionary) -> pikepdf.Name:
+    """A checkbox/radio widget's "on" appearance name (/Yes, /A, /1...), read from its /AP /N keys."""
+    ap = annot.get("/AP")
+    normal = ap.get("/N") if ap is not None else None
+    if isinstance(normal, pikepdf.Dictionary) and not isinstance(normal, pikepdf.Stream):
+        for key in normal.keys():
+            if key != "/Off":
+                return pikepdf.Name(key)
+    return pikepdf.Name("/Yes")
+
+
+def bake_widget_appearance(pdf: pikepdf.Pdf, page: pikepdf.Page, annot: pikepdf.Dictionary) -> bool:
+    """Draws a widget's current normal appearance into the page content. Returns False if it has none."""
+    ap = annot.get("/AP")
+    rect = annot.get("/Rect")
+    if ap is None or "/N" not in ap or rect is None or len(rect) != 4:
+        return False
+    ap_n = ap["/N"]
+    # Checkboxes/radios keep one appearance per state; draw the active one.
+    if not isinstance(ap_n, pikepdf.Stream):
+        state = annot.get("/AS")
+        ap_n = ap_n.get(state) if isinstance(ap_n, pikepdf.Dictionary) and state is not None else None
+    if not isinstance(ap_n, pikepdf.Stream):
+        return False
+
+    rx0, ry0, rx1, ry1 = [float(v) for v in rect]
+    x0, y0, x1, y1 = min(rx0, rx1), min(ry0, ry1), max(rx0, rx1), max(ry0, ry1)
+    bbox = ap_n.get("/BBox")
+    bx0, by0, bx1, by1 = [float(v) for v in bbox] if bbox is not None and len(bbox) == 4 else (0.0, 0.0, x1 - x0, y1 - y0)
+    # Map the appearance BBox onto the widget Rect (shortcut: ignores a rare non-identity /Matrix).
+    sx = (x1 - x0) / (bx1 - bx0) if bx1 > bx0 else 1.0
+    sy = (y1 - y0) / (by1 - by0) if by1 > by0 else 1.0
+
+    res = page.obj.get("/Resources")
+    if res is None:
+        res = pikepdf.Dictionary()
+        page.obj["/Resources"] = res
+    if "/XObject" not in res:
+        res["/XObject"] = pikepdf.Dictionary()
+    name = f"/FlatW{len(res['/XObject'])}"
+    while pikepdf.Name(name) in res["/XObject"]:
+        name += "x"
+    res["/XObject"][pikepdf.Name(name)] = ap_n  # same Pdf: no copy_foreign needed
+    # Isolate the original content so a CTM it leaves behind can't shift the baked field.
+    page.contents_add(pdf.make_stream(b"q\n"), prepend=True)
+    cmd = f"\nQ q {sx:.4f} 0 0 {sy:.4f} {x0 - bx0 * sx:.2f} {y0 - by0 * sy:.2f} cm {name} Do Q\n"
+    page.contents_add(pdf.make_stream(cmd.encode("ascii")))
+    return True
+
+
 def fill_form_fields(pdf_bytes: bytes, req: FormFillRequest) -> PdfMutationResponse:
     validate_upload_bytes(pdf_bytes)
     warnings: list[FidelityWarning] = []
 
-    acro_by_name = {f.name: f for f in req.fields if f.source == "acroform" and f.name}
+    # Match widgets by detection id (acro_p{page}_{idx}): radio widgets share one /T name.
+    acro_by_id = {f.field_id: f for f in req.fields if f.source == "acroform"}
     visual_by_page: dict[int, list] = {}
     for entry in req.fields:
         if entry.source == "visual" or req.flatten:
@@ -355,38 +411,73 @@ def fill_form_fields(pdf_bytes: bytes, req: FormFillRequest) -> PdfMutationRespo
                 raise PdfEngineError("PAGE_OUT_OF_RANGE", f"Page {entry.page} out of range.", 400)
 
         # 1. Update native AcroForm field values & appearance flags
-        if acro_by_name:
+        if acro_by_id:
             acroform = pdf.Root.get("/AcroForm")
             if acroform is not None:
                 acroform["/NeedAppearances"] = True
 
-            for page in pdf.pages:
-                annots = page.get("/Annots")
-                if not annots:
-                    continue
-                for annot in annots:
+            for pno, page in enumerate(pdf.pages, start=1):
+                for idx, annot in enumerate(page.get("/Annots") or []):
                     if annot.get("/Subtype") != pikepdf.Name("/Widget"):
                         continue
+                    entry = acro_by_id.get(f"acro_p{pno}_{idx}")
+                    if entry is None:
+                        continue
                     parent = annot.get("/Parent")
-                    t_obj = annot.get("/T") or (parent.get("/T") if parent else None)
-                    if t_obj is None:
-                        continue
-                    fname = str(t_obj)
-                    if fname not in acro_by_name:
-                        continue
-                    entry = acro_by_name[fname]
-                    target_dict = parent if (parent and "/FT" in parent) else annot
+                    target_dict = parent if (parent is not None and "/FT" in parent) else annot
 
                     if entry.field_type in ("checkbox", "radio"):
-                        checked = bool(entry.value) and str(entry.value).lower() not in ("false", "0", "off", "")
-                        state = pikepdf.Name("/Yes") if checked else pikepdf.Name("/Off")
-                        target_dict["/V"] = state
-                        annot["/AS"] = state
+                        on = _on_state(annot)
+                        if _is_checked(entry.value):
+                            target_dict["/V"] = on
+                            annot["/AS"] = on
+                            # Radio: selecting this widget turns its siblings off.
+                            if entry.field_type == "radio" and parent is not None:
+                                for kid in parent.get("/Kids") or []:
+                                    if kid.objgen != annot.objgen:
+                                        kid["/AS"] = pikepdf.Name("/Off")
+                        else:
+                            annot["/AS"] = pikepdf.Name("/Off")
+                            # Only clear the group value if it pointed at this widget.
+                            if target_dict.get("/V") == on or target_dict.objgen == annot.objgen:
+                                target_dict["/V"] = pikepdf.Name("/Off")
                     else:
                         target_dict["/V"] = pikepdf.String(str(entry.value))
                         # Remove stale appearance stream so viewers render fresh /V
                         if "/AP" in annot:
                             del annot["/AP"]
+
+        # 1b. Flatten keeps fields the request didn't touch: bake their appearance, or draw their text value.
+        if req.flatten:
+            for pno, page in enumerate(pdf.pages, start=1):
+                mx0, my0, mx1, my1 = page_box(page)
+                page_h = my1 - my0
+                for idx, annot in enumerate(page.get("/Annots") or []):
+                    if annot.get("/Subtype") != pikepdf.Name("/Widget") or f"acro_p{pno}_{idx}" in acro_by_id:
+                        continue
+                    if bake_widget_appearance(pdf, page, annot):
+                        continue
+                    parent = annot.get("/Parent")
+                    val_obj = annot.get("/V") or (parent.get("/V") if parent is not None else None)
+                    rect = annot.get("/Rect")
+                    if not isinstance(val_obj, pikepdf.String) or not str(val_obj) or rect is None:
+                        continue
+                    rx0, ry0, rx1, ry1 = [float(v) for v in rect]
+                    visual_by_page.setdefault(pno, []).append(
+                        FormFillEntry(
+                            field_id=f"acro_p{pno}_{idx}",
+                            source="acroform",
+                            field_type="text",
+                            page=pno,
+                            bbox=BBox(
+                                x0=min(rx0, rx1) - mx0,
+                                y0=page_h - (max(ry0, ry1) - my0),
+                                x1=max(rx0, rx1) - mx0,
+                                y1=page_h - (min(ry0, ry1) - my0),
+                            ),
+                            value=str(val_obj),
+                        )
+                    )
 
         # 2. Draw crisp vector text / checkmarks / images for visual fields (and flattened AcroForm fields)
         for pno, entries in visual_by_page.items():
@@ -405,8 +496,7 @@ def fill_form_fields(pdf_bytes: bytes, req: FormFillRequest) -> PdfMutationRespo
                 rh = max(2.0, entry.bbox.height)
 
                 if entry.field_type in ("checkbox", "radio"):
-                    checked = bool(entry.value) and str(entry.value).lower() not in ("false", "0", "off", "")
-                    if checked:
+                    if _is_checked(entry.value):
                         c.setStrokeColor(colors.HexColor(entry.color_hex))
                         c.setLineWidth(1.8)
                         c.line(rx + rw * 0.18, ry + rh * 0.45, rx + rw * 0.44, ry + rh * 0.18)

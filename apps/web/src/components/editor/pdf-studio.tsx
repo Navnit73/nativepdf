@@ -30,6 +30,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
+import { parsePageList } from "@/lib/utils";
 import { SignaturePad } from "@/components/editor/signature-pad";
 import type { NativeSubTool, StudioMode } from "@/components/editor/pdf-canvas-stage";
 import type {
@@ -53,6 +54,17 @@ const PdfCanvasStage = dynamic(() => import("./pdf-canvas-stage"), {
   ),
 });
 
+
+// Spreading a whole file into String.fromCharCode overflows the call stack for anything over ~100 KB.
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
 export function PdfStudio({
   documentId,
   initialMode = "native",
@@ -73,6 +85,7 @@ export function PdfStudio({
   const [canRedo, setCanRedo] = useState(false);
   const [structure, setStructure] = useState<ExtractStructureResponse | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
+  const [pageSpec, setPageSpec] = useState("");
   const [zoom, setZoom] = useState(1.1);
   const [mode, setMode] = useState<StudioMode>(initialMode);
   const [nativeSubTool, setNativeSubTool] = useState<NativeSubTool>(initialSubTool);
@@ -140,8 +153,9 @@ export function PdfStudio({
       setErrorMsg("Failed to load document.");
       return;
     }
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     setDoc(data.document);
+    setPageNumber((p) => Math.min(p, Math.max(1, data.document?.pageCount ?? 1)));
     setVersions(data.versions ?? []);
     setCanUndo(Boolean(data.canUndo));
     setCanRedo(Boolean(data.canRedo));
@@ -167,13 +181,15 @@ export function PdfStudio({
     setErrorMsg("");
     try {
       const res = await fetch(`/api/v1/documents/${documentId}/${dir}`, { method: "POST" });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrorMsg(data.error?.message || `Could not ${dir}.`);
         return;
       }
       setStatusMsg(`${dir === "undo" ? "Undid" : "Redid"} to v${data.document.currentVersionNumber}`);
       await loadDocumentAndStructure();
+    } catch {
+      setErrorMsg("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -231,7 +247,7 @@ export function PdfStudio({
           ],
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrorMsg(data.error?.message || "Native edit failed.");
         return;
@@ -240,6 +256,8 @@ export function PdfStudio({
       setSelectedSpan(null);
       setStatusMsg(`Content stream rewritten cleanly (v${data.document.currentVersionNumber}).`);
       await loadDocumentAndStructure();
+    } catch {
+      setErrorMsg("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -268,7 +286,7 @@ export function PdfStudio({
           ],
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrorMsg(data.error?.message || "Paragraph replacement failed.");
         return;
@@ -278,6 +296,8 @@ export function PdfStudio({
       setParagraphText("");
       setStatusMsg(`Paragraph reconstructed natively (v${data.document.currentVersionNumber}).`);
       await loadDocumentAndStructure();
+    } catch {
+      setErrorMsg("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -304,7 +324,7 @@ export function PdfStudio({
           ],
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrorMsg(data.error?.message || "Redaction failed.");
         return;
@@ -318,6 +338,8 @@ export function PdfStudio({
           : `Redaction applied (v${data.document.currentVersionNumber}): the covered text and image pixels were removed from the file.`
       );
       await loadDocumentAndStructure();
+    } catch {
+      setErrorMsg("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -328,8 +350,7 @@ export function PdfStudio({
     setBusy(true);
     setErrorMsg("");
     try {
-      const buf = await file.arrayBuffer();
-      const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+      const b64 = await fileToBase64(file);
       const mimeType = file.type === "image/jpeg" ? "image/jpeg" : "image/png";
       const res = await fetch(`/api/v1/documents/${documentId}/edit/native`, {
         method: "POST",
@@ -347,7 +368,7 @@ export function PdfStudio({
           ],
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrorMsg(data.error?.message || "Image replacement failed.");
         return;
@@ -356,6 +377,8 @@ export function PdfStudio({
       setLastWarnings(data.fidelity_warnings ?? []);
       setStatusMsg(`Image replaced (v${data.document.currentVersionNumber}).`);
       await loadDocumentAndStructure();
+    } catch {
+      setErrorMsg("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -367,7 +390,7 @@ export function PdfStudio({
     setErrorMsg("");
     try {
       const res = await fetch(`/api/v1/documents/${documentId}/forms/detect`, { method: "POST" });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrorMsg(data.error?.message || "Form detection failed.");
         return;
@@ -376,10 +399,13 @@ export function PdfStudio({
       setXfaWarning(data.xfa_warning ?? null);
       const initialVals: Record<string, string | boolean> = {};
       for (const f of data.fields ?? []) {
-        initialVals[f.field_id] = f.value ?? (f.field_type === "checkbox" ? false : "");
+        initialVals[f.field_id] =
+          f.value ?? (f.field_type === "checkbox" || f.field_type === "radio" ? false : "");
       }
       setFormValues(initialVals);
       setStatusMsg(`Detected ${(data.fields ?? []).length} interactive & visual form field(s). Review and fill below.`);
+    } catch {
+      setErrorMsg("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -389,7 +415,9 @@ export function PdfStudio({
     const entries = formFields
       .filter((f) => {
         const v = formValues[f.field_id];
-        return v !== undefined && v !== "" && v !== false;
+        // An unticked AcroForm box is a real value (it may have been ticked before); visual ones draw nothing.
+        if (typeof v === "boolean") return v || f.source === "acroform";
+        return v !== undefined && v !== "";
       })
       .map((f) => ({
         field_id: f.field_id,
@@ -412,13 +440,15 @@ export function PdfStudio({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fields: entries, flatten: flattenOnFill }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrorMsg(data.error?.message || "Form fill failed.");
         return;
       }
       setStatusMsg(`Filled ${entries.length} form field(s) into v${data.document.currentVersionNumber}.`);
       await loadDocumentAndStructure();
+    } catch {
+      setErrorMsg("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -443,6 +473,8 @@ export function PdfStudio({
         setStatusMsg(`Saved reusable template "${templateName}" for bulk form processing.`);
         setTemplateName("");
       }
+    } catch {
+      setErrorMsg("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -454,13 +486,15 @@ export function PdfStudio({
     setErrorMsg("");
     try {
       const res = await fetch(`/api/v1/documents/${documentId}/ocr/analyze?dpi=180`, { method: "POST" });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrorMsg(data.error?.message || "OCR analysis failed.");
         return;
       }
       setOcrBlocks(data.blocks ?? []);
       setStatusMsg(`RapidOCR detected ${(data.blocks ?? []).length} text block(s). Click any box on the page to edit.`);
+    } catch {
+      setErrorMsg("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -491,7 +525,7 @@ export function PdfStudio({
           dpi: 180,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrorMsg(data.error?.message || "OCR reconstruction failed.");
         return;
@@ -503,6 +537,8 @@ export function PdfStudio({
         `Scanned page reconstructed with OpenCV Telea inpainting & searchable text layer (v${data.document.currentVersionNumber}).`
       );
       await loadDocumentAndStructure();
+    } catch {
+      setErrorMsg("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -535,7 +571,7 @@ export function PdfStudio({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ annotations: [op] }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrorMsg(data.error?.message || "Annotation failed.");
         return;
@@ -543,13 +579,15 @@ export function PdfStudio({
       setDrawnRect(null);
       setStatusMsg(`Embedded ${annotType.replace("_", " ")} natively (v${data.document.currentVersionNumber}).`);
       await loadDocumentAndStructure();
+    } catch {
+      setErrorMsg("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
   };
 
   // --- Page Operations ---
-  const handlePageOp = async (payload: Record<string, unknown>) => {
+  const handlePageOp = async (payload: Record<string, unknown>, nextPage = 1) => {
     setBusy(true);
     setErrorMsg("");
     try {
@@ -558,17 +596,50 @@ export function PdfStudio({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrorMsg(data.error?.message || "Page operation failed.");
         return;
       }
       setStatusMsg(`Applied page operation '${String(payload.action)}' (v${data.document.currentVersionNumber}).`);
-      setPageNumber(1);
+      setPageNumber(nextPage);
       await loadDocumentAndStructure();
+    } catch {
+      setErrorMsg("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
+  };
+
+  // Selections carry page-specific boxes; drop them so an edit can't hit the wrong page.
+  const goToPage = (p: number) => {
+    setPageNumber(Math.min(Math.max(1, p), doc?.pageCount ?? 1));
+    setSelectedSpan(null);
+    setSelectedImage(null);
+    setSelectedOcr(null);
+    setDrawnRect(null);
+  };
+
+  // Swaps the current page with its neighbour (dir -1 = earlier, +1 = later).
+  const moveOrder = (dir: -1 | 1) => {
+    const order = Array.from({ length: doc?.pageCount ?? 0 }, (_, i) => i + 1);
+    const i = pageNumber - 1;
+    [order[i], order[i + dir]] = [order[i + dir], order[i]];
+    return order;
+  };
+
+  const runPageListOp = (action: "extract" | "delete") => {
+    const pages = parsePageList(pageSpec, doc?.pageCount ?? 0);
+    if (!pages) {
+      setErrorMsg(`Enter pages between 1 and ${doc?.pageCount ?? 0}, like 1-3, 5.`);
+      return;
+    }
+    if (action === "delete" && pages.length >= (doc?.pageCount ?? 0)) {
+      setErrorMsg("You can't delete every page. Leave at least one.");
+      return;
+    }
+    setPageSpec("");
+    void handlePageOp({ action, pages });
   };
 
   // --- Export ---
@@ -586,7 +657,7 @@ export function PdfStudio({
           encrypt_user_password: expPassword || undefined,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrorMsg(data.error?.message || "Export failed.");
         return;
@@ -604,9 +675,12 @@ export function PdfStudio({
         : `exported-${doc?.originalFilename || "document.pdf"}`;
       a.download = finalName;
       a.click();
-      URL.revokeObjectURL(url);
+      // Revoking immediately can cancel the download in Safari/Firefox.
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
       setShowExport(false);
       setStatusMsg("Validated and exported PDF cleanly.");
+    } catch {
+      setErrorMsg("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -674,7 +748,8 @@ export function PdfStudio({
             variant="outline"
             size="icon"
             disabled={pageNumber <= 1}
-            onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
+            aria-label="Previous page"
+            onClick={() => goToPage(pageNumber - 1)}
           >
             <ChevronLeft className="h-3.5 w-3.5" />
           </Button>
@@ -685,7 +760,8 @@ export function PdfStudio({
             variant="outline"
             size="icon"
             disabled={pageNumber >= doc.pageCount}
-            onClick={() => setPageNumber((p) => Math.min(doc.pageCount, p + 1))}
+            aria-label="Next page"
+            onClick={() => goToPage(pageNumber + 1)}
           >
             <ChevronRight className="h-3.5 w-3.5" />
           </Button>
@@ -695,6 +771,7 @@ export function PdfStudio({
           <Button
             variant="outline"
             size="icon"
+            aria-label="Zoom out"
             onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.15).toFixed(2))))}
           >
             <ZoomOut className="h-3.5 w-3.5" />
@@ -705,6 +782,7 @@ export function PdfStudio({
           <Button
             variant="outline"
             size="icon"
+            aria-label="Zoom in"
             onClick={() => setZoom((z) => Math.min(2.0, Number((z + 0.15).toFixed(2))))}
           >
             <ZoomIn className="h-3.5 w-3.5" />
@@ -908,16 +986,16 @@ export function PdfStudio({
                 Strip document metadata & XMP
               </label>
               <div className="space-y-1">
-                <Label>Download File Name (optional)</Label>
-                <Input
+                <Label htmlFor="studio-download-file-name">Download File Name (optional)</Label>
+                <Input id="studio-download-file-name"
                   placeholder={doc.originalFilename || "document.pdf"}
                   value={expFilename}
                   onChange={(e) => setExpFilename(e.target.value)}
                 />
               </div>
               <div className="space-y-1">
-                <Label>Encrypt with AES-256 Password (optional)</Label>
-                <Input
+                <Label htmlFor="studio-encrypt-with-aes-256-password">Encrypt with AES-256 Password (optional)</Label>
+                <Input id="studio-encrypt-with-aes-256-password"
                   type="password"
                   placeholder="Leave blank for unencrypted"
                   value={expPassword}
@@ -980,12 +1058,12 @@ export function PdfStudio({
                         {selectedSpan.is_subset_font ? " (subset)" : ""} · {selectedSpan.font_size}pt
                       </div>
                       <div className="space-y-1">
-                        <Label>Replacement Text</Label>
-                        <Textarea value={editText} onChange={(e) => setEditText(e.target.value)} />
+                        <Label htmlFor="studio-replacement-text">Replacement Text</Label>
+                        <Textarea id="studio-replacement-text" value={editText} onChange={(e) => setEditText(e.target.value)} />
                       </div>
                       <div className="space-y-1">
-                        <Label>Font Family</Label>
-                        <select
+                        <Label htmlFor="studio-font-family">Font Family</Label>
+                        <select id="studio-font-family"
                           value={editFontName}
                           onChange={(e) => setEditFontName(e.target.value)}
                           className="h-9 w-full rounded-md border border-input bg-white px-2 text-xs"
@@ -1003,8 +1081,8 @@ export function PdfStudio({
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <div className="space-y-1">
-                          <Label>Font Size (pt)</Label>
-                          <Input
+                          <Label htmlFor="studio-font-size">Font Size (pt)</Label>
+                          <Input id="studio-font-size"
                             type="number"
                             step="0.5"
                             value={editFontSize}
@@ -1012,8 +1090,8 @@ export function PdfStudio({
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label>Color Hex</Label>
-                          <Input
+                          <Label htmlFor="studio-color-hex">Color Hex</Label>
+                          <Input id="studio-color-hex"
                             type="color"
                             value={editColor}
                             onChange={(e) => setEditColor(e.target.value)}
@@ -1040,8 +1118,8 @@ export function PdfStudio({
                     </div>
                   )}
                   <div className="space-y-1">
-                    <Label>New Paragraph Copy</Label>
-                    <Textarea
+                    <Label htmlFor="studio-new-paragraph-copy">New Paragraph Copy</Label>
+                    <Textarea id="studio-new-paragraph-copy"
                       placeholder="Enter replacement paragraph..."
                       value={paragraphText}
                       onChange={(e) => setParagraphText(e.target.value)}
@@ -1049,8 +1127,8 @@ export function PdfStudio({
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
-                      <Label>Align</Label>
-                      <select
+                      <Label htmlFor="studio-align">Align</Label>
+                      <select id="studio-align"
                         value={paragraphAlign}
                         onChange={(e) => setParagraphAlign(e.target.value as "left" | "center" | "right")}
                         className="h-9 w-full rounded-md border border-input bg-white px-2 text-xs"
@@ -1061,8 +1139,8 @@ export function PdfStudio({
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <Label>Font Size</Label>
-                      <Input
+                      <Label htmlFor="studio-font-size-2">Font Size</Label>
+                      <Input id="studio-font-size-2"
                         type="number"
                         value={editFontSize}
                         onChange={(e) => setEditFontSize(e.target.value)}
@@ -1087,8 +1165,8 @@ export function PdfStudio({
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
-                      <Label>Cover Color</Label>
-                      <select
+                      <Label htmlFor="studio-cover-color">Cover Color</Label>
+                      <select id="studio-cover-color"
                         value={redactFill}
                         onChange={(e) => {
                           setRedactFill(e.target.value);
@@ -1101,8 +1179,8 @@ export function PdfStudio({
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <Label>Label (optional)</Label>
-                      <Input value={redactLabel} onChange={(e) => setRedactLabel(e.target.value)} />
+                      <Label htmlFor="studio-label">Label (optional)</Label>
+                      <Input id="studio-label" value={redactLabel} onChange={(e) => setRedactLabel(e.target.value)} />
                     </div>
                   </div>
                   <Button
@@ -1205,6 +1283,7 @@ export function PdfStudio({
                             <button
                               type="button"
                               title="Remove detected field"
+                              aria-label={`Remove field ${field.label}`}
                               onClick={() =>
                                 setFormFields((prev) => prev.filter((x) => x.field_id !== field.field_id))
                               }
@@ -1220,14 +1299,23 @@ export function PdfStudio({
                             <input
                               type="checkbox"
                               checked={Boolean(formValues[field.field_id])}
-                              onChange={(e) =>
-                                setFormValues((prev) => ({
-                                  ...prev,
-                                  [field.field_id]: e.target.checked,
-                                }))
-                              }
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                setFormValues((prev) => {
+                                  const next = { ...prev, [field.field_id]: checked };
+                                  // Radio widgets in one AcroForm group share a name: only one can be on.
+                                  if (checked && field.field_type === "radio" && field.source === "acroform") {
+                                    for (const other of formFields) {
+                                      if (other.field_type === "radio" && other.name === field.name && other.field_id !== field.field_id) {
+                                        next[other.field_id] = false;
+                                      }
+                                    }
+                                  }
+                                  return next;
+                                });
+                              }}
                             />
-                            Checked
+                            {field.field_type === "radio" ? "Selected" : "Checked"}
                           </label>
                         ) : field.field_type === "dropdown" && field.options.length > 0 ? (
                           <select
@@ -1237,6 +1325,7 @@ export function PdfStudio({
                             }
                             className="h-8 w-full rounded border border-input bg-white px-2 text-xs"
                           >
+                            <option value="">Select…</option>
                             {field.options.map((opt) => (
                               <option key={opt} value={opt}>
                                 {opt}
@@ -1251,8 +1340,7 @@ export function PdfStudio({
                             onChange={async (e) => {
                               const file = e.target.files?.[0];
                               if (!file) return;
-                              const buf = await file.arrayBuffer();
-                              const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+                              const b64 = await fileToBase64(file);
                               setFormValues((prev) => ({ ...prev, [field.field_id]: b64 }));
                             }}
                           />
@@ -1280,9 +1368,9 @@ export function PdfStudio({
                   </Button>
 
                   <div className="border-t border-border pt-3 space-y-2">
-                    <Label>Save as Shared Template (for Bulk Filling)</Label>
+                    <Label htmlFor="studio-save-as-shared-template">Save as Shared Template (for Bulk Filling)</Label>
                     <div className="flex gap-1.5">
-                      <Input
+                      <Input id="studio-save-as-shared-template"
                         placeholder="e.g. Visitor Access v1"
                         value={templateName}
                         onChange={(e) => setTemplateName(e.target.value)}
@@ -1340,15 +1428,15 @@ export function PdfStudio({
                         </div>
                       </div>
                       <div className="space-y-1">
-                        <Label>Replacement Text</Label>
-                        <Textarea
+                        <Label htmlFor="studio-replacement-text-2">Replacement Text</Label>
+                        <Textarea id="studio-replacement-text-2"
                           value={ocrReplacementText}
                           onChange={(e) => setOcrReplacementText(e.target.value)}
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label>Background Reconstruction</Label>
-                        <select
+                        <Label htmlFor="studio-background-reconstruction">Background Reconstruction</Label>
+                        <select id="studio-background-reconstruction"
                           value={ocrBgMode}
                           onChange={(e) => setOcrBgMode(e.target.value as "inpaint" | "solid")}
                           className="h-9 w-full rounded-md border border-input bg-white px-2 text-xs"
@@ -1412,8 +1500,8 @@ export function PdfStudio({
               </div>
 
               <div className="space-y-1">
-                <Label>Annotation Type</Label>
-                <select
+                <Label htmlFor="studio-annotation-type">Annotation Type</Label>
+                <select id="studio-annotation-type"
                   value={annotType}
                   onChange={(e) => setAnnotType(e.target.value as typeof annotType)}
                   className="h-9 w-full rounded-md border border-input bg-white px-2 text-xs"
@@ -1431,8 +1519,8 @@ export function PdfStudio({
                 <div className="space-y-3">
                   <SignaturePad onChangeDataUrl={setSigDataUrl} />
                   <div className="space-y-1">
-                    <Label>Or Typed Italic Signature</Label>
-                    <Input
+                    <Label htmlFor="studio-or-typed-italic-signature">Or Typed Italic Signature</Label>
+                    <Input id="studio-or-typed-italic-signature"
                       placeholder="Full name"
                       value={typedSig}
                       onChange={(e) => setTypedSig(e.target.value)}
@@ -1442,8 +1530,8 @@ export function PdfStudio({
               ) : (
                 <>
                   <div className="space-y-1">
-                    <Label>Color</Label>
-                    <Input
+                    <Label htmlFor="studio-color">Color</Label>
+                    <Input id="studio-color"
                       type="color"
                       value={annotColor}
                       onChange={(e) => setAnnotColor(e.target.value)}
@@ -1452,8 +1540,8 @@ export function PdfStudio({
                   </div>
                   {(annotType === "sticky_note" || annotType === "text_callout") && (
                     <div className="space-y-1">
-                      <Label>Note Text</Label>
-                      <Textarea value={annotText} placeholder="Note text" onChange={(e) => setAnnotText(e.target.value)} />
+                      <Label htmlFor="studio-note-text">Note Text</Label>
+                      <Textarea id="studio-note-text" value={annotText} placeholder="Note text" onChange={(e) => setAnnotText(e.target.value)} />
                     </div>
                   )}
                 </>
@@ -1512,6 +1600,49 @@ export function PdfStudio({
                   >
                     Keep Only Pg {pageNumber}
                   </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={busy || pageNumber <= 1}
+                    onClick={() => void handlePageOp({ action: "reorder", order: moveOrder(-1) }, pageNumber - 1)}
+                  >
+                    Move Page Earlier
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={busy || pageNumber >= doc.pageCount}
+                    onClick={() => void handlePageOp({ action: "reorder", order: moveOrder(1) }, pageNumber + 1)}
+                  >
+                    Move Page Later
+                  </Button>
+                </div>
+                <div className="space-y-1.5 pt-1">
+                  <Label htmlFor="page-spec">Several pages (e.g. 1-3, 5)</Label>
+                  <Input
+                    id="page-spec"
+                    value={pageSpec}
+                    placeholder={`1-${doc.pageCount}`}
+                    onChange={(e) => setPageSpec(e.target.value)}
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={busy || !pageSpec.trim()}
+                      onClick={() => runPageListOp("extract")}
+                    >
+                      Keep These Pages
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={busy || !pageSpec.trim()}
+                      onClick={() => runPageListOp("delete")}
+                    >
+                      Delete These Pages
+                    </Button>
+                  </div>
                 </div>
               </div>
 

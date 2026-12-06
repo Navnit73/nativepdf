@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Eraser } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -13,9 +13,17 @@ export function SignaturePad({
   const [drawing, setDrawing] = useState(false);
 
   const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    const canvas = e.currentTarget;
+    const rect = canvas.getBoundingClientRect();
+    // CSS stretches the 280x96 canvas, so map CSS pixels to canvas pixels or strokes drift.
+    return {
+      x: ((e.clientX - rect.left) * canvas.width) / rect.width,
+      y: ((e.clientY - rect.top) * canvas.height) / rect.height,
+    };
   };
+
+  // The drawing lives in this canvas: when the pad unmounts, the parent's copy must go too.
+  useEffect(() => () => onChangeDataUrl(""), [onChangeDataUrl]);
 
   const handleDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const ctx = canvasRef.current?.getContext("2d");
@@ -67,6 +75,7 @@ export function SignaturePad({
           onPointerMove={handleMove}
           onPointerUp={handleUp}
           onPointerLeave={handleUp}
+          aria-label="Signature drawing area"
           className="w-full h-24 touch-none cursor-crosshair block"
         />
       </div>

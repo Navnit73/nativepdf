@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getPublishedLegalPages } from "@/lib/seo-content";
 
 const FOOTER_GROUPS = [
   {
@@ -10,14 +11,13 @@ const FOOTER_GROUPS = [
       { href: "/pdf-to-editable-pdf-online", label: "PDF to Editable PDF" },
       { href: "/edit-pdf-text-online-free", label: "Edit PDF Text" },
       { href: "/edit-pdf-pages-online-free", label: "Edit PDF Pages" },
-      { href: "/blur-or-hide-text-in-pdf", label: "Hide & Redact Text" },
+      { href: "/redact-pdf-online", label: "Redact PDF" },
     ],
   },
   {
     heading: "OCR & Scans",
     links: [
       { href: "/scanned-pdf-to-editable-pdf", label: "Scanned PDF to Editable" },
-      { href: "/edit-scanned-pdf-online", label: "Edit Scanned PDF" },
       { href: "/pdf-ocr-online-free", label: "Free PDF OCR" },
       { href: "/convert-pdf-image-to-text", label: "PDF Image to Text" },
     ],
@@ -25,7 +25,6 @@ const FOOTER_GROUPS = [
   {
     heading: "Forms & Sign",
     links: [
-      { href: "/convert-pdf-to-fillable-form", label: "PDF to Fillable Form" },
       { href: "/fill-pdf-form-online-free", label: "Fill PDF Form" },
       { href: "/fill-and-sign-pdf-online-free", label: "Fill & Sign PDF" },
       { href: "/online-pdf-digital-signature", label: "PDF Digital Signature" },
@@ -61,7 +60,7 @@ export function SeoHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/#account">
+          <Link href="/?mode=login#account">
             <Button variant="ghost" size="sm">
               Sign in
             </Button>
@@ -76,6 +75,14 @@ export function SeoHeader() {
 }
 
 export function SeoFooter({ currentPath }: { currentPath?: string }) {
+  // Trust pages appear only once their [FILL IN] placeholders are completed.
+  const legal = getPublishedLegalPages();
+  const groups = [
+    ...FOOTER_GROUPS,
+    ...(legal.length > 0
+      ? [{ heading: "Company", links: legal.map((p) => ({ href: `/${p.slug}`, label: p.h1 })) }]
+      : []),
+  ];
   return (
     <footer className="border-t border-border bg-white">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -95,7 +102,7 @@ export function SeoFooter({ currentPath }: { currentPath?: string }) {
             </p>
           </div>
 
-          {FOOTER_GROUPS.map((group) => (
+          {groups.map((group) => (
             <div key={group.heading}>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-900">
                 {group.heading}

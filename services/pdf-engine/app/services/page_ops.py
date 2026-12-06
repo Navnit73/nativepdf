@@ -16,6 +16,7 @@ from app.models.schemas import (
     SplitResponse,
 )
 from app.services.validator import PdfEngineError, inspect_pdf, validate_upload_bytes
+from app.services.form_engine import bake_widget_appearance
 
 
 def _parse_page_range(spec: str, total: int) -> list[int]:
@@ -70,6 +71,13 @@ def operate_pages(
         return SplitResponse(parts=parts)
 
     writer = pypdf.PdfWriter()
+
+    if op.action in ("rotate", "delete"):
+        bad = [p for p in op.pages if p < 1 or p > total]
+        if bad:
+            raise PdfEngineError("PAGE_OUT_OF_RANGE", f"Page {bad[0]} out of range (1..{total}).", 400)
+        if op.action == "delete" and not op.pages:
+            raise PdfEngineError("NO_PAGES_SELECTED", "Delete requires at least one page number.", 400)
 
     if op.action == "reorder":
         if not op.order or sorted(op.order) != list(range(1, total + 1)):
@@ -140,22 +148,7 @@ def export_pdf(pdf_bytes: bytes, options: ExportOptionsRequest) -> ExportRespons
                 kept = pikepdf.Array()
                 for annot in annots:
                     if annot.get("/Subtype") == pikepdf.Name("/Widget"):
-                        ap = annot.get("/AP")
-                        rect = annot.get("/Rect")
-                        if ap is not None and "/N" in ap and rect is not None:
-                            ap_n = ap["/N"]
-                            if isinstance(ap_n, pikepdf.Stream):
-                                x0, y0 = float(rect[0]), float(rect[1])
-                                res = page.get("/Resources")
-                                if res is None:
-                                    res = pikepdf.Dictionary()
-                                    page["/Resources"] = res
-                                if "/XObject" not in res:
-                                    res["/XObject"] = pikepdf.Dictionary()
-                                xobj_name = f"/FlatW{len(res['/XObject'])}"
-                                res["/XObject"][pikepdf.Name(xobj_name)] = pdf.copy_foreign(ap_n) if ap_n.is_indirect else ap_n
-                                draw_cmd = f"\nq 1 0 0 1 {x0:.2f} {y0:.2f} cm {xobj_name} Do Q\n".encode("ascii")
-                                page.contents_add(pdf.make_stream(draw_cmd))
+                        bake_widget_appearance(pdf, page, annot)
                         continue
                     kept.append(annot)
                 page["/Annots"] = kept
@@ -165,9 +158,6 @@ def export_pdf(pdf_bytes: bytes, options: ExportOptionsRequest) -> ExportRespons
         if options.strip_metadata:
             if "/Metadata" in pdf.Root:
                 del pdf.Root["/Metadata"]
-            with pdf.open_metadata() as meta:
-                for key in list(meta.keys()):
-                    del meta[key]
             for key in list(pdf.docinfo.keys()):
                 del pdf.docinfo[key]
 

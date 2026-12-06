@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Layers, Play, RefreshCw } from "lucide-react";
@@ -21,6 +21,18 @@ export default function TemplatesAndBulkPage() {
   const [statusMsg, setStatusMsg] = useState("");
   const [error, setError] = useState("");
 
+  // Ref, not a dependency: selecting a template must not trigger a refetch.
+  const selectedTplRef = useRef("");
+  const selectTemplate = (tpl: TemplateDoc | undefined) => {
+    selectedTplRef.current = tpl?._id ?? "";
+    setSelectedTplId(selectedTplRef.current);
+    const blankRow: Record<string, string | boolean> = {};
+    for (const f of tpl?.detectedFields ?? []) {
+      blankRow[f.name] = f.field_type === "checkbox" ? false : "";
+    }
+    setRowsJson(tpl ? JSON.stringify([blankRow], null, 2) : "[]");
+  };
+
   const loadData = useCallback(async () => {
     const qs = activeOrgId ? `?orgId=${encodeURIComponent(activeOrgId)}` : "";
     const [tRes, jRes] = await Promise.all([
@@ -30,17 +42,11 @@ export default function TemplatesAndBulkPage() {
     if (tRes.ok) {
       const tList = (await tRes.json()).templates ?? [];
       setTemplates(tList);
-      if (!selectedTplId && tList.length > 0) {
-        setSelectedTplId(tList[0]._id);
-        const blankRow: Record<string, string | boolean> = {};
-        for (const f of tList[0].detectedFields) {
-          blankRow[f.name] = f.field_type === "checkbox" ? false : "";
-        }
-        setRowsJson(JSON.stringify([blankRow], null, 2));
-      }
+      // Keep the selection only if it still exists in this org's list (it doesn't after an org switch).
+      if (!tList.some((t: TemplateDoc) => t._id === selectedTplRef.current)) selectTemplate(tList[0]);
     }
     if (jRes.ok) setJobs((await jRes.json()).jobs ?? []);
-  }, [activeOrgId, selectedTplId]);
+  }, [activeOrgId]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -129,10 +135,10 @@ export default function TemplatesAndBulkPage() {
               ) : (
                 <>
                   <div className="space-y-1">
-                    <Label>Template</Label>
-                    <select
+                    <Label htmlFor="tpl-template">Template</Label>
+                    <select id="tpl-template"
                       value={selectedTplId}
-                      onChange={(e) => setSelectedTplId(e.target.value)}
+                      onChange={(e) => selectTemplate(templates.find((t) => t._id === e.target.value))}
                       className="h-9 w-full rounded-md border border-input bg-white px-2 text-xs"
                     >
                       {templates.map((t) => (
@@ -144,8 +150,8 @@ export default function TemplatesAndBulkPage() {
                   </div>
 
                   <div className="space-y-1">
-                    <Label>Batch Rows (JSON Array)</Label>
-                    <Textarea
+                    <Label htmlFor="tpl-batch-rows">Batch Rows (JSON Array)</Label>
+                    <Textarea id="tpl-batch-rows"
                       rows={10}
                       className="font-mono text-xs"
                       value={rowsJson}

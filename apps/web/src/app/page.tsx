@@ -71,15 +71,23 @@ export default function HomePage() {
     },
   };
 
-  const breadcrumbSchema = {
+  // Entity signals: who publishes the site (a one-item breadcrumb on the homepage added nothing).
+  const siteSchema = {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
+    "@graph": [
       {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: env.siteUrl,
+        "@type": "Organization",
+        "@id": `${env.siteUrl}/#organization`,
+        name: "NativePDF",
+        url: env.siteUrl,
+        logo: `${env.siteUrl}/apple-icon`,
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${env.siteUrl}/#website`,
+        name: "NativePDF",
+        url: env.siteUrl,
+        publisher: { "@id": `${env.siteUrl}/#organization` },
       },
     ],
   };
@@ -108,7 +116,7 @@ export default function HomePage() {
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(siteSchema) }}
       />
       {faqSchema && (
         <script

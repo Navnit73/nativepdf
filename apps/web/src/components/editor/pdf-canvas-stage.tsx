@@ -164,7 +164,7 @@ export default function PdfCanvasStage({
   const stageW = Math.round(dims.width * zoom);
   const stageH = Math.round(dims.height * zoom);
 
-  const handleMouseDown = (e: Konva.KonvaEventObject<MouseEvent>) => {
+  const handleMouseDown = (e: Konva.KonvaEventObject<PointerEvent>) => {
     if (!allowDraw) return;
     const pos = e.target.getStage()?.getPointerPosition();
     if (!pos) return;
@@ -174,7 +174,7 @@ export default function PdfCanvasStage({
     setDraftBox({ x0: px, y0: py, x1: px, y1: py });
   };
 
-  const handleMouseMove = (e: Konva.KonvaEventObject<MouseEvent>) => {
+  const handleMouseMove = (e: Konva.KonvaEventObject<PointerEvent>) => {
     if (!allowDraw || !dragOrigin.current) return;
     const pos = e.target.getStage()?.getPointerPosition();
     if (!pos) return;
@@ -221,15 +221,16 @@ export default function PdfCanvasStage({
       )}
 
       <div
-        className={`absolute inset-0 ${allowDraw ? "cursor-crosshair" : "cursor-default"}`}
+        className={`absolute inset-0 ${allowDraw ? "cursor-crosshair touch-none" : "cursor-default"}`}
         style={{ width: stageW, height: stageH }}
       >
         <Stage
           width={stageW}
           height={stageH}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
+          onPointerDown={handleMouseDown}
+          onPointerMove={handleMouseMove}
+          onPointerUp={handleMouseUp}
+          onPointerLeave={handleMouseUp}
         >
           <Layer>
             {/* Mode 1: Native Content Editor Overlays */}

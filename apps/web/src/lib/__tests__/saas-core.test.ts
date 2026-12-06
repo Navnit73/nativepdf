@@ -150,6 +150,8 @@ describe("NativePDF SaaS Core (Security, RBAC, Versioning, Quotas)", () => {
     expect((await assertWorkspaceAccess(keyAuth, "organization", orgId, "editor", "forms:fill", db)).allowed).toBe(true);
     expect((await assertWorkspaceAccess(keyAuth, "organization", orgId, "editor", "bulk:run", db)).allowed).toBe(false);
     expect((await assertWorkspaceAccess(keyAuth, "organization", "org_other", "viewer", "documents:read", db)).allowed).toBe(false);
+    // API keys must never pass org-admin checks (members, keys, settings), whatever their scopes.
+    expect((await assertWorkspaceAccess(keyAuth, "organization", orgId, "admin", undefined, db)).allowed).toBe(false);
   });
 
   it("maintains immutable v0 original, full undo/redo history, and redo branch truncation on new edit", async () => {

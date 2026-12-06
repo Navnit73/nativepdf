@@ -1,6 +1,7 @@
 ---
 slug: make-pdf-editable-free
-status: published
+status: draft
+draftReason: "Merged into /pdf-to-editable-pdf-online: same job (make a PDF editable); two URLs would compete and read as doorway pages."
 priority: 25
 volume: 500
 competition: Med

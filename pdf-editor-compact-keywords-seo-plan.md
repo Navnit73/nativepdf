@@ -2894,3 +2894,48 @@ H2  Related PDF Tools
 - Suggested stack: Next.js (static pages per tool) + PDF.js for rendering + pdf-lib for writing + Tesseract.js or a server-side OCR service for scanned files.
 - One shared editor component, loaded with a `mode` prop per page (`edit-text`, `ocr`, `convert-word`, `fill-form`, `sign`, ...), so each page opens the right tool preselected.
 - Do not process files without consent. Delete uploads after the session and say so on the page; this wording also supports the “Is my PDF safe?” FAQ.
+---
+
+## 12. Phase 2: 20 job-specific pages (added 2026-12-05)
+
+Source: Google SERP page 1–2 audit for each seed (Dec 2026). Page 1 is dominated by Adobe Acrobat online, Smallpdf, iLovePDF, PDFgear, Canva, Foxit, PDF2Go, Sejda, Cloudinary tools and vendor blogs (WPS, UPDF, Wondershare). Gaps we target: pages that answer one job honestly, state limits, and put a working tool above the fold. Every primary is 4–5 words and maps to a feature the editor actually has. Volumes are unknown (no Keyword Planner export for these yet), so `volume: 0` in frontmatter; check them in Search Console after 4–6 weeks.
+
+| # | URL | Primary keyword | Editor mode | Page-1 competitors seen |
+|---|-----|-----------------|-------------|-------------------------|
+| 41 | `/rotate-pdf-pages` | rotate pdf pages online free | pages | Adobe, MS forum, PDFgear |
+| 42 | `/delete-pages-from-pdf` | delete pages from pdf free | pages | Adobe, Canva, Odoo |
+| 43 | `/rearrange-pdf-pages` | rearrange pages in pdf online | pages | Adobe (all results) |
+| 44 | `/extract-pages-from-pdf` | extract pages from pdf free | pages | Adobe, Smallpdf, Foxit, iLovePDF, Cloudinary |
+| 45 | `/edit-pdf-without-acrobat` | edit pdf without adobe acrobat | native/text | iLovePDF blog, labnol, Soda, Flipsnack |
+| 46 | `/annotate-pdf-online-free` | annotate pdf online free | annotate | WPS, Smallpdf, Adobe |
+| 47 | `/underline-text-in-pdf` | underline text in pdf online | annotate/underline | Smallpdf blog, Evernote, PDF2Go |
+| 48 | `/add-sticky-note-to-pdf` | add sticky note to pdf | annotate/sticky_note | Adobe hub, WPS, UPDF |
+| 49 | `/draw-box-on-pdf` | draw box on pdf online | annotate/rectangle | Smallpdf, Adobe |
+| 50 | `/add-initials-to-pdf` | add initials to pdf online | annotate/signature | Adobe Sign, Smallpdf |
+| 51 | `/redact-pdf-online` | redact pdf online free | native/redact | Cloudinary, Smallpdf, redact.dev, iLovePDF |
+| 52 | `/replace-image-in-pdf` | replace image in pdf online | native/image | PDFgear, Adobe help, UPDF, SwifDoo |
+| 53 | `/fix-typo-in-pdf` | fix typo in pdf online | native/text | Techloy, PrintFriendly, iLovePDF |
+| 54 | `/edit-invoice-pdf` | edit invoice pdf online free | native/text | vendor blogs |
+| 55 | `/edit-resume-pdf` | edit resume pdf online free | native/text | vendor blogs |
+| 56 | `/edit-pdf-on-iphone` | edit pdf on iphone free | native/text | Adobe hub, Smallpdf, Macworld, App Store |
+| 57 | `/edit-pdf-on-android` | edit pdf on android free | native/text | WPS, Adobe |
+| 58 | `/edit-pdf-on-chromebook` | edit pdf on chromebook free | native/text | Adobe hub, iLovePDF blog |
+| 59 | `/edit-pdf-on-mac` | edit pdf on mac free | native/text | Adobe, Apple Preview guides |
+| 60 | `/make-scanned-pdf-searchable` | make scanned pdf searchable free | ocr | Adobe, Foxit, OCR.space, Smallpdf, PDF2Go |
+
+Product changes made so these pages are true: Pages panel gained Move Page Earlier/Later and a "Several pages (1-3, 5)" box with Keep/Delete These Pages; canvas drawing now uses pointer events so boxes work on touch screens. `/edit-pdf-pages-online-free` no longer claims split/merge (not in the UI).
+
+## 13. Spam-policy / helpful-content cleanup (2026-12-05)
+
+Merged or unpublished (status: draft + 308 redirect in `apps/web/next.config.ts`), to remove doorway-style duplicates and pages the product can't satisfy:
+
+| Old URL | Now goes to | Reason |
+|---|---|---|
+| /make-pdf-editable-free | /pdf-to-editable-pdf-online | same job |
+| /blur-or-hide-text-in-pdf | /redact-pdf-online | same tool; promised un-redacting |
+| /make-scanned-pdf-searchable | /pdf-ocr-online-free | same output |
+| /edit-scanned-pdf-online | /scanned-pdf-to-editable-pdf | same job |
+| /convert-pdf-to-fillable-form | /fill-pdf-form-online-free | product can't create fillable fields |
+| /pdf-handwriting-to-text | /pdf-ocr-online-free | OCR is for printed text |
+
+All remaining older pages were rewritten: no bolded keyword variants, primary keyword twice in the body, no shared template sections, no claims about Word/Excel conversion, certificate signatures, or fillable-field creation. Trust pages (about, contact, privacy, terms) live in `apps/web/content/seo/legal/` and stay hidden until every `[FILL IN]` is replaced.

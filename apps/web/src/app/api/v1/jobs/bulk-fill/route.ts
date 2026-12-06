@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { recordUsageAndCheckQuota } from "@/lib/audit";
 import { assertWorkspaceAccess } from "@/lib/auth";
 import { enqueueBulkFormFillJob } from "@/lib/bulk-runner";
 import { getDb } from "@/lib/db";
+import { PLAN_LIMITS } from "@/lib/env";
 import { handleRouteError, jsonError } from "@/lib/http";
-import { requireAuth } from "@/lib/route-guards";
+import { requireAuth, resolveWorkspacePlan } from "@/lib/route-guards";
 
 const BulkFillSchema = z.object({
   templateId: z.string().min(1),
@@ -55,6 +57,18 @@ export async function POST(req: NextRequest) {
       "bulk:run"
     );
     if (!access.allowed) return jsonError(403, "FORBIDDEN", access.reason || "Access denied.");
+
+    const plan = await resolveWorkspacePlan(template.workspaceType, template.workspaceId);
+    if (!PLAN_LIMITS[plan].bulkProcessing) {
+      return jsonError(402, "PLAN_REQUIRED", "Bulk form filling is not included in your plan.");
+    }
+    // Each row produces one filled document, so each row costs one operation.
+    const quota = await recordUsageAndCheckQuota({
+      workspaceId: template.workspaceId,
+      plan,
+      operationsDelta: parsed.data.rows.length,
+    });
+    if (!quota.allowed) return jsonError(402, "QUOTA_EXCEEDED", quota.reason || "Quota exceeded.");
 
     const job = await enqueueBulkFormFillJob({
       template,

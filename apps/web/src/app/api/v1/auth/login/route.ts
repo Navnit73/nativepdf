@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createSession, SESSION_COOKIE_NAME, verifyPassword } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { handleRouteError, jsonError } from "@/lib/http";
+import { checkRateLimit } from "@/lib/redis-queue";
 
 const LoginSchema = z.object({
   email: z.string().email(),
@@ -18,6 +19,14 @@ export async function POST(req: NextRequest) {
 
     const db = getDb();
     const email = body.data.email.trim().toLowerCase();
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+    const [byEmail, byIp] = await Promise.all([
+      checkRateLimit(`login:email:${email}`, 10),
+      checkRateLimit(`login:ip:${ip}`, 30),
+    ]);
+    if (!byEmail.allowed || !byIp.allowed) {
+      return jsonError(429, "RATE_LIMITED", "Too many sign-in attempts. Wait a minute and try again.");
+    }
     const user = await db.users.findOne({ email });
     if (!user || !(await verifyPassword(body.data.password, user.passwordHash))) {
       return jsonError(401, "INVALID_CREDENTIALS", "Invalid email or password.");

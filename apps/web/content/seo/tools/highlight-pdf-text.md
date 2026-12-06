@@ -7,100 +7,90 @@ competition: Low
 silo: Edit
 primaryKeyword: highlight text in a pdf
 supportingKeywords:
-  - highlighting a pdf document
-  - highlight pdf online
-  - highlight and edit pdf
-  - highlight text in pdf online
-  - free pdf editor highlight text
-  - highlight pdf document online free
-  - highlight on pdf online
-  - edit and highlight pdf
-  - pdf editor highlight text
-  - edit pdf highlight online
-  - edit pdf highlight text
   - highlight pdf online free
-  - pdf editor highlight
-title: Highlight Text in a PDF | NativePDF
-description: Highlight text in a PDF online free with NativePDF. Pick custom highlight colors, underline clauses, add notes, and save clean PDFs—no watermark.
+  - highlighting a pdf document
+  - pdf editor highlight text
+  - highlight on pdf online
+title: Highlight Text in a PDF Online, Free | NativePDF
+description: Highlight text in a PDF in any colour, on typed or scanned pages. Drag over the lines, embed, download. Highlights are drawn in, so keep a clean copy.
 h1: Highlight Text in a PDF
-heroSubtitle: Mark up passages with custom translucent highlight colors, underlines, callouts, and sticky notes directly in your browser.
+heroSubtitle: Drag a see-through box over the lines that matter, in yellow or any colour you pick, then download the marked-up file.
 editorMode: annotate
 editorAnnot: highlight
 ctaLabel: Upload PDF to Highlight
-imageAlt: NativePDF annotation toolbar used to highlight text in a pdf with color swatches and underlines
-competitorNotes: "Adobe Acrobat Online forces account login to save highlights; Smallpdf and PDF2Go limit daily free tasks or separate highlighting from native text editing. NativePDF embeds standard translucent PDF highlights, underlines, and notes with no login required and lets users edit text in the same file."
+imageAlt: Yellow box dragged over two lines to highlight text in a pdf
+competitorNotes: "Adobe Acrobat Online needs sign-in to save; Smallpdf and PDF2Go limit free tasks. Most tools create removable highlight annotations tied to selectable text. NativePDF draws a translucent filled rectangle into the page content: works on scans without OCR and shows in every viewer and printout, but recipients cannot delete individual highlights and they do not appear in a comments list. One box per drag; colour picker (default yellow)."
 related:
-  - slug: blur-or-hide-text-in-pdf
-    anchor: hide text in pdf online
-  - slug: edit-pdf-same-font
-    anchor: edit pdf text with same font
-  - slug: pdf-font-converter
-    anchor: change font in pdf document
-  - slug: pdf-ocr-online-free
-    anchor: online free pdf ocr
+  - slug: annotate-pdf-online-free
+    anchor: annotate pdf online free
+  - slug: underline-text-in-pdf
+    anchor: underline text in pdf online
+  - slug: add-sticky-note-to-pdf
+    anchor: add sticky note to pdf
+  - slug: draw-box-on-pdf
+    anchor: draw box on pdf online
 ---
 
-When you are reviewing a long contract, grading an essay, or marking key statistics in a research paper, you need a fast way to **highlight text in a pdf** without creating an Adobe account or downloading bloated desktop viewers. NativePDF opens straight into the annotation workspace as soon as you upload your file, letting you apply crisp, semi-transparent highlights in any color and save them permanently inside the PDF.
+Marking the three sentences that matter in a 20-page contract, or the key paragraph in a reading assignment, is the most common thing people do to a PDF they did not write. To **highlight text in a PDF** with NativePDF, you drag a see-through coloured box over the words and embed it on the page. It works the same on typed documents and on scans.
 
-Unlike temporary browser-viewer highlights that vanish the moment you close a tab, NativePDF writes real PDF annotation layers directly into the document. Better yet, because it is also a full editor, you can **highlight and edit pdf** passages in the same session—marking clauses for review while fixing typos, adding callouts, or dropping in your signature.
+No account, no watermark, and nothing to install. Files up to 15 MB.
 
-## How to Highlight Text in a PDF in 3 Steps
+## How to Highlight Text in a PDF
 
-### Step 1: Upload Your PDF
-Drag and drop your file into the upload zone above or select it from your device. NativePDF prepares the canvas with the Highlight tool preselected so you can start marking immediately.
+### Step 1: Upload the document
+Drop the PDF above. It opens in Sign & Annotate mode with Highlight already selected as the annotation type.
 
-### Step 2: Drag Over the Text and Pick Your Color
-Choose classic yellow or select any custom hex color from the palette—ideal for color-coding sections by priority, reviewer, or topic. Drag across any line or paragraph on the page and click Apply to embed the translucent highlight cleanly over the text.
+### Step 2: Pick a colour
+The **Color** picker starts on yellow. Click it to choose any other colour.
 
-### Step 3: Download Your Annotated File
-Continue adding underlines, sticky notes, or text callouts across any page, use Undo if you want to adjust a mark, and export your saved PDF with every highlight preserved for any PDF reader.
+### Step 3: Drag over the words
+Press and drag across the text on the page to draw the highlight area. On a phone or tablet, drag with your finger.
 
-## Highlight Text in a PDF Features
+### Step 4: Embed it
+Click **Embed on Page** (the button shows the current page number). The highlight is added and saved as a new version.
 
-### Custom Color-Coding and Clean Translucency
-Pick yellow, green, blue, pink, or any exact hex shade so you can **highlight text in pdf online** using a consistent review system. Highlights render with balanced opacity so dark lettering underneath stays effortlessly legible.
+### Step 5: Repeat, then download
+Draw as many highlights as you need, on any page, then click **Export PDF**.
 
-### Underline, Sticky Notes, and Text Callouts Included
-Highlighting rarely happens in isolation. In the same sidebar, switch smoothly to underlining key definitions, framing diagrams with rectangles, or attaching sticky-note explanations while **highlighting a pdf document**.
+## Highlighting across several lines
 
-### Embedded Directly Inside the Saved PDF
-Every mark you place is written directly into the PDF file rather than stored only inside a proprietary cloud account. Anyone who opens your downloaded file in Preview, Chrome, Edge, or Acrobat sees your exact highlights right away.
+The highlight is a box you draw, not a text selection, so you decide its exact shape. Two ways to cover a passage:
 
-## Common Ways to Use This Tool
+- **One box over a block.** Fastest for a whole paragraph. The box also tints the empty space at the end of short lines, which most people do not mind.
+- **One box per line.** Use this when the passage starts or ends mid-line. Draw one box for the end of the first line, one over the full lines in the middle, and one for the start of the last line. It takes three drags and looks like a normal text highlight.
 
-### Highlighting a PDF Document for Research and Study
-Students and analysts use color systems—such as yellow for core claims, green for citations, and blue for follow-up questions—to turn dense journal PDFs into scannable study guides you can revisit anywhere.
+Zoom in before dragging if the lines are close together. Make each box just a little taller than the letters so it does not spill onto the line above or below.
 
-### Highlight PDF Online During Contract and Policy Reviews
-Before jumping onto a negotiation call, **highlight pdf online** to flag indemnity clauses, renewal dates, or payment milestones and pair each highlight with a sticky note explaining the requested revision.
+## Choosing colours that work
 
-### Edit and Highlight PDF Drafts in One Pass
-Designers, editors, and managers frequently spot typos while marking up review copies. Instead of juggling two apps, use NativePDF to **edit and highlight pdf** files together—fixing minor wording errors on the spot while highlighting major questions for the author.
+A simple colour scheme makes a marked-up document easier to use later. For example: yellow for key facts, green for points you agree with, pink for questions to raise. Pick whatever suits you, but keep it consistent across the file.
 
-### Highlight Text in PDF Online Across Scanned Pages
-Because you draw highlight regions visually on the canvas, NativePDF lets you **highlight on pdf online** even on image-based scans where standard text-selection cursors fail to latch onto words.
+Light colours keep the text readable. Dark colours such as navy or deep red make the words underneath hard to read, especially when printed. If the document will be printed in black and white, colour differences disappear; an [underline](/underline-text-in-pdf) can be clearer in that case.
 
-## Who Uses This Tool
+## Highlighting scanned pages
 
-### Students and Teachers
-Mark thesis quotes, color-code exam readings, highlight rubric criteria on student submissions, and return annotated PDFs without forcing classmates to install specialized reader apps.
+Because the highlight is drawn on top of the page rather than attached to selectable text, it works on scans, photos and screenshots with no OCR step. If you also want to search the scan, run OCR first in Scanned OCR mode, then come back and highlight.
 
-### Small Businesses and Freelancers
-Review vendor quotes, highlight scope changes on client briefs, call out key deliverables in proposals, and send back crystal-clear visual feedback.
+## Highlights become part of the page
 
-### HR, Legal and Admin Teams
-Flag required signature lines on onboarding packets, mark compliance changes across updated handbooks, and highlight priority sections in multi-page agreements before sign-off.
+This is the main thing to know before you send the file. Each highlight is drawn into the page itself rather than added as a separate comment. In practice:
+
+- **Everyone sees them.** They show in every PDF viewer, browser and printout.
+- **Recipients cannot delete them one by one.** There is no highlight to click and remove, and they are not listed in a reader's comments panel.
+- **You can still undo while working.** Undo removes the last one, and Version History lets you return to any earlier state.
+
+So if you might need a clean copy later, keep one. Either export the file once before you start, or restore the original upload from Version History and export it again after you finish. If you want a mark the recipient can open, reply to or delete, use a sticky note; it is the only real PDF comment among the markup tools.
 
 ## Frequently Asked Questions
 
-### Is it free to highlight text in a PDF?
-Yes. You can **highlight pdf document online free** in NativePDF with no watermark and no mandatory account creation. Free guest sessions handle documents up to 15 MB right in your browser.
+### Can the person I send it to remove my highlights?
+Not individually. They are drawn into the page, so they stay visible in any viewer. Send a clean copy as well if the recipient needs one.
 
-### Will my highlights still show up if someone opens the file offline?
-Yes. NativePDF embeds your highlights directly into the exported PDF, so they remain visible in macOS Preview, Windows Edge, Chrome, Adobe Reader, and mobile PDF viewers offline.
+### Why is my highlight in the wrong place on a sideways page?
+Annotating a rotated page needs it upright first. Turn it in Pages mode, then switch back to Sign & Annotate and highlight.
 
-### Is my PDF safe and private?
-Yes. Uploaded PDFs are encrypted at rest with AES-256-GCM encryption, and guest files automatically delete after 24 hours. Your original v0 file is preserved throughout your session for instant undo.
+### How do I remove a highlight I just added?
+Click Undo straight away, or restore an earlier version from Version History. Each highlight is its own version.
 
-### Does it work on phone and tablet?
-Yes. You can **highlight pdf online free** from modern browsers on iPhone, iPad, Android tablets, Windows laptops, and Macs with no app download required.
+### Can I highlight on my phone?
+Yes. Open the page in Safari or Chrome, upload the PDF, and drag with your finger to draw each highlight.

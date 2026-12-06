@@ -14,7 +14,11 @@ export async function POST(req: NextRequest) {
 
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
     const rl = await checkRateLimit(`guest:${ip}`, 10);
-    if (!rl.allowed) return jsonError(429, "RATE_LIMITED", "Too many guest sessions. Try again shortly.");
+    // x-forwarded-for is client-controlled without a trusted proxy, so also cap guests site-wide.
+    const globalRl = rl.allowed ? await checkRateLimit("guest:all", 120) : rl;
+    if (!rl.allowed || !globalRl.allowed) {
+      return jsonError(429, "RATE_LIMITED", "Too many guest sessions. Try again shortly.");
+    }
 
     const db = getDb();
     const now = new Date().toISOString();

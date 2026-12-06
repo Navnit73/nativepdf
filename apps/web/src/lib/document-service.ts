@@ -120,7 +120,8 @@ export async function commitDocumentMutation(
 
   const nextSeq = params.document.cursorSeq + 1;
   const versionId = generateId("ver");
-  const storageKey = `${params.document.workspaceType}/${params.document.workspaceId}/${params.document._id}/v${nextVersionNumber}.pdf.enc`;
+  // Key by versionId, not version number: two racing edits must never overwrite each other's blob.
+  const storageKey = `${params.document.workspaceType}/${params.document.workspaceId}/${params.document._id}/${versionId}.pdf.enc`;
   const blobMeta = await storage.putEncrypted(storageKey, params.newPdfBytes);
   const now = new Date().toISOString();
 

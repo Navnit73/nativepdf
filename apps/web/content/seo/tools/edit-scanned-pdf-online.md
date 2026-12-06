@@ -1,6 +1,7 @@
 ---
 slug: edit-scanned-pdf-online
-status: published
+status: draft
+draftReason: "Merged into /scanned-pdf-to-editable-pdf: same job (edit words on a scan)."
 priority: 21
 volume: 500
 competition: Med
