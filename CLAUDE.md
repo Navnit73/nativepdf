@@ -22,6 +22,11 @@ No Docker in production: `docker-compose.yml` is for local/self-host only.
 
 Manual redeploy on the server: `sudo -u deploy bash -lc 'cd ~/apps/nativepdf && FORCE=1 bash scripts/deploy.sh'`.
 
+After editing `.env.production`, reload through the ecosystem file (it is what reads the env file):
+`sudo -u deploy bash -lc 'cd ~/apps/nativepdf && pm2 startOrReload ecosystem.config.cjs --update-env && pm2 save'`.
+`pm2 restart <name> --update-env` does NOT re-read `.env.production` and keeps the old values.
+`NEXT_PUBLIC_*` changes need a full redeploy (`FORCE=1`), since they are baked in at build time.
+
 ## Domain: not set yet (served on the bare IP over HTTP)
 
 Currently reachable at `http://36.50.82.106/` only. When a domain is added:
