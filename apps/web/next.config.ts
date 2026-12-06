@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const NOINDEX_HEADER = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
 
 const nextConfig: NextConfig = {
+  // Docker ships only the traced server bundle, not the full node_modules.
+  output: "standalone",
   serverExternalPackages: ["mongodb", "ioredis"],
   // Merged/unpublished SEO pages: 308 to the page that now owns the job (see draftReason in each .md).
   async redirects() {

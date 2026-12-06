@@ -30,3 +30,7 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.uv]
+# rapidocr pulls full opencv-python (needs libGL, clashes with headless over cv2/); keep headless only.
+override-dependencies = ["opencv-python; sys_platform == 'never'"]
