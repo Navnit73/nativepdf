@@ -1,0 +1,70 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: nativepdf-production
+  cancel-in-progress: false # never kill a deploy mid-build; queue instead
+
+permissions:
+  contents: read
+
+jobs:
+  verify-web:
+    name: Web — lint, test & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm exec vitest run
+      # next build also type-checks the project
+      - run: pnpm build
+
+  verify-engine:
+    name: Engine — tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/pdf-engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run pytest -q
+
+  deploy:
+    name: Deploy
+    needs: [verify-web, verify-engine]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          command_timeout: 20m
+          script_stop: true
+          script: |
+            set -e
+            cd ~/apps/nativepdf
+            git fetch --prune origin
+            # Run the deploy script from the commit being deployed
+            git show origin/main:scripts/deploy.sh > /tmp/nativepdf-deploy.sh
+            bash /tmp/nativepdf-deploy.sh

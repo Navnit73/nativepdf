@@ -15,6 +15,7 @@ apps/web/out/
 # Local dev data & secrets
 .env
 .env.local
+.env.production
 .data/
 apps/web/.data/
 *.log
