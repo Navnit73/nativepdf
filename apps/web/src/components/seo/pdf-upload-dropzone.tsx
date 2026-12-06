@@ -157,7 +157,7 @@ export function PdfUploadDropzone({
               e.stopPropagation();
               void openDashboardGuest();
             }}
-            className="cursor-pointer text-sm text-slate-600 transition-colors hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer px-1 py-2 text-sm text-slate-600 transition-colors hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Open workspace
           </button>
@@ -179,7 +179,7 @@ export function PdfUploadDropzone({
           type="button"
           onClick={() => setShowPassword((prev) => !prev)}
           aria-expanded={showPassword}
-          className="inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-slate-900"
+          className="inline-flex cursor-pointer items-center gap-1.5 py-1.5 transition-colors hover:text-slate-900"
         >
           <Lock className="h-3.5 w-3.5" />
           {showPassword ? "Hide password field" : "Password-protected PDF?"}

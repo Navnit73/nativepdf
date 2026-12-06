@@ -127,7 +127,7 @@ export default function TemplatesAndBulkPage() {
               {templates.length === 0 ? (
                 <div className="text-xs text-muted-foreground p-4 border border-dashed border-border rounded-md">
                   No templates saved yet. Open any form PDF in the{" "}
-                  <Link href="/dashboard" className="text-primary underline">
+                  <Link href="/dashboard" className="inline-block py-1 text-primary underline">
                     Studio Editor
                   </Link>
                   , click <strong>Auto-Detect All Form Fields</strong>, and click <strong>Save</strong> under Shared Template.

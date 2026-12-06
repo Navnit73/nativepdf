@@ -378,7 +378,7 @@ export default function OrganizationAdminPage() {
 
                 {createdRawKey && (
                   <div className="rounded-md bg-slate-900 text-emerald-300 p-3 text-xs font-mono space-y-1">
-                    <div className="text-[10px] text-slate-400">Copy now — shown once:</div>
+                    <div className="text-xs font-medium text-amber-800">Copy now — shown once:</div>
                     <div className="break-all">{createdRawKey}</div>
                   </div>
                 )}
@@ -392,9 +392,9 @@ export default function OrganizationAdminPage() {
                         <div>
                           <div className="font-medium text-slate-900">
                             {k.name}{" "}
-                            <code className="text-[10px] text-slate-500">{k.keyPrefix}***</code>
+                            <code className="text-[11px] text-slate-500">{k.keyPrefix}***</code>
                           </div>
-                          <div className="text-[10px] text-muted-foreground">
+                          <div className="text-[11px] text-muted-foreground">
                             Scopes: {k.scopes.join(", ")}
                           </div>
                         </div>
@@ -458,7 +458,7 @@ export default function OrganizationAdminPage() {
                             {new Date(log.createdAt).toLocaleString()}
                           </td>
                           <td className="px-4 py-2">
-                            <Badge variant="outline" className="font-mono text-[10px]">
+                            <Badge variant="outline" className="font-mono text-[11px]">
                               {log.action}
                             </Badge>
                           </td>
@@ -466,7 +466,7 @@ export default function OrganizationAdminPage() {
                           <td className="px-4 py-2 font-mono text-[11px] text-slate-600">
                             {log.resourceType}:{log.resourceId}
                           </td>
-                          <td className="px-4 py-2 font-mono text-[10px] text-slate-500 max-w-xs truncate">
+                          <td className="px-4 py-2 font-mono text-[11px] text-slate-500 max-w-xs truncate">
                             {JSON.stringify(log.metadata)}
                           </td>
                         </tr>

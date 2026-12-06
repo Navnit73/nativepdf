@@ -198,7 +198,7 @@ export function AppShell({
             <div className="flex items-center gap-2 border-l border-border pl-3">
               <div className="hidden lg:flex flex-col text-right leading-tight">
                 <span className="text-xs font-medium text-slate-900">{isGuest ? "Guest session" : user.name}</span>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-[11px] text-muted-foreground">
                   {isGuest ? "Files auto-delete after 24h" : user.email}
                 </span>
               </div>

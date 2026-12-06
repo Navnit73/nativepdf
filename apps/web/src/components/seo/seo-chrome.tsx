@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
+import { Menu, ShieldCheck } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { getPublishedLegalPages } from "@/lib/seo-content";
 
@@ -32,6 +32,14 @@ const FOOTER_GROUPS = [
   },
 ] as const;
 
+const NAV_LINKS = [
+  { href: "/#tools", label: "PDF Tools" },
+  { href: "/edit-pdf-text-online-free", label: "Edit Text" },
+  { href: "/scanned-pdf-to-editable-pdf", label: "OCR Scan" },
+  { href: "/fill-pdf-form-online-free", label: "Forms" },
+  { href: "/fill-and-sign-pdf-online-free", label: "Sign" },
+] as const;
+
 export function SeoHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-border/80 bg-white/90 backdrop-blur">
@@ -41,30 +49,45 @@ export function SeoHeader() {
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm text-slate-600 md:flex" aria-label="Main navigation">
-          <Link href="/#tools" className="hover:text-slate-900">
-            PDF Tools
-          </Link>
-          <Link href="/edit-pdf-text-online-free" className="hover:text-slate-900">
-            Edit Text
-          </Link>
-          <Link href="/scanned-pdf-to-editable-pdf" className="hover:text-slate-900">
-            OCR Scan
-          </Link>
-          <Link href="/fill-pdf-form-online-free" className="hover:text-slate-900">
-            Forms
-          </Link>
-          <Link href="/fill-and-sign-pdf-online-free" className="hover:text-slate-900">
-            Sign
-          </Link>
+          {NAV_LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className="py-2 hover:text-slate-900">
+              {l.label}
+            </Link>
+          ))}
         </nav>
 
-        <div className="flex items-center gap-4">
-          <Link href="/?mode=login#account" className="text-sm text-slate-600 transition-colors hover:text-slate-900">
+        <div className="flex items-center gap-2 sm:gap-4">
+          <Link
+            href="/?mode=login#account"
+            className="hidden py-2 text-sm text-slate-600 transition-colors hover:text-slate-900 sm:inline"
+          >
             Sign in
           </Link>
           <Link href="/dashboard" rel="nofollow" className={buttonVariants({ size: "sm" })}>
             Workspace
           </Link>
+          {/* Phones: the nav above is hidden, so offer it here. <details> needs no client JS. */}
+          <details className="relative md:hidden">
+            <summary
+              aria-label="Open menu"
+              className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-md border border-border text-slate-700 [&::-webkit-details-marker]:hidden"
+            >
+              <Menu className="h-5 w-5" />
+            </summary>
+            <nav
+              aria-label="Mobile navigation"
+              className="absolute right-0 top-11 z-40 w-56 rounded-lg border border-border bg-white p-1.5 text-sm text-slate-700 shadow-lg"
+            >
+              {NAV_LINKS.map((l) => (
+                <Link key={l.href} href={l.href} className="block rounded-md px-3 py-2.5 hover:bg-accent">
+                  {l.label}
+                </Link>
+              ))}
+              <Link href="/?mode=login#account" className="block rounded-md border-t border-border px-3 py-2.5 hover:bg-accent sm:hidden">
+                Sign in
+              </Link>
+            </nav>
+          </details>
         </div>
       </div>
     </header>
@@ -103,15 +126,15 @@ export function SeoFooter({ currentPath }: { currentPath?: string }) {
               <p className="text-sm font-medium text-slate-900">
                 {group.heading}
               </p>
-              <ul className="mt-2.5 space-y-1.5 text-xs text-slate-600">
+              <ul className="mt-2 space-y-0.5 text-xs text-slate-600">
                 {group.links.map((item) => (
                   <li key={item.href}>
                     {currentPath === item.href ? (
-                      <span className="font-medium text-slate-900" aria-current="page">
+                      <span className="inline-block py-1 font-medium text-slate-900" aria-current="page">
                         {item.label}
                       </span>
                     ) : (
-                      <Link href={item.href} className="hover:text-primary hover:underline">
+                      <Link href={item.href} className="inline-block py-1 hover:text-primary hover:underline">
                         {item.label}
                       </Link>
                     )}

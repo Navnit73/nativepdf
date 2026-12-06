@@ -87,6 +87,10 @@ export function PdfStudio({
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSpec, setPageSpec] = useState("");
   const [zoom, setZoom] = useState(1.1);
+  // Phones: start at fit-to-width (Letter = 612pt; 24px = canvas section padding).
+  useEffect(() => {
+    if (window.innerWidth < 768) setZoom(Math.max(0.4, Math.floor(((window.innerWidth - 24) / 612) * 20) / 20));
+  }, []);
   const [mode, setMode] = useState<StudioMode>(initialMode);
   const [nativeSubTool, setNativeSubTool] = useState<NativeSubTool>(initialSubTool);
   const [busy, setBusy] = useState(false);
@@ -699,20 +703,20 @@ export function PdfStudio({
   return (
     <div className="h-screen flex flex-col bg-slate-100 overflow-hidden">
       {/* Top Studio Toolbar */}
-      <header className="h-13 border-b border-border bg-white px-4 flex items-center justify-between gap-3 shrink-0">
+      <header className="min-h-13 border-b border-border bg-white px-2 py-2 md:px-4 md:py-0 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-3 gap-y-2 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <Link href="/dashboard">
+          <Link href="/dashboard" aria-label="Back to workspace">
             <Button variant="ghost" size="sm" className="px-2">
-              <ArrowLeft className="h-4 w-4" /> Workspace
+              <ArrowLeft className="h-4 w-4" /> <span className="hidden sm:inline">Workspace</span>
             </Button>
           </Link>
-          <div className="h-5 w-px bg-border" />
+          <div className="hidden sm:block h-5 w-px bg-border" />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-slate-900 truncate max-w-[240px]">
+              <span className="text-sm font-semibold text-slate-900 truncate max-w-[120px] sm:max-w-[240px]">
                 {doc.title}
               </span>
-              <Badge variant="outline" className="font-mono text-[10px]">
+              <Badge variant="outline" className="font-mono text-[11px]">
                 v{doc.currentVersionNumber}
               </Badge>
               {doc.diagnostics.has_xfa && <Badge variant="destructive">XFA</Badge>}
@@ -721,8 +725,8 @@ export function PdfStudio({
           </div>
         </div>
 
-        {/* Center Page + Zoom + Undo/Redo */}
-        <div className="flex items-center gap-1.5">
+        {/* Center Page + Zoom + Undo/Redo (own full-width row on phones) */}
+        <div className="order-last md:order-none w-full md:w-auto flex items-center justify-center gap-1.5">
           <Button
             variant="outline"
             size="icon"
@@ -753,7 +757,7 @@ export function PdfStudio({
           >
             <ChevronLeft className="h-3.5 w-3.5" />
           </Button>
-          <span className="text-xs font-mono px-2 text-slate-700">
+          <span className="text-xs font-mono px-2 text-slate-700 whitespace-nowrap">
             {pageNumber} / {doc.pageCount}
           </span>
           <Button
@@ -772,7 +776,7 @@ export function PdfStudio({
             variant="outline"
             size="icon"
             aria-label="Zoom out"
-            onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.15).toFixed(2))))}
+            onClick={() => setZoom((z) => Math.max(0.4, Number((z - 0.15).toFixed(2))))}
           >
             <ZoomOut className="h-3.5 w-3.5" />
           </Button>
@@ -790,22 +794,25 @@ export function PdfStudio({
         </div>
 
         <div className="flex items-center gap-2">
-          <a href={`/api/v1/documents/${documentId}/file?version=original&download=1`}>
+          <a href={`/api/v1/documents/${documentId}/file?version=original&download=1`} className="hidden sm:block">
             <Button variant="ghost" size="sm">
               Original v0
             </Button>
           </a>
           <Button size="sm" onClick={() => setShowExport((v) => !v)}>
-            <Download className="h-3.5 w-3.5" /> Export PDF
+            <Download className="h-3.5 w-3.5" />
+            <span>
+              Export<span className="hidden sm:inline"> PDF</span>
+            </span>
           </Button>
         </div>
       </header>
 
       {/* Main 3-Column Studio Body */}
-      <div className="flex-1 flex min-h-0">
+      <div className="flex-1 flex flex-col md:flex-row min-h-0">
         {/* Left Engine Mode Rail */}
-        <aside className="w-52 border-r border-border bg-white p-3 flex flex-col gap-1 shrink-0 overflow-y-auto">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-2 pb-1">
+        <aside className="w-full md:w-52 border-b md:border-b-0 md:border-r border-border bg-white p-2 md:p-3 flex md:flex-col gap-1 shrink-0 overflow-x-auto md:overflow-x-visible md:overflow-y-auto">
+          <div className="hidden md:block text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-2 pb-1">
             Editing Engines
           </div>
           {[
@@ -826,24 +833,25 @@ export function PdfStudio({
                   setDrawnRect(null);
                   setErrorMsg("");
                 }}
-                className={`flex items-start gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                aria-pressed={active}
+                className={`flex shrink-0 items-start gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors cursor-pointer ${
                   active
-                    ? "bg-accent text-accent-foreground border border-primary/30"
+                    ? "bg-accent text-accent-foreground border border-primary/40 [&>svg]:text-primary"
                     : "text-slate-700 hover:bg-slate-50 border border-transparent"
                 }`}
               >
                 <Icon className="h-4 w-4 mt-0.5 shrink-0" />
                 <div>
-                  <div className="text-xs font-medium leading-tight">{item.label}</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">{item.sub}</div>
+                  <div className="text-xs font-medium leading-tight whitespace-nowrap">{item.label}</div>
+                  <div className="hidden md:block text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
                 </div>
               </button>
             );
           })}
 
           {/* Diagnostics Box */}
-          <div className="mt-auto pt-4 border-t border-border space-y-2">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1">
+          <div className="hidden md:block mt-auto pt-4 border-t border-border space-y-2">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-1">
               Fidelity Diagnostics
             </div>
             {allWarnings.length === 0 ? (
@@ -855,7 +863,7 @@ export function PdfStudio({
                 {allWarnings.slice(-4).map((w, i) => (
                   <div
                     key={`${w.code}-${i}`}
-                    className={`rounded-md border p-2 text-[10px] leading-snug ${
+                    className={`rounded-md border p-2 text-[11px] leading-snug ${
                       w.severity === "error" || w.code === "XFA_UNSUPPORTED"
                         ? "bg-red-50 border-red-200 text-red-800"
                         : w.severity === "warning"
@@ -873,7 +881,7 @@ export function PdfStudio({
         </aside>
 
         {/* Center Interactive PDF.js + Konva Canvas */}
-        <section className="flex-1 overflow-auto p-6 flex flex-col items-center gap-3">
+        <section className="flex-1 min-h-0 overflow-auto p-3 md:p-6 flex flex-col items-center gap-3">
           {statusMsg && (
             <div className="max-w-2xl w-full rounded-md border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs text-blue-900 flex items-center justify-between">
               <span>{statusMsg}</span>
@@ -955,10 +963,10 @@ export function PdfStudio({
         </section>
 
         {/* Right Context Inspector */}
-        <aside className="w-80 border-l border-border bg-white p-4 overflow-y-auto shrink-0 space-y-4">
+        <aside className="w-full md:w-80 max-h-[45vh] md:max-h-none border-t md:border-t-0 md:border-l border-border bg-white p-4 overflow-y-auto shrink-0 space-y-4">
           {/* Export Panel Modal-like Drawer */}
           {showExport && (
-            <div className="rounded-lg border border-blue-200 bg-blue-50/40 p-3.5 space-y-3">
+            <div className="rounded-lg border border-border bg-slate-50 p-3.5 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-semibold text-slate-900">Export & Security Options</h3>
                 <button
@@ -1047,7 +1055,7 @@ export function PdfStudio({
                   {!selectedSpan ? (
                     <div className="text-xs text-muted-foreground bg-slate-50 border border-border rounded-md p-3">
                       Click any highlighted text block on the PDF canvas to modify its content, size, or color natively.
-                      <div className="mt-2 font-mono text-[10px]">
+                      <div className="mt-2 font-mono text-[11px]">
                         Detected spans on page {pageNumber}: {currentPageStruct?.text_spans.length ?? 0}
                       </div>
                     </div>
@@ -1113,7 +1121,7 @@ export function PdfStudio({
                     Drag a box across a multi-line paragraph on the PDF canvas to excise the existing lines and reflow new text.
                   </p>
                   {drawnRect && (
-                    <div className="text-[10px] font-mono bg-blue-50 text-blue-800 px-2 py-1 rounded">
+                    <div className="text-[11px] font-mono bg-blue-50 text-blue-800 px-2 py-1 rounded">
                       Region: ({drawnRect.x0}, {drawnRect.y0}) → ({drawnRect.x1}, {drawnRect.y1})
                     </div>
                   )}
@@ -1287,7 +1295,7 @@ export function PdfStudio({
                               onClick={() =>
                                 setFormFields((prev) => prev.filter((x) => x.field_id !== field.field_id))
                               }
-                              className="text-slate-400 hover:text-red-600 cursor-pointer"
+                              className="text-slate-500 hover:text-red-600 cursor-pointer"
                             >
                               <Trash2 className="h-3 w-3" />
                             </button>
@@ -1422,7 +1430,7 @@ export function PdfStudio({
                         <div>
                           Detected: <strong>{selectedOcr.text}</strong>
                         </div>
-                        <div className="font-mono text-[10px] mt-0.5">
+                        <div className="font-mono text-[11px] mt-0.5">
                           Confidence: {Math.round(selectedOcr.confidence * 100)}% · Est{" "}
                           {selectedOcr.estimated_font_size}pt · FG {selectedOcr.estimated_color_hex}
                         </div>
@@ -1467,7 +1475,7 @@ export function PdfStudio({
                             className="w-full text-left rounded border border-border hover:border-amber-500 px-2.5 py-1.5 text-xs bg-slate-50 cursor-pointer"
                           >
                             <div className="truncate font-medium text-slate-900">{b.text}</div>
-                            <div className="text-[10px] text-muted-foreground">
+                            <div className="text-[11px] text-muted-foreground">
                               Page {b.page} · {Math.round(b.confidence * 100)}% confidence
                             </div>
                           </button>
@@ -1670,7 +1678,7 @@ export function PdfStudio({
                         </Badge>
                       </div>
                       <p className="text-[11px] text-slate-600 mt-1">{v.summary}</p>
-                      <div className="flex items-center justify-between mt-1.5 text-[10px] text-muted-foreground">
+                      <div className="flex items-center justify-between mt-1.5 text-[11px] text-muted-foreground">
                         <span>{new Date(v.createdAt).toLocaleTimeString()}</span>
                         <a
                           href={`/api/v1/documents/${documentId}/file?version=${v.versionNumber}&download=1`}

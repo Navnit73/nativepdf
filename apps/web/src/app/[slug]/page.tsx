@@ -152,16 +152,16 @@ export default async function SeoToolRoutePage({
 
       <main id="top">
         {/* Hero with working PDF upload tool above the fold */}
-        <section className="border-b border-border/70 bg-[radial-gradient(70%_60%_at_50%_0%,#dbeafe_0%,transparent_75%)]">
+        <section className="border-b border-border/70 bg-[radial-gradient(70%_60%_at_50%_0%,#fde8e8_0%,transparent_75%)]">
           <div className="mx-auto max-w-5xl px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-8">
             <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-              <Link href="/" className="hover:text-slate-900 hover:underline">
+              <Link href="/" className="py-1 hover:text-slate-900 hover:underline">
                 Home
               </Link>
               <ChevronRight className="h-3.5 w-3.5" />
               <Link
                 href={`/#silo-${page.silo.toLowerCase()}`}
-                className="hover:text-slate-900 hover:underline"
+                className="py-1 hover:text-slate-900 hover:underline"
               >
                 {siloHeading}
               </Link>

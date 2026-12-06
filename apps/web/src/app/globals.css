@@ -13,8 +13,8 @@
   --secondary-foreground: #17191d;
   --muted: #f1f5f9;
   --muted-foreground: #737373; /* brand gray #777 nudged to 4.5:1 */
-  --accent: #fef2f2;
-  --accent-foreground: #b21111;
+  --accent: #f4f4f5; /* neutral: red is reserved for CTAs, focus and errors */
+  --accent-foreground: #17191d;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --border: #e2e8f0;

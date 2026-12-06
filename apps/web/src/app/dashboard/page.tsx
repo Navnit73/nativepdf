@@ -160,7 +160,7 @@ export default function DashboardPage() {
             </div>
 
             <details className="group text-sm">
-              <summary className="flex cursor-pointer list-none items-center gap-1 text-muted-foreground hover:text-slate-900">
+              <summary className="flex cursor-pointer list-none items-center gap-1 py-1.5 text-muted-foreground hover:text-slate-900">
                 <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
                 Is the PDF password-protected?
               </summary>
@@ -200,7 +200,7 @@ export default function DashboardPage() {
             className="h-2 overflow-hidden rounded-full bg-slate-100"
           >
             <div
-              className={`h-full rounded-full ${opsPct >= 90 ? "bg-red-500" : "bg-primary"}`}
+              className={`h-full rounded-full ${opsPct >= 90 ? "bg-red-500" : "bg-slate-700"}`}
               style={{ width: `${opsPct}%` }}
             />
           </div>
@@ -239,7 +239,7 @@ export default function DashboardPage() {
                         {doc.title}
                       </Link>
                       {doc.currentVersionNumber > 0 && (
-                        <Badge variant="outline" className="font-mono text-[10px]">
+                        <Badge variant="outline" className="font-mono text-[11px]">
                           edited · v{doc.currentVersionNumber}
                         </Badge>
                       )}

@@ -183,17 +183,17 @@ export default function HomePage() {
               <div
                 key={silo}
                 id={`silo-${silo.toLowerCase()}`}
-                className="grid scroll-mt-20 gap-6 py-10 first:pt-0 last:pb-0 lg:grid-cols-12 lg:gap-10"
+                className="grid grid-cols-1 scroll-mt-20 gap-6 py-10 first:pt-0 last:pb-0 lg:grid-cols-12 lg:gap-10"
               >
                 <div className="lg:col-span-4">
                   <h2 className="text-xl font-semibold tracking-tight text-slate-900">{meta.heading}</h2>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">{meta.description}</p>
-                  <p className="mt-3 font-mono text-xs text-slate-400 tabular-nums">
+                  <p className="mt-3 font-mono text-xs text-slate-500 tabular-nums">
                     {pages.length} {pages.length === 1 ? "guide" : "guides"}
                   </p>
                 </div>
 
-                <ul className="grid content-start gap-x-6 gap-y-1 sm:grid-cols-2 lg:col-span-8">
+                <ul className="grid grid-cols-1 content-start gap-x-6 gap-y-1 sm:grid-cols-2 lg:col-span-8">
                   {pages.map((tool) => (
                     <li key={tool.slug}>
                       <Link
