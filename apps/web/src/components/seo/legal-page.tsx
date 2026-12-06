@@ -20,8 +20,23 @@ export function LegalPageView({ slug }: { slug: LegalSlug }) {
   const page = getLegalPage(slug);
   // Drafts are viewable locally for review, hidden in production.
   if (page.status !== "published" && process.env.NODE_ENV === "production") notFound();
+  const faqJsonLd =
+    page.faqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: page.faqs.map((f) => ({
+            "@type": "Question",
+            name: f.question,
+            acceptedAnswer: { "@type": "Answer", text: f.answer.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") },
+          })),
+        }
+      : null;
   return (
     <div className="min-h-screen bg-white text-slate-900">
+      {faqJsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      )}
       <SeoHeader />
       <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{page.h1}</h1>

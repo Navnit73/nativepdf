@@ -59,3 +59,9 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   html { scroll-behavior: auto; }
   * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* Indeterminate progress sweep for long editor operations (pdf-studio processing bar). */
+@keyframes busy-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}

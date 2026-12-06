@@ -567,8 +567,8 @@ export function buildEditorQuery(page: Pick<SeoToolPage, "editorMode" | "editorS
   return qs.toString();
 }
 
-// --- Trust pages (privacy, terms, about, contact) ---
-export const LEGAL_SLUGS = ["about", "contact", "privacy", "terms"] as const;
+// --- Trust pages (footer order) ---
+export const LEGAL_SLUGS = ["faq", "contact", "security", "data-security", "about", "privacy", "terms"] as const;
 export type LegalSlug = (typeof LEGAL_SLUGS)[number];
 
 export interface LegalPage {
@@ -580,6 +580,7 @@ export interface LegalPage {
   updated: string;
   introParagraphs: string[];
   sections: MarkdownSection[];
+  faqs: FaqItem[];
   filePath: string;
 }
 
@@ -588,7 +589,7 @@ export function getLegalPage(slug: LegalSlug): LegalPage {
   const filePath = path.join(getSeoContentDir(), "legal", `${slug}.md`);
   const raw = fs.readFileSync(filePath, "utf8");
   const { data, body } = parseFrontmatter(raw);
-  const { introParagraphs, sections } = parseMarkdownBody(body);
+  const { introParagraphs, sections, faqs } = parseMarkdownBody(body);
   const unfilled = raw.includes("[FILL IN");
   return {
     slug,
@@ -599,6 +600,7 @@ export function getLegalPage(slug: LegalSlug): LegalPage {
     updated: asString(data, "updated"),
     introParagraphs,
     sections,
+    faqs,
     filePath,
   };
 }

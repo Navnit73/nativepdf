@@ -227,19 +227,27 @@ export async function redoDocument(
   return { document: { ...doc, ...updated }, version: targetVersion };
 }
 
+// Per hourly run; anything beyond is picked up next hour.
+const PURGE_BATCH = 1000;
+
 export async function purgeExpiredDocuments(
   deps: { db?: AppDatabase; storage?: ObjectStorage } = {}
 ): Promise<{ purgedDocuments: number; purgedVersions: number }> {
   const db = deps.db ?? getDb();
   const storage = deps.storage ?? getStorage();
   const now = Date.now();
-  const allDocs = await db.documents.findMany({});
+  const nowIso = new Date(now).toISOString();
+  // Only expired documents, in a bounded batch: loading every document each hour grows without limit.
+  // ISO-8601 strings sort chronologically, so $lte works on the stored string.
+  const expired = await db.documents.findWhere(
+    (d) => Boolean(d.retentionExpiresAt) && new Date(d.retentionExpiresAt as string).getTime() <= now,
+    { retentionExpiresAt: { $ne: null, $lte: nowIso } },
+    PURGE_BATCH
+  );
   let purgedDocuments = 0;
   let purgedVersions = 0;
 
-  for (const doc of allDocs) {
-    if (!doc.retentionExpiresAt) continue;
-    if (new Date(doc.retentionExpiresAt).getTime() > now) continue;
+  for (const doc of expired) {
 
     const versions = await db.documentVersions.findMany({ documentId: doc._id });
     for (const v of versions) {
@@ -254,9 +262,12 @@ export async function purgeExpiredDocuments(
 
   // Drop guest accounts older than a session lifetime that no longer own any document.
   const cutoff = new Date(now - 14 * 86_400_000).toISOString();
-  const staleGuests = await db.users.findMany({});
+  const staleGuests = await db.users.findWhere(
+    (u) => Boolean(u.isGuest) && u.createdAt <= cutoff,
+    { isGuest: true, createdAt: { $lte: cutoff } },
+    PURGE_BATCH
+  );
   for (const u of staleGuests) {
-    if (!u.isGuest || u.createdAt > cutoff) continue;
     if (await db.documents.findOne({ workspaceType: "personal", workspaceId: u._id })) continue;
     await db.users.deleteOne({ _id: u._id });
   }

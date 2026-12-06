@@ -209,8 +209,9 @@ export default function PdfCanvasStage({
       <canvas ref={canvasRef} className="block" />
 
       {rendering && (
-        <div className="absolute inset-0 bg-white/60 flex items-center justify-center text-xs text-slate-600 pointer-events-none">
-          Rendering page via PDF.js...
+        <div role="status" className="absolute inset-0 bg-white/60 flex items-center justify-center gap-2 text-xs text-slate-600 pointer-events-none">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-primary" />
+          Rendering page…
         </div>
       )}
 

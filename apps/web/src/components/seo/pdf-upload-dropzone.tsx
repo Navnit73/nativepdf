@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Clock, Lock, ShieldCheck, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { UploadProgress } from "@/components/upload-progress";
+import { uploadPdf, type UploadStage } from "@/lib/upload-pdf";
 
 interface PdfUploadDropzoneProps {
   ctaLabel?: string;
@@ -26,6 +28,9 @@ export function PdfUploadDropzone({
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(allowPassword);
   const [error, setError] = useState("");
+  const [file, setFile] = useState<{ name: string; size: number } | null>(null);
+  const [stage, setStage] = useState<UploadStage>("uploading");
+  const [percent, setPercent] = useState(0);
 
   const ensureSession = async (): Promise<boolean> => {
     const me = await fetch("/api/v1/auth/me", { cache: "no-store" });
@@ -43,6 +48,10 @@ export function PdfUploadDropzone({
     }
     setError("");
     setUploading(true);
+    setFile({ name: file.name, size: file.size });
+    setPercent(0);
+    setStage("uploading");
+    let navigating = false;
     try {
       const ok = await ensureSession();
       if (!ok) {
@@ -54,19 +63,21 @@ export function PdfUploadDropzone({
       form.append("file", file);
       if (password.trim()) form.append("password", password.trim());
 
-      const res = await fetch("/api/v1/documents", { method: "POST", body: form });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
+      const { ok: uploaded, data } = await uploadPdf(form, setPercent, setStage);
+      if (!uploaded) {
         setError(data.error?.message || "Upload failed. Check that the PDF is valid and under 15 MB.");
         return;
       }
 
+      setStage("opening");
+      navigating = true;
       const qs = editorQuery ? (editorQuery.startsWith("?") ? editorQuery : `?${editorQuery}`) : "";
       router.push(`/editor/${data.document._id}${qs}`);
     } catch {
-      setError("Network error while uploading your PDF. Please try again.");
+      setError("Network error while uploading your PDF. Check your connection and try again.");
     } finally {
-      setUploading(false);
+      // Stay in the progress view while the editor route loads; resetting here flashed the idle dropzone.
+      if (!navigating) setUploading(false);
     }
   };
 
@@ -124,17 +135,15 @@ export function PdfUploadDropzone({
             : "border-slate-300 bg-slate-50/60 hover:border-primary/60 hover:bg-accent/50"
         }`}
       >
+        {uploading && file ? (
+          <UploadProgress fileName={file.name} fileSize={file.size} stage={stage} percent={percent} />
+        ) : (
+          <>
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-white text-primary">
-          {uploading ? (
-            <span className="h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-primary" />
-          ) : (
-            <Upload className="h-6 w-6" />
-          )}
+          <Upload className="h-6 w-6" />
         </div>
 
-        <p className="text-base font-medium text-slate-900 sm:text-lg">
-          {uploading ? "Uploading and preparing your PDF" : helperText}
-        </p>
+        <p className="text-base font-medium text-slate-900 sm:text-lg">{helperText}</p>
 
         <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
           <Button
@@ -147,8 +156,8 @@ export function PdfUploadDropzone({
               if (!uploading) inputRef.current?.click();
             }}
           >
-            {uploading ? "Opening editor..." : ctaLabel}
-            {!uploading && <ArrowRight className="h-4 w-4" />}
+            {ctaLabel}
+            <ArrowRight className="h-4 w-4" />
           </Button>
           <button
             type="button"
@@ -164,6 +173,8 @@ export function PdfUploadDropzone({
         </div>
 
         <p className="mt-5 text-xs text-slate-500">Up to 15 MB · No account · No watermark</p>
+          </>
+        )}
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500">

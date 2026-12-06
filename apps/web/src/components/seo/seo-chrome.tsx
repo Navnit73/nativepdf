@@ -94,13 +94,24 @@ export function SeoHeader() {
   );
 }
 
+// Short footer labels (page H1s like "Frequently Asked Questions" are too long for a link column).
+const LEGAL_LABELS: Record<string, string> = {
+  faq: "FAQ",
+  contact: "Contact Us",
+  security: "Security",
+  "data-security": "Data Security",
+  about: "About",
+  privacy: "Privacy Policy",
+  terms: "Terms of Use",
+};
+
 export function SeoFooter({ currentPath }: { currentPath?: string }) {
   // Trust pages appear only once their [FILL IN] placeholders are completed.
   const legal = getPublishedLegalPages();
   const groups = [
     ...FOOTER_GROUPS,
     ...(legal.length > 0
-      ? [{ heading: "Company", links: legal.map((p) => ({ href: `/${p.slug}`, label: p.h1 })) }]
+      ? [{ heading: "Help & trust", links: legal.map((p) => ({ href: `/${p.slug}`, label: LEGAL_LABELS[p.slug] ?? p.h1 })) }]
       : []),
   ];
   return (

@@ -26,6 +26,23 @@ After editing `.env.production`, reload through the ecosystem file (it is what r
 `pm2 restart <name> --update-env` does NOT re-read `.env.production` and keeps the old values.
 `NEXT_PUBLIC_*` changes need a full redeploy (`FORCE=1`), since they are baked in at build time.
 
+## Keeping the shared VPS safe
+
+Six other sites share this server. Guard rails (keep them when changing things):
+
+| Guard | Where |
+|---|---|
+| Engine runs **one** uvicorn process (`--workers 1 --limit-concurrency 24`) so pm2's `max_memory_restart` (1200M) actually sees its memory; with `--workers N` pm2 only measured the idle parent | `ecosystem.config.cjs` |
+| OCR capped at 1 concurrent job per process, 30s queue then 503 | `services/pdf-engine/app/main.py` (`limit_ocr`) |
+| Engine `nice +5` and `oom_score_adj 500`, web `oom_score_adj 300`: under memory pressure the kernel kills PDFMonkey before other sites | `main.py` `_be_a_good_neighbour`, `src/lib/process-priority.ts` |
+| Web heap 512 MB, pm2 restart at 700M | `ecosystem.config.cjs` |
+| Retention purge reads only expired docs / stale guests (indexed, 1000 per hourly run) | `purgeExpiredDocuments` |
+| nginx per-visitor limits on `/api/`: 10 req/s (burst 40), 20 connections, 429 beyond | `/etc/nginx/conf.d/pdfmonkey-limits.conf`, vhost `location /api/`; proxy settings in `/etc/nginx/snippets/pdfmonkey-proxy.conf` |
+| Log rotation for `~deploy/.pm2/logs/nativepdf-*.log` (20M x 3) | `/etc/logrotate.d/pdfmonkey-pm2` |
+
+pm2 `startOrReload` does not apply changed `args`/`script` to a running process. After changing them:
+`sudo -u deploy bash -lc 'cd ~/apps/nativepdf && pm2 delete nativepdf-engine && pm2 start ecosystem.config.cjs --only nativepdf-engine && pm2 save'`.
+
 ## Domain: https://pdfmoneky.com (Cloudflare proxied)
 
 Brand: **PDFMonkey** (user-facing text). Internal identifiers keep the old `nativepdf` name on purpose

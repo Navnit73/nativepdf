@@ -29,6 +29,8 @@ export interface CollectionRepo<T extends WithId> {
   updateOne(filter: Partial<T>, update: Partial<T>): Promise<boolean>;
   deleteOne(filter: Partial<T>): Promise<boolean>;
   deleteMany(predicate: (doc: T) => boolean, mongoFilter?: Record<string, unknown>): Promise<number>;
+  /** Range/operator queries: Mongo runs mongoFilter server-side (indexed); local JSON applies predicate. */
+  findWhere(predicate: (doc: T) => boolean, mongoFilter: Record<string, unknown>, limit: number): Promise<T[]>;
 }
 
 function matchesFilter<T extends WithId>(doc: T, filter: Partial<T>): boolean {
@@ -126,6 +128,10 @@ class LocalJsonCollection<T extends WithId> implements CollectionRepo<T> {
     return true;
   }
 
+  async findWhere(predicate: (doc: T) => boolean, _mongoFilter: Record<string, unknown>, limit: number): Promise<T[]> {
+    return this.readAll().filter(predicate).slice(0, limit);
+  }
+
   async deleteMany(predicate: (doc: T) => boolean): Promise<number> {
     const items = this.readAll();
     const next = items.filter((d) => !predicate(d));
@@ -178,6 +184,11 @@ class MongoCollectionAdapter<T extends WithId> implements CollectionRepo<T> {
     return res.deletedCount > 0;
   }
 
+  async findWhere(_predicate: (doc: T) => boolean, mongoFilter: Record<string, unknown>, limit: number): Promise<T[]> {
+    const c = await this.col();
+    return (await c.find(mongoFilter as BsonDoc).limit(limit).toArray()) as unknown as T[];
+  }
+
   async deleteMany(
     predicate: (doc: T) => boolean,
     mongoFilter?: Record<string, unknown>
@@ -212,6 +223,9 @@ function getMongoDb(): Promise<Db> {
         db.collection("documentVersions").createIndex({ documentId: 1, versionNumber: 1 }, { unique: true }),
         db.collection("editOperations").createIndex({ documentId: 1, seq: 1 }, { unique: true }),
         db.collection("auditLogs").createIndex({ orgId: 1, createdAt: -1 }),
+        // Retention purge looks these up hourly; without indexes it scans every document/user.
+        db.collection("documents").createIndex({ retentionExpiresAt: 1 }),
+        db.collection("users").createIndex({ isGuest: 1, createdAt: 1 }),
       ]);
       return db;
     });

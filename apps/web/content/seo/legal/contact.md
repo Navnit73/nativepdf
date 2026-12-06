@@ -1,12 +1,12 @@
 ---
 status: published
 title: Contact PDFMonkey | Support and Feedback
-description: How to reach the PDFMonkey team for support, bug reports, privacy requests, or feedback, and what to include so we can help quickly.
+description: How to reach the PDFMonkey team for support, bug reports, privacy requests, security reports, or feedback, and what to include so we can help quickly.
 h1: Contact Us
-updated: "[FILL IN: date you publish this]"
+updated: "December 6, 2026"
 ---
 
-Email [FILL IN: support email] and we will reply within [FILL IN: e.g. 2 business days].
+Email [navnitrai5389@gmail.com](mailto:navnitrai5389@gmail.com) and we will get back to you as soon as we can. You can also find us at [navnitrai.in](https://navnitrai.in/).
 
 ## Reporting a problem
 To help us fix it quickly, include:
@@ -17,7 +17,10 @@ To help us fix it quickly, include:
 Please do not email confidential documents. If a specific file causes the problem, describe it first and we will tell you how to share a safe sample.
 
 ## Privacy and data requests
-To delete your account or get a copy of your data, write to [FILL IN: privacy contact email]. See the [Privacy Policy](/privacy).
+To delete your account or get a copy of your data, email [navnitrai5389@gmail.com](mailto:navnitrai5389@gmail.com) from the address you signed up with. See [Data Security](/data-security) for how files are stored and when they are deleted.
 
-## Business
-[FILL IN: legal name and postal address, if you want to show one. A real address builds trust but is optional for individuals.]
+## Security reports
+Found a vulnerability? Email [navnitrai5389@gmail.com](mailto:navnitrai5389@gmail.com) with steps to reproduce. Please give us a reasonable time to fix it before sharing it publicly. See [Security](/security).
+
+## Website
+[navnitrai.in](https://navnitrai.in/)

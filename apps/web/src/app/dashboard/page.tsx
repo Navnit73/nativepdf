@@ -9,7 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { UploadProgress } from "@/components/upload-progress";
 import type { DocumentDoc } from "@/lib/types";
+import { uploadPdf, type UploadStage } from "@/lib/upload-pdf";
 import { formatBytes } from "@/lib/utils";
 
 export default function DashboardPage() {
@@ -18,6 +20,9 @@ export default function DashboardPage() {
   const [docs, setDocs] = useState<DocumentDoc[]>([]);
   const [fetching, setFetching] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [uploadFile, setUploadFile] = useState<{ name: string; size: number } | null>(null);
+  const [uploadStage, setUploadStage] = useState<UploadStage>("uploading");
+  const [uploadPercent, setUploadPercent] = useState(0);
   const [uploadPassword, setUploadPassword] = useState("");
   const [error, setError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -49,27 +54,33 @@ export default function DashboardPage() {
   }, [loading, user, loadDocs, router]);
 
   const handleUploadFile = async (file: File) => {
+    if (uploading) return;
     setError("");
     setUploading(true);
+    setUploadFile({ name: file.name, size: file.size });
+    setUploadPercent(0);
+    setUploadStage("uploading");
+    let navigating = false;
     try {
       const form = new FormData();
       form.append("file", file);
       if (activeOrgId) form.append("orgId", activeOrgId);
       if (uploadPassword) form.append("password", uploadPassword);
 
-      const res = await fetch("/api/v1/documents", { method: "POST", body: form });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error?.message || "Upload failed.");
+      const { ok, data } = await uploadPdf(form, setUploadPercent, setUploadStage);
+      if (!ok) {
+        setError(data.error?.message || "Upload failed. Check that the file is a valid PDF.");
         return;
       }
       setUploadPassword("");
-      await loadDocs();
+      setUploadStage("opening");
+      navigating = true;
       router.push(`/editor/${data.document._id}`);
     } catch {
-      setError("Failed to upload document.");
+      setError("Network error while uploading. Check your connection and try again.");
     } finally {
-      setUploading(false);
+      // Keep the progress view up while the editor route loads.
+      if (!navigating) setUploading(false);
     }
   };
 
@@ -140,22 +151,20 @@ export default function DashboardPage() {
               onClick={() => !uploading && fileInputRef.current?.click()}
               className="cursor-pointer rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-4 py-8 text-center transition-colors hover:border-primary hover:bg-accent/50 sm:py-12"
             >
-              {uploading ? (
-                <span className="mx-auto mb-3 block h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-primary" />
+              {uploading && uploadFile ? (
+                <UploadProgress fileName={uploadFile.name} fileSize={uploadFile.size} stage={uploadStage} percent={uploadPercent} />
               ) : (
-                <Upload className="mx-auto mb-3 h-8 w-8 text-primary" />
-              )}
-              <p className="text-base font-medium text-slate-900">
-                {uploading ? "Uploading and checking your PDF..." : "Choose a PDF to get started"}
-              </p>
+                <>
+              <Upload className="mx-auto mb-3 h-8 w-8 text-primary" />
+              <p className="text-base font-medium text-slate-900">Choose a PDF to get started</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 <span className="hidden sm:inline">Drag a file here or click to browse · </span>
                 Up to {user.limits.maxFileSizeMb} MB
               </p>
-              {!uploading && (
-                <span className="mt-4 inline-flex h-10 items-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground shadow-xs">
-                  Select PDF
-                </span>
+              <span className="mt-4 inline-flex h-10 items-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground shadow-xs">
+                Select PDF
+              </span>
+                </>
               )}
             </div>
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import os
 import threading
 from typing import Optional
 
@@ -35,6 +36,22 @@ from app.services.ocr_engine import analyze_scanned_pdf, edit_scanned_pdf
 from app.services.page_ops import export_pdf, operate_pages
 from app.services.renderer import render_page_png
 from app.services.validator import PdfEngineError, inspect_pdf
+
+
+def _be_a_good_neighbour() -> None:
+    """The VPS is shared with other sites: yield CPU to them, and be the first OOM victim instead of them."""
+    try:
+        os.nice(5)
+    except OSError:
+        pass
+    try:
+        with open("/proc/self/oom_score_adj", "w") as f:  # Linux only; raising it needs no privileges
+            f.write("500")
+    except OSError:
+        pass
+
+
+_be_a_good_neighbour()
 
 app = FastAPI(
     title="PDFMonkey Processing Engine",

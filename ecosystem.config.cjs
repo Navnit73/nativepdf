@@ -32,14 +32,16 @@ module.exports = {
       cwd: `${__dirname}/services/pdf-engine`,
       script: ".venv/bin/uvicorn",
       interpreter: "none",
-      args: "app.main:app --host 127.0.0.1 --port 8013 --workers 2",
+      // One process: pm2 only measures the process it started, so with --workers N the memory
+      // limit below never saw the workers. --limit-concurrency answers 503 instead of queueing until OOM.
+      args: "app.main:app --host 127.0.0.1 --port 8013 --workers 1 --limit-concurrency 24",
       env: {
         INTERNAL_SERVICE_SECRET: ENV.INTERNAL_SERVICE_SECRET,
         MAX_UPLOAD_MB: "50",
         OMP_NUM_THREADS: "2",
         OPENBLAS_NUM_THREADS: "2",
       },
-      max_memory_restart: "1500M",
+      max_memory_restart: "1200M",
       kill_timeout: 10000,
     },
   ],

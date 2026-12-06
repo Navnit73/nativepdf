@@ -28,7 +28,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { parsePageList } from "@/lib/utils";
 import { SignaturePad } from "@/components/editor/signature-pad";
@@ -94,6 +94,28 @@ export function PdfStudio({
   const [mode, setMode] = useState<StudioMode>(initialMode);
   const [nativeSubTool, setNativeSubTool] = useState<NativeSubTool>(initialSubTool);
   const [busy, setBusy] = useState(false);
+  const [busyLabel, setBusyLabel] = useState("");
+  const [showBusy, setShowBusy] = useState(false);
+  const [busySeconds, setBusySeconds] = useState(0);
+  const startBusy = (label: string) => {
+    setBusyLabel(label);
+    setBusy(true);
+  };
+  // Show the processing bar only if work takes >300ms (no flicker on quick undo), and count seconds.
+  useEffect(() => {
+    if (!busy) {
+      setShowBusy(false);
+      setBusySeconds(0);
+      return;
+    }
+    const started = Date.now();
+    const show = setTimeout(() => setShowBusy(true), 300);
+    const tick = setInterval(() => setBusySeconds(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => {
+      clearTimeout(show);
+      clearInterval(tick);
+    };
+  }, [busy]);
   const [statusMsg, setStatusMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [lastWarnings, setLastWarnings] = useState<FidelityWarning[]>([]);
@@ -144,17 +166,23 @@ export function PdfStudio({
 
   const loadDocumentAndStructure = useCallback(async () => {
     setErrorMsg("");
-    const [res, stRes] = await Promise.all([
-      fetch(`/api/v1/documents/${documentId}`, { cache: "no-store" }),
-      fetch(`/api/v1/documents/${documentId}/structure`, { cache: "no-store" }),
-    ]);
+    let res: Response, stRes: Response;
+    try {
+      [res, stRes] = await Promise.all([
+        fetch(`/api/v1/documents/${documentId}`, { cache: "no-store" }),
+        fetch(`/api/v1/documents/${documentId}/structure`, { cache: "no-store" }),
+      ]);
+    } catch {
+      setErrorMsg("Couldn't reach the server. Check your connection and try again.");
+      return;
+    }
     if (res.status === 401 || res.status === 403 || res.status === 404) {
       // Not signed in as this document's owner (e.g. expired guest session): back to the start.
       router.replace("/dashboard");
       return;
     }
     if (!res.ok) {
-      setErrorMsg("Failed to load document.");
+      setErrorMsg("We couldn't open this PDF right now. Please try again in a moment.");
       return;
     }
     const data = await res.json().catch(() => ({}));
@@ -181,7 +209,7 @@ export function PdfStudio({
 
   // --- Undo / Redo ---
   const handleUndoRedo = async (dir: "undo" | "redo") => {
-    setBusy(true);
+    startBusy(dir === "undo" ? "Undoing last change" : "Redoing change");
     setErrorMsg("");
     try {
       const res = await fetch(`/api/v1/documents/${documentId}/${dir}`, { method: "POST" });
@@ -228,7 +256,7 @@ export function PdfStudio({
   // --- Engine 1 Handlers ---
   const handleApplyNativeText = async () => {
     if (!selectedSpan) return;
-    setBusy(true);
+    startBusy("Rewriting text inside the PDF");
     setErrorMsg("");
     try {
       const res = await fetch(`/api/v1/documents/${documentId}/edit/native`, {
@@ -269,7 +297,7 @@ export function PdfStudio({
 
   const handleApplyParagraph = async () => {
     if (!drawnRect || !paragraphText.trim()) return;
-    setBusy(true);
+    startBusy("Reflowing paragraph");
     setErrorMsg("");
     try {
       const res = await fetch(`/api/v1/documents/${documentId}/edit/native`, {
@@ -309,7 +337,7 @@ export function PdfStudio({
 
   const handleApplyRedaction = async () => {
     if (!drawnRect) return;
-    setBusy(true);
+    startBusy("Permanently redacting the selected area");
     setErrorMsg("");
     try {
       const res = await fetch(`/api/v1/documents/${documentId}/edit/native`, {
@@ -351,7 +379,7 @@ export function PdfStudio({
 
   const handleReplaceImageFile = async (file: File) => {
     if (!selectedImage) return;
-    setBusy(true);
+    startBusy("Replacing image");
     setErrorMsg("");
     try {
       const b64 = await fileToBase64(file);
@@ -390,7 +418,7 @@ export function PdfStudio({
 
   // --- Engine 2 Handlers (Universal Form Filler) ---
   const handleDetectForms = async () => {
-    setBusy(true);
+    startBusy("Detecting form fields");
     setErrorMsg("");
     try {
       const res = await fetch(`/api/v1/documents/${documentId}/forms/detect`, { method: "POST" });
@@ -436,7 +464,7 @@ export function PdfStudio({
       setErrorMsg("Enter at least one field value before applying.");
       return;
     }
-    setBusy(true);
+    startBusy("Filling form fields");
     setErrorMsg("");
     try {
       const res = await fetch(`/api/v1/documents/${documentId}/forms/fill`, {
@@ -460,7 +488,7 @@ export function PdfStudio({
 
   const handleSaveTemplate = async () => {
     if (!templateName.trim() || formFields.length === 0) return;
-    setBusy(true);
+    startBusy("Saving template");
     try {
       const res = await fetch("/api/v1/templates", {
         method: "POST",
@@ -486,7 +514,7 @@ export function PdfStudio({
 
   // --- Engine 3 Handlers (Scanned OCR & Inpainting) ---
   const handleRunOcr = async () => {
-    setBusy(true);
+    startBusy("Running OCR (reading the scanned text)");
     setErrorMsg("");
     try {
       const res = await fetch(`/api/v1/documents/${documentId}/ocr/analyze?dpi=180`, { method: "POST" });
@@ -505,7 +533,7 @@ export function PdfStudio({
   };
 
   const handleApplyOcrEdit = async () => {
-    setBusy(true);
+    startBusy("Replacing text on the scanned page");
     setErrorMsg("");
     try {
       const replacements = selectedOcr
@@ -554,7 +582,7 @@ export function PdfStudio({
       setErrorMsg("Drag a target box on the PDF canvas first to place the annotation/signature.");
       return;
     }
-    setBusy(true);
+    startBusy("Adding to the page");
     setErrorMsg("");
     try {
       const op: Record<string, unknown> = {
@@ -592,7 +620,7 @@ export function PdfStudio({
 
   // --- Page Operations ---
   const handlePageOp = async (payload: Record<string, unknown>, nextPage = 1) => {
-    setBusy(true);
+    startBusy("Updating pages");
     setErrorMsg("");
     try {
       const res = await fetch(`/api/v1/documents/${documentId}/pages`, {
@@ -648,7 +676,7 @@ export function PdfStudio({
 
   // --- Export ---
   const handleExport = async () => {
-    setBusy(true);
+    startBusy("Preparing your PDF for download");
     setErrorMsg("");
     try {
       const res = await fetch(`/api/v1/documents/${documentId}/export`, {
@@ -692,8 +720,27 @@ export function PdfStudio({
 
   if (!doc) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">
-        {errorMsg || "Loading PDF studio..."}
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
+        {errorMsg ? (
+          <div role="alert" className="w-full max-w-sm rounded-xl border border-border bg-white p-6 text-center shadow-xs">
+            <AlertTriangle className="mx-auto h-6 w-6 text-red-600" />
+            <p className="mt-3 text-sm font-medium text-slate-900">{errorMsg}</p>
+            <div className="mt-5 flex justify-center gap-2">
+              <Button size="sm" onClick={() => void loadDocumentAndStructure()}>
+                Try again
+              </Button>
+              <Link href="/dashboard" className={buttonVariants({ size: "sm", variant: "outline" })}>
+                Back to workspace
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div role="status" aria-live="polite" className="text-center">
+            <span className="mx-auto block h-10 w-10 animate-spin rounded-full border-[3px] border-slate-200 border-t-primary" />
+            <p className="mt-4 text-sm font-medium text-slate-900">Opening your PDF</p>
+            <p className="mt-1 text-xs text-slate-500">Loading pages, fonts and form fields…</p>
+          </div>
+        )}
       </div>
     );
   }
@@ -881,7 +928,26 @@ export function PdfStudio({
         </aside>
 
         {/* Center Interactive PDF.js + Konva Canvas */}
-        <section className="flex-1 min-h-0 overflow-auto p-3 md:p-6 flex flex-col items-center gap-3">
+        <section className="relative flex-1 min-h-0 overflow-auto p-3 md:p-6 flex flex-col items-center gap-3" aria-busy={busy}>
+          {showBusy && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="sticky top-0 z-20 w-full max-w-2xl rounded-lg border border-border bg-white/95 px-3.5 py-2.5 shadow-md backdrop-blur"
+            >
+              <div className="flex items-center gap-3">
+                <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-slate-200 border-t-primary" />
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900">{busyLabel}…</span>
+                <span className="font-mono text-xs tabular-nums text-slate-500">{busySeconds}s</span>
+              </div>
+              <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full w-1/3 animate-[busy-slide_1.2s_ease-in-out_infinite] rounded-full bg-primary" />
+              </div>
+              {busySeconds >= 8 && (
+                <p className="mt-1.5 text-xs text-slate-500">Large or scanned pages can take up to a minute. Keep this tab open.</p>
+              )}
+            </div>
+          )}
           {statusMsg && (
             <div className="max-w-2xl w-full rounded-md border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs text-blue-900 flex items-center justify-between">
               <span>{statusMsg}</span>
@@ -922,6 +988,7 @@ export function PdfStudio({
             </div>
           )}
 
+          <div className={busy ? "pointer-events-none opacity-60 transition-opacity" : "transition-opacity"}>
           <PdfCanvasStage
             pdfUrl={`/api/v1/documents/${documentId}/file?version=current`}
             versionKey={`${doc.currentVersionId}-${doc.updatedAt}`}
@@ -960,6 +1027,7 @@ export function PdfStudio({
             }}
             onDrawRectComplete={(box) => setDrawnRect(box)}
           />
+          </div>
         </section>
 
         {/* Right Context Inspector */}

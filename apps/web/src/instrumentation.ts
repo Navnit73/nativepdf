@@ -2,6 +2,7 @@
 // 24 hours" holds without anyone pressing the cleanup button.
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  (await import("@/lib/process-priority")).preferOomKillOfThisProcess();
   const { purgeExpiredDocuments } = await import("@/lib/document-service");
 
   const run = () =>
