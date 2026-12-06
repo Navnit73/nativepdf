@@ -129,9 +129,9 @@ export default function HomePage() {
 
       <main id="top">
         {/* Hero + working upload tool above the fold */}
-        <section className="border-b border-border/70 bg-[radial-gradient(70%_60%_at_50%_0%,#dbeafe_0%,transparent_75%)]">
-          <div className="mx-auto max-w-5xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14">
-            <div className="mx-auto max-w-3xl text-center">
+        <section className="border-b border-border/70 bg-white">
+          <div className="mx-auto max-w-5xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-20">
+            <div className="mx-auto max-w-2xl text-center">
               <h1 className="text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
                 {home.h1}
               </h1>
@@ -140,7 +140,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="mt-8">
+            <div className="mt-10">
               <PdfUploadDropzone
                 ctaLabel={home.ctaLabel}
                 editorQuery="mode=native&tool=text"
@@ -168,6 +168,7 @@ export default function HomePage() {
                   width={720}
                   height={380}
                   unoptimized
+                  loading="eager"
                   className="h-auto w-full rounded-xl"
                 />
               </div>
@@ -177,35 +178,39 @@ export default function HomePage() {
 
         {/* Topic Silos Directory (links down to every published tool page using primary-keyword anchors) */}
         <section id="tools" className="scroll-mt-16 border-y border-border bg-slate-50 py-14 sm:py-16">
-          <div className="mx-auto max-w-5xl space-y-12 px-4 sm:px-6">
+          <div className="mx-auto max-w-5xl divide-y divide-border px-4 sm:px-6">
             {toolsBySilo.map(({ silo, meta, pages }) => (
-              <div key={silo} id={`silo-${silo.toLowerCase()}`} className="scroll-mt-20">
-                <div className="max-w-3xl">
-                  <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-                    {meta.heading}
-                  </h2>
+              <div
+                key={silo}
+                id={`silo-${silo.toLowerCase()}`}
+                className="grid scroll-mt-20 gap-6 py-10 first:pt-0 last:pb-0 lg:grid-cols-12 lg:gap-10"
+              >
+                <div className="lg:col-span-4">
+                  <h2 className="text-xl font-semibold tracking-tight text-slate-900">{meta.heading}</h2>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">{meta.description}</p>
+                  <p className="mt-3 font-mono text-xs text-slate-400 tabular-nums">
+                    {pages.length} {pages.length === 1 ? "guide" : "guides"}
+                  </p>
                 </div>
 
-                <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="grid content-start gap-x-6 gap-y-1 sm:grid-cols-2 lg:col-span-8">
                   {pages.map((tool) => (
-                    <Link
-                      key={tool.slug}
-                      href={`/${tool.slug}`}
-                      className="group flex flex-col justify-between rounded-xl border border-border bg-white p-4 shadow-2xs transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm"
-                    >
-                      <div>
-                        <h3 className="flex items-center justify-between gap-2 text-sm font-semibold text-slate-900 group-hover:text-primary">
-                          <span>{tool.h1}</span>
-                          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-primary" />
-                        </h3>
-                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                          {tool.heroSubtitle}
-                        </p>
-                      </div>
-                    </Link>
+                    <li key={tool.slug}>
+                      <Link
+                        href={`/${tool.slug}`}
+                        className="group -mx-3 flex items-center justify-between gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-white"
+                      >
+                        <span className="min-w-0">
+                          <h3 className="text-sm font-medium text-slate-900 group-hover:text-primary">
+                            {tool.h1}
+                          </h3>
+                          <span className="block truncate text-xs text-slate-500">{tool.heroSubtitle}</span>
+                        </span>
+                        <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-primary" />
+                      </Link>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             ))}
           </div>

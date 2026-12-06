@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, Lock, Upload } from "lucide-react";
+import { ArrowRight, Clock, Lock, ShieldCheck, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -118,13 +118,13 @@ export function PdfUploadDropzone({
           const file = e.dataTransfer.files?.[0];
           if (file) void handleFile(file);
         }}
-        className={`group cursor-pointer rounded-2xl border-2 border-dashed bg-white px-6 py-9 text-center shadow-sm transition-all sm:px-10 sm:py-11 ${
+        className={`group cursor-pointer rounded-2xl border border-dashed px-6 py-10 text-center transition-colors sm:px-10 sm:py-12 ${
           dragging
-            ? "border-primary bg-blue-50/70 shadow-md"
-            : "border-slate-300 hover:border-primary hover:bg-blue-50/30 hover:shadow-md"
+            ? "border-primary bg-blue-50/60"
+            : "border-slate-300 bg-slate-50/60 hover:border-primary/60 hover:bg-blue-50/30"
         }`}
       >
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-primary transition-transform group-hover:scale-105">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-white text-primary">
           {uploading ? (
             <span className="h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-primary" />
           ) : (
@@ -132,16 +132,16 @@ export function PdfUploadDropzone({
           )}
         </div>
 
-        <p className="text-base font-semibold text-slate-900 sm:text-lg">
-          {uploading ? "Uploading and preparing your PDF..." : helperText}
+        <p className="text-base font-medium text-slate-900 sm:text-lg">
+          {uploading ? "Uploading and preparing your PDF" : helperText}
         </p>
 
-        <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
           <Button
             type="button"
             size="lg"
             disabled={uploading}
-            className="w-full shadow-sm sm:w-auto"
+            className="w-full sm:w-auto"
             onClick={(e) => {
               e.stopPropagation();
               if (!uploading) inputRef.current?.click();
@@ -157,32 +157,31 @@ export function PdfUploadDropzone({
               e.stopPropagation();
               void openDashboardGuest();
             }}
-            className="cursor-pointer text-sm font-medium text-slate-600 hover:text-primary hover:underline"
+            className="cursor-pointer text-sm text-slate-600 transition-colors hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Or open workspace
+            Open workspace
           </button>
         </div>
 
-        <p className="mt-4 text-xs text-slate-500">
-          Up to 15 MB free · No account required · No watermark
-        </p>
+        <p className="mt-5 text-xs text-slate-500">Up to 15 MB · No account · No watermark</p>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-600">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span className="inline-flex items-center gap-1">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Encrypted storage
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="h-3.5 w-3.5" /> Encrypted storage
           </span>
-          <span className="inline-flex items-center gap-1">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Guest files auto-delete after 24h
+          <span className="inline-flex items-center gap-1.5">
+            <Clock className="h-3.5 w-3.5" /> Guest files deleted after 24h
           </span>
         </div>
         <button
           type="button"
           onClick={() => setShowPassword((prev) => !prev)}
-          className="inline-flex cursor-pointer items-center gap-1 text-slate-500 hover:text-slate-800"
+          aria-expanded={showPassword}
+          className="inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-slate-900"
         >
-          <Lock className="h-3 w-3" />
+          <Lock className="h-3.5 w-3.5" />
           {showPassword ? "Hide password field" : "Password-protected PDF?"}
         </button>
       </div>

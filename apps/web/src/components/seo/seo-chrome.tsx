@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { getPublishedLegalPages } from "@/lib/seo-content";
 
 const FOOTER_GROUPS = [
@@ -59,14 +59,12 @@ export function SeoHeader() {
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2">
-          <Link href="/?mode=login#account">
-            <Button variant="ghost" size="sm">
-              Sign in
-            </Button>
+        <div className="flex items-center gap-4">
+          <Link href="/?mode=login#account" className="text-sm text-slate-600 transition-colors hover:text-slate-900">
+            Sign in
           </Link>
-          <Link href="/dashboard" rel="nofollow">
-            <Button size="sm">Workspace</Button>
+          <Link href="/dashboard" rel="nofollow" className={buttonVariants({ size: "sm" })}>
+            Workspace
           </Link>
         </div>
       </div>
@@ -97,14 +95,14 @@ export function SeoFooter({ currentPath }: { currentPath?: string }) {
               scanned PDF OCR.
             </p>
             <p className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+              <ShieldCheck className="h-3.5 w-3.5" />
               AES-256 encrypted · Guest files expire in 24h
             </p>
           </div>
 
           {groups.map((group) => (
             <div key={group.heading}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-900">
+              <p className="text-sm font-medium text-slate-900">
                 {group.heading}
               </p>
               <ul className="mt-2.5 space-y-1.5 text-xs text-slate-600">
