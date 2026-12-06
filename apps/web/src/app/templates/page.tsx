@@ -97,7 +97,7 @@ export default function TemplatesAndBulkPage() {
               Save reviewed universal form schemas from the PDF Studio, then generate dozens of filled PDFs in one batch job.
             </p>
           </div>
-          <Button variant="outline" size="sm" onClick={() => void loadData()}>
+          <Button variant="outline" size="sm" onClick={() => loadData()}>
             <RefreshCw className="h-3.5 w-3.5" /> Refresh Jobs
           </Button>
         </div>
@@ -159,7 +159,7 @@ export default function TemplatesAndBulkPage() {
                     />
                   </div>
 
-                  <Button className="w-full" onClick={() => void handleDispatchBulk()}>
+                  <Button className="w-full" onClick={() => handleDispatchBulk()}>
                     <Play className="h-3.5 w-3.5" /> Dispatch Bulk Fill Job
                   </Button>
                 </>

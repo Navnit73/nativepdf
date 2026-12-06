@@ -146,6 +146,10 @@ export function PdfStudio({
   const [selectedOcr, setSelectedOcr] = useState<OcrTextBlock | null>(null);
   const [ocrReplacementText, setOcrReplacementText] = useState("");
   const [ocrBgMode, setOcrBgMode] = useState<"inpaint" | "solid">("inpaint");
+  // Scans carry no font info; these stick between edits since a document usually uses one face.
+  const [ocrFontFamily, setOcrFontFamily] = useState<"sans" | "serif" | "mono">("sans");
+  const [ocrBold, setOcrBold] = useState(false);
+  const [ocrFontSize, setOcrFontSize] = useState("");
   const [embedSearchable, setEmbedSearchable] = useState(true);
 
   // Annotations & Signatures state
@@ -542,9 +546,11 @@ export function PdfStudio({
               page: selectedOcr.page,
               bbox: selectedOcr.bbox,
               new_text: ocrReplacementText,
-              font_size: selectedOcr.estimated_font_size,
+              font_size: Number(ocrFontSize) > 0 ? Number(ocrFontSize) : selectedOcr.estimated_font_size,
               color_hex: selectedOcr.estimated_color_hex,
               background_mode: ocrBgMode,
+              font_family: ocrFontFamily,
+              bold: ocrBold,
             },
           ]
         : [];
@@ -726,7 +732,7 @@ export function PdfStudio({
             <AlertTriangle className="mx-auto h-6 w-6 text-red-600" />
             <p className="mt-3 text-sm font-medium text-slate-900">{errorMsg}</p>
             <div className="mt-5 flex justify-center gap-2">
-              <Button size="sm" onClick={() => void loadDocumentAndStructure()}>
+              <Button size="sm" onClick={() => loadDocumentAndStructure()}>
                 Try again
               </Button>
               <Link href="/dashboard" className={buttonVariants({ size: "sm", variant: "outline" })}>
@@ -748,7 +754,7 @@ export function PdfStudio({
   const allWarnings = [...(doc.diagnostics?.warnings ?? []), ...lastWarnings];
 
   return (
-    <div className="h-screen flex flex-col bg-slate-100 overflow-hidden">
+    <div className="h-screen flex flex-col bg-slate-100 overflow-hidden" data-clarity-mask="True">
       {/* Top Studio Toolbar */}
       <header className="min-h-13 border-b border-border bg-white px-2 py-2 md:px-4 md:py-0 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-3 gap-y-2 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
@@ -778,7 +784,7 @@ export function PdfStudio({
             variant="outline"
             size="icon"
             disabled={!canUndo || busy}
-            onClick={() => void handleUndoRedo("undo")}
+            onClick={() => handleUndoRedo("undo")}
             title="Undo (Ctrl/Cmd+Z)"
           >
             <Undo2 className="h-3.5 w-3.5" />
@@ -787,7 +793,7 @@ export function PdfStudio({
             variant="outline"
             size="icon"
             disabled={!canRedo || busy}
-            onClick={() => void handleUndoRedo("redo")}
+            onClick={() => handleUndoRedo("redo")}
             title="Redo (Ctrl/Cmd+Shift+Z)"
           >
             <Redo2 className="h-3.5 w-3.5" />
@@ -928,12 +934,12 @@ export function PdfStudio({
         </aside>
 
         {/* Center Interactive PDF.js + Konva Canvas */}
-        <section className="relative flex-1 min-h-0 overflow-auto p-3 md:p-6 flex flex-col items-center gap-3" aria-busy={busy}>
+        <section className="relative flex-1 min-h-0 overflow-auto p-3 md:p-6 flex flex-col gap-3" aria-busy={busy}>
           {showBusy && (
             <div
               role="status"
               aria-live="polite"
-              className="sticky top-0 z-20 w-full max-w-2xl rounded-lg border border-border bg-white/95 px-3.5 py-2.5 shadow-md backdrop-blur"
+              className="sticky left-0 top-0 z-20 mx-auto w-full max-w-2xl rounded-lg border border-border bg-white/95 px-3.5 py-2.5 shadow-md backdrop-blur"
             >
               <div className="flex items-center gap-3">
                 <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-slate-200 border-t-primary" />
@@ -949,7 +955,7 @@ export function PdfStudio({
             </div>
           )}
           {statusMsg && (
-            <div className="max-w-2xl w-full rounded-md border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs text-blue-900 flex items-center justify-between">
+            <div className="mx-auto max-w-2xl w-full rounded-md border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs text-blue-900 flex items-center justify-between">
               <span>{statusMsg}</span>
               <button
                 type="button"
@@ -967,7 +973,7 @@ export function PdfStudio({
               <div
                 key={`${w.code}-${i}`}
                 role="alert"
-                className={`max-w-2xl w-full rounded-md border px-3.5 py-2 text-xs flex items-start gap-2 ${
+                className={`mx-auto max-w-2xl w-full rounded-md border px-3.5 py-2 text-xs flex items-start gap-2 ${
                   w.severity === "error"
                     ? "border-red-300 bg-red-50 text-red-900"
                     : "border-amber-300 bg-amber-50 text-amber-900"
@@ -982,13 +988,13 @@ export function PdfStudio({
             ))}
 
           {errorMsg && (
-            <div className="max-w-2xl w-full rounded-md border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-800 flex items-center gap-2">
+            <div className="mx-auto max-w-2xl w-full rounded-md border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-800 flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
 
-          <div className={busy ? "pointer-events-none opacity-60 transition-opacity" : "transition-opacity"}>
+          <div className={`mx-auto w-fit shrink-0 transition-opacity ${busy ? "pointer-events-none opacity-60" : ""}`}>
           <PdfCanvasStage
             pdfUrl={`/api/v1/documents/${documentId}/file?version=current`}
             versionKey={`${doc.currentVersionId}-${doc.updatedAt}`}
@@ -1024,6 +1030,7 @@ export function PdfStudio({
             onSelectOcrBlock={(blk) => {
               setSelectedOcr(blk);
               setOcrReplacementText(blk.text);
+              setOcrFontSize(String(blk.estimated_font_size));
             }}
             onDrawRectComplete={(box) => setDrawnRect(box)}
           />
@@ -1078,7 +1085,7 @@ export function PdfStudio({
                   onChange={(e) => setExpPassword(e.target.value)}
                 />
               </div>
-              <Button className="w-full" size="sm" disabled={busy} onClick={() => void handleExport()}>
+              <Button className="w-full" size="sm" disabled={busy} onClick={() => handleExport()}>
                 <Download className="h-3.5 w-3.5" /> Validate & Download PDF
               </Button>
             </div>
@@ -1175,7 +1182,7 @@ export function PdfStudio({
                           />
                         </div>
                       </div>
-                      <Button className="w-full" disabled={busy} onClick={() => void handleApplyNativeText()}>
+                      <Button className="w-full" disabled={busy} onClick={() => handleApplyNativeText()}>
                         <Save className="h-3.5 w-3.5" /> Rewrite Content Stream
                       </Button>
                     </>
@@ -1226,7 +1233,7 @@ export function PdfStudio({
                   <Button
                     className="w-full"
                     disabled={busy || !drawnRect || !paragraphText.trim()}
-                    onClick={() => void handleApplyParagraph()}
+                    onClick={() => handleApplyParagraph()}
                   >
                     Replace & Reflow Paragraph
                   </Button>
@@ -1263,7 +1270,7 @@ export function PdfStudio({
                     variant="destructive"
                     className="w-full"
                     disabled={busy || !drawnRect}
-                    onClick={() => void handleApplyRedaction()}
+                    onClick={() => handleApplyRedaction()}
                   >
                     <Eraser className="h-3.5 w-3.5" /> Permanently Redact Region
                   </Button>
@@ -1309,7 +1316,7 @@ export function PdfStudio({
                 </p>
               </div>
 
-              <Button className="w-full" disabled={busy} onClick={() => void handleDetectForms()}>
+              <Button className="w-full" disabled={busy} onClick={() => handleDetectForms()}>
                 <FormInput className="h-3.5 w-3.5" /> Auto-Detect All Form Fields
               </Button>
 
@@ -1439,7 +1446,7 @@ export function PdfStudio({
                     ))}
                   </div>
 
-                  <Button className="w-full" disabled={busy} onClick={() => void handleApplyFormFill()}>
+                  <Button className="w-full" disabled={busy} onClick={() => handleApplyFormFill()}>
                     <Save className="h-3.5 w-3.5" /> Apply & Fill PDF Form
                   </Button>
 
@@ -1456,7 +1463,7 @@ export function PdfStudio({
                         variant="outline"
                         size="sm"
                         disabled={!templateName.trim() || busy}
-                        onClick={() => void handleSaveTemplate()}
+                        onClick={() => handleSaveTemplate()}
                       >
                         Save
                       </Button>
@@ -1477,7 +1484,7 @@ export function PdfStudio({
                 </p>
               </div>
 
-              <Button className="w-full" disabled={busy} onClick={() => void handleRunOcr()}>
+              <Button className="w-full" disabled={busy} onClick={() => handleRunOcr()}>
                 <ScanText className="h-3.5 w-3.5" /> Run RapidOCR Analysis
               </Button>
 
@@ -1510,6 +1517,31 @@ export function PdfStudio({
                           onChange={(e) => setOcrReplacementText(e.target.value)}
                         />
                       </div>
+                      <div className="grid grid-cols-[1fr_5.5rem] gap-2">
+                        <div className="space-y-1">
+                          <Label htmlFor="studio-ocr-font">Font style</Label>
+                          <select id="studio-ocr-font"
+                            value={ocrFontFamily}
+                            onChange={(e) => setOcrFontFamily(e.target.value as "sans" | "serif" | "mono")}
+                            className="h-9 w-full rounded-md border border-input bg-white px-2 text-xs"
+                          >
+                            <option value="sans">Sans (Helvetica/Arial-like)</option>
+                            <option value="serif">Serif (Times-like)</option>
+                            <option value="mono">Monospace (Courier-like)</option>
+                          </select>
+                        </div>
+                        <div className="space-y-1">
+                          <Label htmlFor="studio-ocr-size">Size (pt)</Label>
+                          <Input id="studio-ocr-size" type="number" min={4} max={96} step={0.5}
+                            value={ocrFontSize}
+                            onChange={(e) => setOcrFontSize(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                      <label className="flex items-center gap-2 text-xs text-slate-700">
+                        <input type="checkbox" checked={ocrBold} onChange={(e) => setOcrBold(e.target.checked)} />
+                        Bold (match heavy or headline text)
+                      </label>
                       <div className="space-y-1">
                         <Label htmlFor="studio-background-reconstruction">Background Reconstruction</Label>
                         <select id="studio-background-reconstruction"
@@ -1521,7 +1553,7 @@ export function PdfStudio({
                           <option value="solid">Solid Median Paper Fill</option>
                         </select>
                       </div>
-                      <Button className="w-full" disabled={busy} onClick={() => void handleApplyOcrEdit()}>
+                      <Button className="w-full" disabled={busy} onClick={() => handleApplyOcrEdit()}>
                         Inpaint Background & Replace Text
                       </Button>
                     </>
@@ -1539,6 +1571,7 @@ export function PdfStudio({
                               setPageNumber(b.page);
                               setSelectedOcr(b);
                               setOcrReplacementText(b.text);
+                              setOcrFontSize(String(b.estimated_font_size));
                             }}
                             className="w-full text-left rounded border border-border hover:border-amber-500 px-2.5 py-1.5 text-xs bg-slate-50 cursor-pointer"
                           >
@@ -1554,7 +1587,7 @@ export function PdfStudio({
                         size="sm"
                         className="w-full"
                         disabled={busy}
-                        onClick={() => void handleApplyOcrEdit()}
+                        onClick={() => handleApplyOcrEdit()}
                       >
                         Make Searchable Only (No Text Edits)
                       </Button>
@@ -1626,7 +1659,7 @@ export function PdfStudio({
               <Button
                 className="w-full"
                 disabled={busy || !drawnRect}
-                onClick={() => void handleApplyAnnotation()}
+                onClick={() => handleApplyAnnotation()}
               >
                 Embed on Page {pageNumber}
               </Button>
@@ -1653,7 +1686,7 @@ export function PdfStudio({
                     variant="outline"
                     size="sm"
                     disabled={busy || doc.pageCount <= 1}
-                    onClick={() => void handlePageOp({ action: "delete", pages: [pageNumber] })}
+                    onClick={() => handlePageOp({ action: "delete", pages: [pageNumber] })}
                   >
                     <Trash2 className="h-3.5 w-3.5" /> Delete Page
                   </Button>
@@ -1672,7 +1705,7 @@ export function PdfStudio({
                     variant="outline"
                     size="sm"
                     disabled={busy}
-                    onClick={() => void handlePageOp({ action: "extract", pages: [pageNumber] })}
+                    onClick={() => handlePageOp({ action: "extract", pages: [pageNumber] })}
                   >
                     Keep Only Pg {pageNumber}
                   </Button>
@@ -1680,7 +1713,7 @@ export function PdfStudio({
                     variant="outline"
                     size="sm"
                     disabled={busy || pageNumber <= 1}
-                    onClick={() => void handlePageOp({ action: "reorder", order: moveOrder(-1) }, pageNumber - 1)}
+                    onClick={() => handlePageOp({ action: "reorder", order: moveOrder(-1) }, pageNumber - 1)}
                   >
                     Move Page Earlier
                   </Button>
@@ -1688,7 +1721,7 @@ export function PdfStudio({
                     variant="outline"
                     size="sm"
                     disabled={busy || pageNumber >= doc.pageCount}
-                    onClick={() => void handlePageOp({ action: "reorder", order: moveOrder(1) }, pageNumber + 1)}
+                    onClick={() => handlePageOp({ action: "reorder", order: moveOrder(1) }, pageNumber + 1)}
                   >
                     Move Page Later
                   </Button>

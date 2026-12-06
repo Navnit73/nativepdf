@@ -105,9 +105,6 @@ export default function DashboardPage() {
   }
 
   const activeOrg = orgs.find((o) => o._id === activeOrgId);
-  const opsUsed = user.usage.operationsCount;
-  const opsMax = user.limits.monthlyOpsLimit;
-  const opsPct = Math.min(100, Math.round((opsUsed / Math.max(1, opsMax)) * 100));
 
   return (
     <AppShell user={user} orgs={orgs} activeOrgId={activeOrgId} onChangeOrg={setActiveOrgId}>
@@ -192,29 +189,6 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        {/* Usage */}
-        <div className="rounded-lg border border-border bg-white p-4">
-          <div className="mb-2 flex items-baseline justify-between text-sm">
-            <span className="font-medium text-slate-900">Monthly edits</span>
-            <span className="text-muted-foreground">
-              {opsUsed} of {opsMax}
-            </span>
-          </div>
-          <div
-            role="progressbar"
-            aria-valuenow={opsUsed}
-            aria-valuemin={0}
-            aria-valuemax={opsMax}
-            aria-label="Monthly edits used"
-            className="h-2 overflow-hidden rounded-full bg-slate-100"
-          >
-            <div
-              className={`h-full rounded-full ${opsPct >= 90 ? "bg-red-500" : "bg-slate-700"}`}
-              style={{ width: `${opsPct}%` }}
-            />
-          </div>
-        </div>
-
         {/* Documents */}
         <section aria-labelledby="docs-heading">
           <h2 id="docs-heading" className="mb-3 text-sm font-semibold text-slate-900">
@@ -289,7 +263,7 @@ export default function DashboardPage() {
                       className="h-9 w-9"
                       title="Delete"
                       aria-label={`Delete ${doc.title}`}
-                      onClick={() => void handleDelete(doc._id)}
+                      onClick={() => handleDelete(doc._id)}
                     >
                       <Trash2 className="h-4 w-4 text-slate-500 hover:text-red-600" />
                     </Button>

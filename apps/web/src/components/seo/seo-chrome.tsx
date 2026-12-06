@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Menu, ShieldCheck } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { getPublishedLegalPages } from "@/lib/seo-content";
 
 const FOOTER_GROUPS = [

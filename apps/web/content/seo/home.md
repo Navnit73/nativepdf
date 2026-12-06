@@ -58,7 +58,7 @@ So you do not waste time: PDFMonkey does not convert PDFs to or from Word, Excel
 
 ### Is it really free?
 
-Yes. Editing, forms, signing, OCR, and page tools are free with no watermark and no sign-up. Paid plans exist for teams that need things like bulk form filling.
+Yes. Editing, forms, signing, OCR, and page tools are free with no watermark and no sign-up. Every feature is free right now, with no credits or monthly limits.
 
 ### What happens to my file after I upload it?
 

@@ -22,7 +22,7 @@ Only edit documents you own or have the right to change. Do not use PDFMonkey to
 We may suspend access that breaks these rules.
 
 ## Free use and limits
-The free service has limits (for example, 15 MB per file and monthly operation quotas) and may change. Paid plans, when offered, will show their price and terms before you pay.
+The service is free. It has some limits (for example, 15 MB per file) and may change. Paid plans, when offered, will show their price and terms before you pay.
 
 ## No warranty
 The service is provided "as is". Editing can change how a PDF looks, especially with unusual fonts or scanned pages, so always check the downloaded file and keep your original. We are not liable for indirect losses or for loss of documents you did not keep a copy of, to the extent the law allows.

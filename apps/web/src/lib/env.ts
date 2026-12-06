@@ -39,8 +39,9 @@ export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
     label: "Free (B2C)",
     priceMonthlyUsd: 0,
     maxFileSizeMb: 15,
-    monthlyOpsLimit: 50,
-    ocrPagesLimit: 20,
+    // Completely free for now: no monthly caps (usage is still recorded). File size stays for server safety.
+    monthlyOpsLimit: 9999999,
+    ocrPagesLimit: 9999999,
     storageLimitMb: 250,
     apiAccess: false,
     bulkProcessing: false,

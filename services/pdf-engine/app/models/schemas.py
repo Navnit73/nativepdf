@@ -217,6 +217,9 @@ class OcrReplacement(BaseModel):
     font_size: Optional[float] = None
     color_hex: Optional[HexColor] = None
     background_mode: Literal["inpaint", "solid"] = "inpaint"
+    # Scans carry no font info: the user picks the closest standard face.
+    font_family: Literal["sans", "serif", "mono"] = "sans"
+    bold: bool = False
 
 
 class OcrEditRequest(BaseModel):

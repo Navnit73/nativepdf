@@ -11,7 +11,7 @@ Quick answers about using PDFMonkey. Can't find what you need? [Contact us](/con
 ## Frequently Asked Questions
 
 ### Is PDFMonkey really free?
-Yes. Editing text, filling forms, signing, OCR, and page tools are free, with no watermark and no sign-up. Paid plans exist for teams that need things like bulk form filling and API access.
+Yes. Editing text, filling forms, signing, OCR, and page tools are free, with no watermark and no sign-up. Every feature is free right now, with no credits or monthly limits.
 
 ### Do I need to create an account?
 No. Upload a PDF and start editing straight away in a guest session. Create a free account if you want to keep your files after 24 hours.

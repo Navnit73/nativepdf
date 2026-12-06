@@ -41,6 +41,12 @@ export default function OrganizationAdminPage() {
   const router = useRouter();
   const { user, orgs, activeOrgId, setActiveOrgId, loading, refresh } = useSessionState();
   const [orgName, setOrgName] = useState("");
+  // Which form is submitting, so its button can show a spinner.
+  const [pendingForm, setPendingForm] = useState("");
+  const submitting = (name: string, handler: (e: React.FormEvent) => Promise<void>) => (e: React.FormEvent) => {
+    setPendingForm(name);
+    void handler(e).finally(() => setPendingForm(""));
+  };
   const [orgPlan, setOrgPlan] = useState<"team" | "business" | "enterprise">("team");
   const [members, setMembers] = useState<MembershipDoc[]>([]);
   const [apiKeys, setApiKeys] = useState<ApiKeySummary[]>([]);
@@ -232,7 +238,7 @@ export default function OrganizationAdminPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleCreateOrg} className="flex flex-wrap items-end gap-3">
+            <form onSubmit={submitting("org", handleCreateOrg)} className="flex flex-wrap items-end gap-3">
               <div className="flex-1 min-w-[220px] space-y-1">
                 <Label htmlFor="org-organization-name">Organization Name</Label>
                 <Input id="org-organization-name"
@@ -254,7 +260,7 @@ export default function OrganizationAdminPage() {
                   <option value="enterprise">Enterprise ($499/mo)</option>
                 </select>
               </div>
-              <Button type="submit">
+              <Button type="submit" loading={pendingForm === "org"}>
                 <Plus className="h-4 w-4" /> Create Organization
               </Button>
             </form>
@@ -275,7 +281,7 @@ export default function OrganizationAdminPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <form onSubmit={handleAddMember} className="flex gap-2">
+                <form onSubmit={submitting("member", handleAddMember)} className="flex gap-2">
                   <Input
                     type="email"
                     required
@@ -292,7 +298,7 @@ export default function OrganizationAdminPage() {
                     <option value="editor">Editor</option>
                     <option value="viewer">Viewer</option>
                   </select>
-                  <Button type="submit" size="sm">
+                  <Button type="submit" size="sm" loading={pendingForm === "member"}>
                     Invite
                   </Button>
                 </form>
@@ -321,7 +327,7 @@ export default function OrganizationAdminPage() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              onClick={() => void handleRemoveMember(m._id)}
+                              onClick={() => handleRemoveMember(m._id)}
                             >
                               <Trash2 className="h-3.5 w-3.5 text-slate-400 hover:text-red-600" />
                             </Button>
@@ -346,7 +352,7 @@ export default function OrganizationAdminPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <form onSubmit={handleCreateKey} className="space-y-2.5">
+                <form onSubmit={submitting("key", handleCreateKey)} className="space-y-2.5">
                   <div className="flex gap-2">
                     <Input
                       required
@@ -354,7 +360,7 @@ export default function OrganizationAdminPage() {
                       value={keyName}
                       onChange={(e) => setKeyName(e.target.value)}
                     />
-                    <Button type="submit" size="sm">
+                    <Button type="submit" size="sm" loading={pendingForm === "key"}>
                       Generate Key
                     </Button>
                   </div>
@@ -401,7 +407,7 @@ export default function OrganizationAdminPage() {
                         {k.revokedAt ? (
                           <Badge variant="destructive">Revoked</Badge>
                         ) : (
-                          <Button variant="outline" size="sm" onClick={() => void handleRevokeKey(k.id)}>
+                          <Button variant="outline" size="sm" onClick={() => handleRevokeKey(k.id)}>
                             Revoke
                           </Button>
                         )}
@@ -421,10 +427,10 @@ export default function OrganizationAdminPage() {
                       onChange={(e) => setRetentionDays(e.target.value)}
                     />
                   </div>
-                  <Button variant="outline" size="sm" onClick={() => void handleSaveRetention()}>
+                  <Button variant="outline" size="sm" onClick={() => handleSaveRetention()}>
                     Save Policy
                   </Button>
-                  <Button variant="secondary" size="sm" onClick={() => void handleRunCleanup()}>
+                  <Button variant="secondary" size="sm" onClick={() => handleRunCleanup()}>
                     <RefreshCw className="h-3.5 w-3.5" /> Run Cleanup
                   </Button>
                 </div>

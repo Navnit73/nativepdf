@@ -70,3 +70,59 @@ def test_ocr_edit_inpaints_background_replaces_text_and_adds_searchable_layer():
         extracted = doc.pages[0].extract_text() or ""
     assert "Balance Due: $0.00 (PAID)" in extracted
     assert "Smith" in extracted or "CONTRACT" in extracted.upper()
+
+
+def _ink_pixels(pdf_bytes: bytes, bbox: dict, dpi: int = 144) -> int:
+    """Dark pixels actually rendered inside bbox (pt). Extraction can't tell visible from invisible text."""
+    import numpy as np
+    import pypdfium2 as pdfium
+
+    doc = pdfium.PdfDocument(pdf_bytes)
+    gray = np.array(doc[0].render(scale=dpi / 72).to_pil().convert("L"))
+    doc.close()
+    s = dpi / 72
+    crop = gray[int(bbox["y0"] * s) : int(bbox["y1"] * s) + 1, int(bbox["x0"] * s) : int(bbox["x1"] * s) + 1]
+    return int((crop < 110).sum())
+
+
+def test_ocr_edit_replacement_text_is_visible_with_searchable_layer():
+    # Regression: the invisible text layer ("3 Tr") leaked into the replacement text, so edits vanished.
+    pdf_bytes = scanned_document_pdf()
+    analyze = client.post(
+        "/api/v1/ocr/analyze?dpi=180",
+        headers=AUTH_HEADERS,
+        files={"file": ("scan.pdf", pdf_bytes, "application/pdf")},
+    ).json()
+    target = next(b for b in analyze["blocks"] if "1,250" in b["text"] or "Balance" in b["text"])
+    payload = {
+        "embed_searchable_layer": True,
+        "dpi": 180,
+        "replacements": [
+            {
+                "page": 1,
+                "bbox": target["bbox"],
+                "new_text": "Balance Due: $0.00",
+                "font_size": target["estimated_font_size"],
+                "color_hex": target["estimated_color_hex"],
+            }
+        ],
+    }
+    res = client.post(
+        "/api/v1/ocr/edit",
+        headers=AUTH_HEADERS,
+        data={"payload": json.dumps(payload)},
+        files={"file": ("scan.pdf", pdf_bytes, "application/pdf")},
+    )
+    assert res.status_code == 200
+    out = base64.b64decode(res.json()["pdf_base64"])
+    assert _ink_pixels(out, target["bbox"]) > 50, "replacement text must be drawn visibly"
+
+
+def test_ocr_restores_spaces_between_words():
+    analyze = client.post(
+        "/api/v1/ocr/analyze?dpi=180",
+        headers=AUTH_HEADERS,
+        files={"file": ("scan.pdf", scanned_document_pdf(), "application/pdf")},
+    ).json()
+    multi_word = [b["text"] for b in analyze["blocks"] if len(b["text"]) > 12]
+    assert multi_word and all(" " in t for t in multi_word), multi_word

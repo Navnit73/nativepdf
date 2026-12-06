@@ -1,37 +1,45 @@
-import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+"use client";
 
-export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
-  {
-    variants: {
-      variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs",
-        destructive: "border border-red-300 bg-white text-red-700 hover:bg-red-50 shadow-xs",
-        outline: "border border-border bg-white text-foreground hover:bg-secondary",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-slate-200",
-        ghost: "hover:bg-secondary text-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
-      size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-10 rounded-md px-5",
-        icon: "h-8 w-8",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
-);
+import * as React from "react";
+import type { VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+import { buttonVariants } from "./button-variants";
+
+export { buttonVariants };
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {}
+  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onClick">,
+    VariantProps<typeof buttonVariants> {
+  /** Return a promise to get a spinner + disabled state until it settles (no per-button state needed). */
+  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void | Promise<unknown>;
+  /** Force the busy look, e.g. while a parent-managed request runs. */
+  loading?: boolean;
+}
 
-export function Button({ className, variant, size, ...props }: ButtonProps) {
-  return <button className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+export function Button({ className, variant, size, onClick, disabled, loading, children, ...props }: ButtonProps) {
+  const [pending, setPending] = React.useState(false);
+  const busy = Boolean(loading || pending);
+
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const result = onClick?.(event);
+    if (result && typeof (result as Promise<unknown>).then === "function") {
+      setPending(true);
+      (result as Promise<unknown>).finally(() => setPending(false));
+    }
+  };
+
+  return (
+    <button
+      className={cn(buttonVariants({ variant, size, className }), busy && "[&>svg]:hidden")}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
+      onClick={handleClick}
+      {...props}
+    >
+      {busy && (
+        <span aria-hidden className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" />
+      )}
+      {children}
+    </button>
+  );
 }

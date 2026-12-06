@@ -24,6 +24,9 @@ Files are encrypted with AES-256-GCM before they are written to disk, and are on
 ## Where data is processed
 Documents are stored and processed on our own servers. Text recognition (OCR) runs on those servers too. Account and document details are kept in a managed MongoDB Atlas database. Website traffic passes through Cloudflare, which protects the site and speeds it up.
 
+## Analytics
+We use Microsoft Clarity to understand how visitors use our public pages (for example, where people click and scroll) so we can improve them. Inside the editor and your workspace, Clarity is set to mask page content, so your documents, file names, and account details are not recorded.
+
 ## Your control
 - Delete any document at any time from your dashboard.
 - When you export a PDF, you can choose to strip metadata (such as author and creation software) from the copy you download.
