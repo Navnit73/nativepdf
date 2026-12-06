@@ -141,10 +141,7 @@ export function AppShell({
       <header className="sticky top-0 z-30 h-14 border-b border-border bg-white/95 backdrop-blur px-4 lg:px-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-6">
           <Link href="/dashboard" className="flex items-center gap-2 font-semibold text-slate-900">
-            <span className="h-7 w-7 rounded-md bg-primary text-white flex items-center justify-center text-xs font-mono font-bold">
-              NP
-            </span>
-            <span className="tracking-tight text-sm">PDFMoneky</span>
+            <img src="/logo.png" alt="PDFMonkey" width={394} height={128} className="h-10 w-auto" />
           </Link>
 
           <nav className="hidden md:flex items-center gap-1">

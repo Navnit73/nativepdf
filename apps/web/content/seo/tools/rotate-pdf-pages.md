@@ -13,14 +13,14 @@ supportingKeywords:
   - rotate a single pdf page
   - turn pdf page 90 degrees
   - rotate scanned pdf pages
-title: Rotate PDF Pages Online Free | PDFMoneky
+title: Rotate PDF Pages Online Free | PDFMonkey
 description: Rotate PDF pages online free. Turn a sideways scan or upside-down phone photo the right way up and download it with the new rotation saved for good.
 h1: Rotate PDF Pages Online Free
 heroSubtitle: Turn sideways or upside-down pages the right way up, one page at a time, and download a PDF that opens correctly everywhere.
 editorMode: pages
 ctaLabel: Upload PDF to Rotate Pages
-imageAlt: PDFMoneky Pages panel with the Rotate 90 degrees button used to rotate pdf pages online free
-competitorNotes: "Page-one results (Smallpdf, iLovePDF, Adobe online, PDF24) offer thumbnail grids with rotate-all buttons. PDFMoneky rotates the current page in 90 degree steps and saves each turn as a version; this page is upfront that there is no rotate-all button and explains why the rotation sticks after download, unlike viewer-only rotation."
+imageAlt: PDFMonkey Pages panel with the Rotate 90 degrees button used to rotate pdf pages online free
+competitorNotes: "Page-one results (Smallpdf, iLovePDF, Adobe online, PDF24) offer thumbnail grids with rotate-all buttons. PDFMonkey rotates the current page in 90 degree steps and saves each turn as a version; this page is upfront that there is no rotate-all button and explains why the rotation sticks after download, unlike viewer-only rotation."
 related:
   - slug: delete-pages-from-pdf
     anchor: delete pages from pdf free
@@ -34,7 +34,7 @@ related:
     anchor: edit pdf pages online free
 ---
 
-A page that opens sideways or upside down usually comes from a phone photo taken at an angle or a sheet fed into the scanner the wrong way. You can **rotate pdf pages online free** with PDFMoneky: open the file, go to the bad page, click Rotate 90° until it reads correctly, then export. The new orientation is written into the PDF itself, so it stays fixed when someone else opens it.
+A page that opens sideways or upside down usually comes from a phone photo taken at an angle or a sheet fed into the scanner the wrong way. You can **rotate pdf pages online free** with PDFMonkey: open the file, go to the bad page, click Rotate 90° until it reads correctly, then export. The new orientation is written into the PDF itself, so it stays fixed when someone else opens it.
 
 There is no account to create, no watermark, and nothing to install. Files up to 15 MB work in Chrome, Safari, Edge, or Firefox.
 
@@ -54,7 +54,7 @@ Click **Export PDF** in the top right. The downloaded file has the rotation save
 
 ## Why the rotation sticks this time
 
-Many PDF viewers have a rotate button that only changes how the page looks on your screen. Close the file and it opens sideways again, and the person you email it to sees it sideways too. PDFMoneky changes the page's rotation inside the document, which is why you only have to fix it once.
+Many PDF viewers have a rotate button that only changes how the page looks on your screen. Close the file and it opens sideways again, and the person you email it to sees it sideways too. PDFMonkey changes the page's rotation inside the document, which is why you only have to fix it once.
 
 Each rotation also creates a new version. If you rotate the wrong page, Undo steps back, and Version History keeps your original upload, so nothing is lost while you experiment.
 

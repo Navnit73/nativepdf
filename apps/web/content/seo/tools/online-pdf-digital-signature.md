@@ -11,15 +11,15 @@ supportingKeywords:
   - electronic signature vs digital signature
   - sign pdf electronically online
   - draw signature on pdf
-title: Online PDF Digital Signature or E-Signature? | PDFMoneky
-description: Online PDF digital signature explained: PDFMoneky adds a free electronic signature, not a certificate-based one. Learn which your document needs.
+title: Online PDF Digital Signature or E-Signature? | PDFMonkey
+description: Online PDF digital signature explained: PDFMonkey adds a free electronic signature, not a certificate-based one. Learn which your document needs.
 h1: Online PDF Digital Signature: Which Kind Do You Need?
-heroSubtitle: PDFMoneky adds an electronic signature you draw or type. It does not create certificate-based digital signatures. Here is how to tell which one you are being asked for.
+heroSubtitle: PDFMonkey adds an electronic signature you draw or type. It does not create certificate-based digital signatures. Here is how to tell which one you are being asked for.
 editorMode: annotate
 editorAnnot: signature
 ctaLabel: Upload PDF to Sign
 imageAlt: Typed electronic signature placed on a contract, compared with an online pdf digital signature
-competitorNotes: "Adobe, Smallpdf, Sejda, PDFgear, PDF24 and DigiSigner rank here, and many blur electronic signatures (drawn or typed marks) with certificate-based PKI signatures (.p12/.pfx, DSC tokens). PDFMoneky only does the first: draw or type, no certificate, no audit trail, no signing workflow. The page leads with that distinction, says when a certificate is required (tender portals, some government filings), and still serves the reader who just needs to sign."
+competitorNotes: "Adobe, Smallpdf, Sejda, PDFgear, PDF24 and DigiSigner rank here, and many blur electronic signatures (drawn or typed marks) with certificate-based PKI signatures (.p12/.pfx, DSC tokens). PDFMonkey only does the first: draw or type, no certificate, no audit trail, no signing workflow. The page leads with that distinction, says when a certificate is required (tender portals, some government filings), and still serves the reader who just needs to sign."
 related:
   - slug: edit-signature-in-pdf
     anchor: edit signature in pdf
@@ -33,7 +33,7 @@ related:
 
 People search for an online pdf digital signature when they mean two quite different things. One is an electronic signature: your drawn or typed name placed on the page. The other is a certificate-based digital signature: a cryptographic seal, tied to an identity certificate, that proves who signed and shows if the file was changed afterwards.
 
-PDFMoneky does the first one only. You can draw or type your signature and place it on any PDF, free and without an account. It does not create certificate signatures. If your document needs one, this page explains how to tell and where to go instead.
+PDFMonkey does the first one only. You can draw or type your signature and place it on any PDF, free and without an account. It does not create certificate signatures. If your document needs one, this page explains how to tell and where to go instead.
 
 ## Online PDF Digital Signature or Electronic Signature: The Difference
 
@@ -43,7 +43,7 @@ PDFMoneky does the first one only. You can draw or type your signature and place
 | What you need | A mouse, trackpad, or finger | A signing certificate from a certificate authority or trust service provider, sometimes on a USB token |
 | Shows tampering? | No | Yes, viewers flag the signature as invalid if the file changes |
 | Proves identity? | Only through context (your email, the agreement) | Yes, the certificate names the signer |
-| PDFMoneky | Yes | No |
+| PDFMonkey | Yes | No |
 
 In everyday speech, "digital signature" often just means "signing on a computer." In technical and legal settings it usually means the certificate kind. The question to ask is what the person or portal receiving the file expects.
 
@@ -68,9 +68,9 @@ You will usually be told explicitly. Signs that a drawn signature will not be ac
 - The instructions mention a qualified electronic signature (QES), a .pfx or .p12 file, or a USB token.
 - The document will be checked by software rather than read by a person.
 
-For these, you need a certificate from an authorised provider and signing software that supports it. PDFMoneky cannot apply or validate those signatures.
+For these, you need a certificate from an authorised provider and signing software that supports it. PDFMonkey cannot apply or validate those signatures.
 
-## How to sign a PDF electronically with PDFMoneky
+## How to sign a PDF electronically with PDFMonkey
 
 ### 1. Upload the document
 Drop the PDF in the box above (up to 15 MB). It opens in Sign & Annotate mode with the signature tool ready.
@@ -95,7 +95,7 @@ Sometimes the file you receive was already signed with a certificate by someone 
 ### Is a drawn signature legally binding?
 In many places, yes, for ordinary agreements, as long as the parties agree to sign electronically. Some documents have stricter rules, so check if the stakes are high.
 
-### Can PDFMoneky verify a digital signature on a PDF I received?
+### Can PDFMonkey verify a digital signature on a PDF I received?
 No. Use a viewer that validates certificate signatures for that.
 
 ### Can I send a document to someone else to sign?

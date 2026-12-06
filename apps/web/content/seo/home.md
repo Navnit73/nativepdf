@@ -7,16 +7,16 @@ supportingKeywords:
   - edit pdf online and save
   - edit my pdf for free
   - edit letters in pdf
-title: PDFMoneky: Free Online PDF Editor, No Sign-Up or Watermark
+title: PDFMonkey: Free Online PDF Editor, No Sign-Up or Watermark
 description: Free browser PDF editor. Change existing text, work on scanned pages, fill flat forms, sign, redact, and reorder pages. No account, no watermark, 15 MB files.
 h1: Edit PDF Files Online Free
 heroSubtitle: Change the words already on the page, complete forms, sign, black out private details, and fix page order in your browser. No install, no account, no watermark.
 ctaLabel: Select PDF to Edit Free
-imageAlt: PDFMoneky editor open on a letter for a pdf file edit online free
-competitorNotes: "Top competitors (Adobe Acrobat Online, Smallpdf, Sejda, iLovePDF, PDF24) mostly require sign-in to save or cap free use, and several 'erase' by drawing white shapes over text. PDFMoneky opens in a guest session, edits existing text in place, detects flat form blanks, removes redacted content from the file, and keeps the original upload in version history. It does not convert to or from Word/Excel, merge, or split."
+imageAlt: PDFMonkey editor open on a letter for a pdf file edit online free
+competitorNotes: "Top competitors (Adobe Acrobat Online, Smallpdf, Sejda, iLovePDF, PDF24) mostly require sign-in to save or cap free use, and several 'erase' by drawing white shapes over text. PDFMonkey opens in a guest session, edits existing text in place, detects flat form blanks, removes redacted content from the file, and keeps the original upload in version history. It does not convert to or from Word/Excel, merge, or split."
 ---
 
-PDFMoneky is for the everyday PDF file edit online, free and without an account: correcting a date on a letter, completing a form that has no clickable fields, signing a contract, or removing an account number before you send a statement. It runs in your browser, works on files up to 15 MB, and the download carries no watermark.
+PDFMonkey is for the everyday PDF file edit online, free and without an account: correcting a date on a letter, completing a form that has no clickable fields, signing a contract, or removing an account number before you send a statement. It runs in your browser, works on files up to 15 MB, and the download carries no watermark.
 
 The main difference from many free tools is that it changes the existing page content. When you retype a line, the old words are replaced rather than hidden under a white shape, and when you redact something, it is deleted from the file.
 
@@ -47,7 +47,7 @@ If you were planning to convert to Word to make a change, read [the pages on edi
 
 ## What It Does Not Do
 
-So you do not waste time: PDFMoneky does not convert PDFs to or from Word, Excel, or images. It cannot remove a password from a file you cannot open. It does not merge or split files. It needs an internet connection, since there is no desktop or mobile app.
+So you do not waste time: PDFMonkey does not convert PDFs to or from Word, Excel, or images. It cannot remove a password from a file you cannot open. It does not merge or split files. It needs an internet connection, since there is no desktop or mobile app.
 
 ## Frequently Asked Questions
 
@@ -58,7 +58,7 @@ Yes. Editing, forms, signing, OCR, and page tools are free with no watermark and
 Files are encrypted at rest with AES-256-GCM. Files from guest sessions are deleted automatically after 24 hours. When you export, you can strip metadata from the copy you download.
 
 ### Why doesn't my edited text match the original font exactly?
-Edits use standard PDF fonts. When the document uses an unusual typeface, PDFMoneky picks the closest match, and the new words may look slightly different. Setting the size to match nearby text helps.
+Edits use standard PDF fonts. When the document uses an unusual typeface, PDFMonkey picks the closest match, and the new words may look slightly different. Setting the size to match nearby text helps.
 
 ### Can I use it on a phone or Chromebook?
 Yes. It works in current browsers on Windows, Mac, Chromebook, iPhone, iPad, and Android. Nothing needs to be installed.

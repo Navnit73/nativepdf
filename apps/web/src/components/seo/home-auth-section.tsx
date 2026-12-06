@@ -90,7 +90,7 @@ export function HomeAuthSection() {
               </div>
             </div>
             <CardDescription>
-              {mode === "register" ? "Free forever for personal use." : "Welcome back to PDFMoneky."}
+              {mode === "register" ? "Free forever for personal use." : "Welcome back to PDFMonkey."}
             </CardDescription>
           </CardHeader>
           <CardContent>

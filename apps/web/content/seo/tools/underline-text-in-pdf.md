@@ -12,7 +12,7 @@ supportingKeywords:
   - colored underline in pdf
   - underline a sentence in pdf
   - underline scanned pdf text
-title: Underline Text in PDF Online | PDFMoneky
+title: Underline Text in PDF Online | PDFMonkey
 description: Underline text in PDF online for free. Pick a color, drag over the line, and download a PDF where it shows and prints. Works on phones. No signup or watermark.
 h1: Underline Text in PDF Online
 heroSubtitle: Flag clauses, terms, and key lines with a clean colored underline, placed by dragging over the words, right in your browser.
@@ -34,7 +34,7 @@ related:
     anchor: highlight text in a pdf
 ---
 
-To **underline text in pdf online** with PDFMoneky, upload your file, choose **Underline** in the Sign & Annotate panel, drag across the line you want, and click **Embed on Page**. It's free, needs no account, and the downloaded PDF carries no watermark.
+To **underline text in pdf online** with PDFMonkey, upload your file, choose **Underline** in the Sign & Annotate panel, drag across the line you want, and click **Embed on Page**. It's free, needs no account, and the downloaded PDF carries no watermark.
 
 An underline is quieter than a highlight. It flags a phrase without flooding the page with color, which is why lawyers, editors, and students reviewing dense text often prefer it. The line is drawn onto the page, so it looks the same in every PDF reader and prints the way you see it.
 
@@ -88,7 +88,7 @@ Scans are often slightly rotated. Drag a tighter box, or use a Rectangle Markup 
 Files are encrypted at rest with AES-256-GCM. Guest uploads are deleted automatically 24 hours after upload.
 
 ### Can I underline a PDF from my phone?
-Yes. Open PDFMoneky in your mobile browser on iPhone or Android, upload the file, and drag with your finger to place the underline. No app is required.
+Yes. Open PDFMonkey in your mobile browser on iPhone or Android, upload the file, and drag with your finger to place the underline. No app is required.
 
 ### Will the underline print?
 Yes. The underline is drawn into the page, so it prints wherever the page prints.

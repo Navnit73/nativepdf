@@ -27,13 +27,13 @@ supportingKeywords:
   - create fillable pdf from excel
   - convert pdf text to excel
   - ocr free pdf to excel
-title: PDF to Excel OCR Free | PDFMoneky
-description: Run PDF to Excel OCR free online with PDFMoneky. Detect tables inside scanned or digital PDFs and export clean XLSX spreadsheets.
+title: PDF to Excel OCR Free | PDFMonkey
+description: Run PDF to Excel OCR free online with PDFMonkey. Detect tables inside scanned or digital PDFs and export clean XLSX spreadsheets.
 h1: PDF to Excel OCR Free
 heroSubtitle: Extract structured tables from scanned and digital PDFs into clean, editable Excel (.xlsx) spreadsheets.
 editorMode: ocr
 ctaLabel: Upload PDF to Extract Excel Tables
-imageAlt: PDFMoneky table extractor for pdf to excel ocr free processing
+imageAlt: PDFMonkey table extractor for pdf to excel ocr free processing
 competitorNotes: "Pending OCR table-to-XLSX export endpoint before publishing."
 draftReason: "Requires table-structure recognition + XLSX workbook export endpoint in services/pdf-engine."
 related:

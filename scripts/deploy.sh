@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Server-side deploy for PDFMoneky. Runs on the VPS as `deploy` (invoked by GitHub Actions over SSH,
+# Server-side deploy for PDFMonkey. Runs on the VPS as `deploy` (invoked by GitHub Actions over SSH,
 # or manually: bash scripts/deploy.sh [git-ref]). Same pattern as id-photo-maker.com's deploy.sh.
 #
 # Two pm2 processes: nativepdf-web (Next standalone, :3013) and nativepdf-engine (uvicorn, :8013).
@@ -109,8 +109,11 @@ log "🏗️  Building Next.js"
 (cd "$WEB" && set -a && . "$APP_DIR/.env.production" && set +a && corepack pnpm build)
 test -f "$WEB/.next/standalone/server.js" || { fail "Build produced no standalone server.js"; exit 1; }
 # Standalone output doesn't include static assets; copy them next to server.js.
-cp -a "$WEB/.next/static" "$WEB/.next/standalone/.next/static"
-cp -a "$WEB/public" "$WEB/.next/standalone/public"
+# Copy contents (src/.): tracing may already have created standalone/public (e.g. logo.png read by OG images),
+# and `cp -a dir existing-dir` would nest it as public/public.
+mkdir -p "$WEB/.next/standalone/.next/static" "$WEB/.next/standalone/public"
+cp -a "$WEB/.next/static/." "$WEB/.next/standalone/.next/static/"
+cp -a "$WEB/public/." "$WEB/.next/standalone/public/"
 
 log "🔄 Reloading PM2 ($APP_NAME-web :$WEB_PORT, $APP_NAME-engine)"
 mkdir -p "$APP_DIR/.data"

@@ -1,8 +1,8 @@
-# PDFMoneky — System Architecture
+# PDFMonkey — System Architecture
 
 ## 1. Architectural Principles
 
-PDFMoneky is a commercially viable B2C and B2B SaaS PDF editing platform designed around four strict architectural invariants:
+PDFMonkey is a commercially viable B2C and B2B SaaS PDF editing platform designed around four strict architectural invariants:
 
 1. **Zero PDF Processing in JavaScript:** Next.js owns authentication, RBAC, organizations, billing, quotas, document metadata, version history, audit trails, and interactive UI. Every computational PDF operation—parsing, extraction, native content-stream editing, redaction, form detection/filling, OCR, background inpainting, page manipulation, validation, and export—runs exclusively inside the Python 3.12+ FastAPI microservice (`services/pdf-engine`).
 2. **Zero-AGPL Commercial Core:** No AGPLv3 dependencies (such as PyMuPDF/MuPDF) are bundled in the default SaaS stack, eliminating Section 13 network-copyleft exposure. All core Python and JavaScript libraries use permissive (MIT, BSD-3-Clause, Apache-2.0) or file-level weak-copyleft (MPL-2.0) licenses.

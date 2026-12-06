@@ -11,15 +11,15 @@ supportingKeywords:
   - change pdf text size
   - edit font size in pdf online
   - pdf editor change font size
-title: PDF Font Size Change Online | PDFMoneky
+title: PDF Font Size Change Online | PDFMonkey
 description: Make a PDF font size change online in exact points. Enlarge small print, shrink a line to fit, and learn what happens when text runs out of room. Free.
 h1: PDF Font Size Change Online
 heroSubtitle: Set the size of any existing line in points, in half-point steps. Bigger text that runs out of room is fitted automatically or flagged.
 editorMode: native
 editorSubTool: text
 ctaLabel: Upload PDF to Resize Text
-imageAlt: Font Size (pt) box in PDFMoneky during a pdf font size change online
-competitorNotes: "Sejda, PDF24 and Adobe Acrobat Online compete here. Common needs: enlarge tiny 7pt disclaimers, shrink a long name to fit one line. PDFMoneky pre-fills the detected size, accepts 0.5pt steps, and when text is too long it tries sizes down to 55% and wraps into empty space below before showing an error. Form-field font size is not adjustable; page does not target fillable-form size keywords."
+imageAlt: Font Size (pt) box in PDFMonkey during a pdf font size change online
+competitorNotes: "Sejda, PDF24 and Adobe Acrobat Online compete here. Common needs: enlarge tiny 7pt disclaimers, shrink a long name to fit one line. PDFMonkey pre-fills the detected size, accepts 0.5pt steps, and when text is too long it tries sizes down to 55% and wraps into empty space below before showing an error. Form-field font size is not adjustable; page does not target fillable-form size keywords."
 related:
   - slug: pdf-font-converter
     anchor: change font in pdf document
@@ -31,7 +31,7 @@ related:
     anchor: delete text from pdf
 ---
 
-Text size problems in PDFs come in two flavours: print so small you need to zoom to 200% to read it, or a corrected line that no longer fits where the old one was. A **pdf font size change online** with PDFMoneky handles both. You click a line, type a new size in points, and apply. The rest of the page stays exactly where it was.
+Text size problems in PDFs come in two flavours: print so small you need to zoom to 200% to read it, or a corrected line that no longer fits where the old one was. A **pdf font size change online** with PDFMonkey handles both. You click a line, type a new size in points, and apply. The rest of the page stays exactly where it was.
 
 ## Quick guide to points
 

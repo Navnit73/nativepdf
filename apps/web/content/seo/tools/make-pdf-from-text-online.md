@@ -27,13 +27,13 @@ supportingKeywords:
   - type text in pdf online
   - change text of pdf online
   - cant edit text in pdf
-title: Make PDF from Text Online | PDFMoneky
-description: Make PDF from text online free with PDFMoneky. Paste or type clean copy, choose page size and margins, and export an instant PDF.
+title: Make PDF from Text Online | PDFMonkey
+description: Make PDF from text online free with PDFMonkey. Paste or type clean copy, choose page size and margins, and export an instant PDF.
 h1: Make PDF from Text Online
 heroSubtitle: Paste or type formatted text, set page margins and font size, and generate a crisp PDF right in your browser.
 editorMode: native
 ctaLabel: Start Typing Text to PDF
-imageAlt: PDFMoneky text composer to make pdf from text online
+imageAlt: PDFMonkey text composer to make pdf from text online
 competitorNotes: "Pending text-to-PDF composer endpoint before publishing."
 draftReason: "Requires text-to-PDF composer UI and ReportLab generation endpoint."
 related:

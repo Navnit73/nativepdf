@@ -37,8 +37,7 @@ export function SeoHeader() {
     <header className="sticky top-0 z-30 border-b border-border/80 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-semibold text-slate-900">
-          <img src="/icon.svg" alt="" className="h-7 w-7" />
-          <span className="text-sm tracking-tight">PDFMoneky</span>
+          <img src="/logo.png" alt="PDFMonkey" width={394} height={128} className="h-10 w-auto" />
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm text-slate-600 md:flex" aria-label="Main navigation">
@@ -87,8 +86,7 @@ export function SeoFooter({ currentPath }: { currentPath?: string }) {
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-2">
             <Link href="/" className="flex items-center gap-2 font-semibold text-slate-900">
-              <img src="/icon.svg" alt="" className="h-6 w-6" />
-              <span className="text-sm">PDFMoneky</span>
+              <img src="/logo.png" alt="PDFMonkey" width={394} height={128} className="h-9 w-auto" />
             </Link>
             <p className="text-xs leading-relaxed text-slate-600">
               Browser-based PDF editing with genuine content-stream rewriting, universal form detection, and
@@ -125,7 +123,7 @@ export function SeoFooter({ currentPath }: { currentPath?: string }) {
         </div>
 
         <div className="mt-8 border-t border-border pt-5 text-center text-xs text-slate-500">
-          PDFMoneky · Free online PDF editor in your browser
+          PDFMonkey · Free online PDF editor in your browser
         </div>
       </div>
     </footer>

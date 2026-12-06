@@ -27,13 +27,13 @@ supportingKeywords:
   - add text to pdf form
   - copied text to pdf converter
   - edit text document online
-title: Convert Any Document to PDF | PDFMoneky
-description: Convert any document to PDF online free with PDFMoneky. Turn Word, spreadsheet, image, and text files into crisp PDFs ready to edit in your browser.
+title: Convert Any Document to PDF | PDFMonkey
+description: Convert any document to PDF online free with PDFMonkey. Turn Word, spreadsheet, image, and text files into crisp PDFs ready to edit in your browser.
 h1: Convert Any Document to PDF
 heroSubtitle: Convert Word docs, spreadsheets, images, and plain text into standard PDFs you can edit and share anywhere.
 editorMode: native
 ctaLabel: Upload Document to Convert
-imageAlt: PDFMoneky multi-format pipeline to convert any document to pdf
+imageAlt: PDFMonkey multi-format pipeline to convert any document to pdf
 competitorNotes: "Pending multi-format document converter backend before publishing."
 draftReason: "Requires multi-format document-to-PDF conversion worker (DOCX/XLSX/PPTX/TXT/Images -> PDF)."
 related:

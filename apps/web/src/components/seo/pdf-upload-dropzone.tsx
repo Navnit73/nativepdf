@@ -120,8 +120,8 @@ export function PdfUploadDropzone({
         }}
         className={`group cursor-pointer rounded-2xl border border-dashed px-6 py-10 text-center transition-colors sm:px-10 sm:py-12 ${
           dragging
-            ? "border-primary bg-blue-50/60"
-            : "border-slate-300 bg-slate-50/60 hover:border-primary/60 hover:bg-blue-50/30"
+            ? "border-primary bg-accent"
+            : "border-slate-300 bg-slate-50/60 hover:border-primary/60 hover:bg-accent/50"
         }`}
       >
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-white text-primary">

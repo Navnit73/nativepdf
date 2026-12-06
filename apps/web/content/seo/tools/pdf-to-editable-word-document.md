@@ -27,13 +27,13 @@ supportingKeywords:
   - pdf file to editable word converter
   - word to editable pdf converter
   - pdf to word file edit
-title: Convert PDF to Editable Word Document | PDFMoneky
-description: Convert PDF to editable Word document online free with PDFMoneky. Preserve headings, tables, and images inside a clean DOCX file.
+title: Convert PDF to Editable Word Document | PDFMonkey
+description: Convert PDF to editable Word document online free with PDFMonkey. Preserve headings, tables, and images inside a clean DOCX file.
 h1: Convert PDF to Editable Word Document
 heroSubtitle: Export PDF documents into clean, fully editable DOCX files while retaining fonts, tables, and graphics.
 editorMode: native
 ctaLabel: Upload PDF for Editable DOCX
-imageAlt: PDFMoneky converter to convert pdf to editable word document
+imageAlt: PDFMonkey converter to convert pdf to editable word document
 competitorNotes: "Pending PDF-to-DOCX conversion endpoint before publishing."
 draftReason: "Requires zero-AGPL PDF-to-DOCX conversion endpoint in services/pdf-engine."
 related:

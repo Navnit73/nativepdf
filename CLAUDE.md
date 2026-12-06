@@ -1,4 +1,4 @@
-# PDFMoneky
+# PDFMonkey
 
 Monorepo: `apps/web` (Next.js, pnpm) + `services/pdf-engine` (FastAPI, uv). See `apps/web/AGENTS.md` for Next.js rules.
 
@@ -28,7 +28,7 @@ After editing `.env.production`, reload through the ecosystem file (it is what r
 
 ## Domain: https://pdfmoneky.com (Cloudflare proxied)
 
-Brand: **PDFMoneky** (user-facing text). Internal identifiers keep the old `nativepdf` name on purpose
+Brand: **PDFMonkey** (user-facing text). Internal identifiers keep the old `nativepdf` name on purpose
 (repo, server dir, pm2 names, `NATIVEPDF_DATA_DIR`); renaming them would break the running deployment.
 
 | Item | Value |

@@ -4,7 +4,7 @@ import type { NativeSubTool, StudioMode } from "@/components/editor/pdf-canvas-s
 import type { EditorAnnotParam } from "@/lib/seo-content";
 
 export const metadata: Metadata = {
-  title: "PDF Editor Workspace | PDFMoneky",
+  title: "PDF Editor Workspace | PDFMonkey",
   robots: { index: false, follow: false },
 };
 

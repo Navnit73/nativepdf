@@ -8,14 +8,14 @@ silo: Edit
 primaryKeyword: pdf pass word remover
 supportingKeywords:
   - protected pdf to editable pdf
-title: PDF Pass Word Remover | PDFMoneky
-description: Unlock password-protected PDFs online free with PDFMoneky when you have permission. Remove open passwords cleanly in your browser.
+title: PDF Pass Word Remover | PDFMonkey
+description: Unlock password-protected PDFs online free with PDFMonkey when you have permission. Remove open passwords cleanly in your browser.
 h1: PDF Pass Word Remover
 heroSubtitle: Unlock a password-protected PDF you own so you can edit, print, and save an unlocked copy right in your browser.
 editorMode: native
 editorSubTool: text
 ctaLabel: Upload Protected PDF
-imageAlt: PDFMoneky pdf pass word remover workflow for unlocking encrypted PDFs
+imageAlt: PDFMonkey pdf pass word remover workflow for unlocking encrypted PDFs
 competitorNotes: "Pending dedicated unlock-and-save-decrypted backend flow before publishing."
 draftReason: "Requires backend unlock flow that saves a decrypted copy when the user provides a valid open password (currently validator checks password but raw encrypted bytes are stored)."
 related:

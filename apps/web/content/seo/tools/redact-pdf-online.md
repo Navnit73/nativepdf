@@ -13,8 +13,8 @@ supportingKeywords:
   - foia redaction pdf tool
   - redact bank account numbers pdf
   - verify pdf redaction worked
-title: Redact PDF Online Free | PDFMoneky
-description: Redact PDF online free. Drag a box over an SSN or account number and PDFMoneky deletes the text and pixels beneath it, then strips metadata on export.
+title: Redact PDF Online Free | PDFMonkey
+description: Redact PDF online free. Drag a box over an SSN or account number and PDFMonkey deletes the text and pixels beneath it, then strips metadata on export.
 h1: Redact PDF Online Free
 heroSubtitle: Remove Social Security numbers, account details, and names from a PDF for real. The text and image pixels under your box are deleted, not just covered.
 editorMode: native
@@ -33,7 +33,7 @@ related:
     anchor: edit resume pdf online free
 ---
 
-A black rectangle drawn on top of a Social Security number is not a redaction. The number is still in the file, and anyone can select it, copy it, or find it with search. When you **redact pdf online free** with PDFMoneky, the text and image pixels inside your box are removed from the page itself, and a solid fill takes their place.
+A black rectangle drawn on top of a Social Security number is not a redaction. The number is still in the file, and anyone can select it, copy it, or find it with search. When you **redact pdf online free** with PDFMonkey, the text and image pixels inside your box are removed from the page itself, and a solid fill takes their place.
 
 That matters when the PDF leaves your hands: a court filing, a records request response, a bank statement sent to a landlord, or a medical form sent to an employer. Below is how to do it, and how to prove to yourself it worked.
 

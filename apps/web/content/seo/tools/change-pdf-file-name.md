@@ -11,7 +11,7 @@ supportingKeywords:
   - change name in pdf
   - edit name in pdf online
   - pdf file name change online
-title: How to Change Name of PDF File on Any Device | PDFMoneky
+title: How to Change Name of PDF File on Any Device | PDFMonkey
 description: Change name of PDF file on Windows, Mac, iPhone, or Android in seconds, then fix the old title a browser tab still shows and edit names inside the page.
 h1: Change Name of PDF File
 heroSubtitle: Renaming takes a few seconds in your file manager. Here is how on each device, plus how to fix the old title that still appears when the PDF opens.
@@ -59,7 +59,7 @@ It matters most when you send the file to a client, a school, or an employer, be
 
 ## Fix the Title When You Change Name of PDF File
 
-1. Upload the PDF to PDFMoneky (up to 15 MB, no account).
+1. Upload the PDF to PDFMonkey (up to 15 MB, no account).
 2. Click Export.
 3. Leave **Strip document metadata & XMP** turned on. This clears the old title, author, and similar fields.
 4. Type the name you want in **Download File Name (optional)**. If you leave it blank, the download is called "exported-" plus the original name.
@@ -73,7 +73,7 @@ If the name you want to change is on the page itself, such as a person's name on
 
 1. Upload the PDF. It opens in Native Content mode.
 2. Click the line with the name. A blue box shows the line is editable.
-3. Retype it. PDFMoneky tries to match the original font, or you can choose Helvetica, Times Roman, or Courier and adjust size and colour.
+3. Retype it. PDFMonkey tries to match the original font, or you can choose Helvetica, Times Roman, or Courier and adjust size and colour.
 4. Repeat wherever the name appears, then export.
 
 If the page is a scan, the name is part of an image. Use Scanned OCR mode to recognise the text and retype it. Very decorative fonts on certificates may not match exactly, because edits use standard PDF fonts.
@@ -87,7 +87,7 @@ No. Renaming only changes the file name. The pages, text, and metadata inside ar
 Usually the file is open in another program. Close your PDF reader or browser tab and try again. On a work computer, the folder may also be read-only.
 
 ### Can I change the name of a PDF on a phone without an app?
-Yes. The Files app on iPhone and Android can rename it. PDFMoneky also runs in the phone's browser if you need to fix the title or text.
+Yes. The Files app on iPhone and Android can rename it. PDFMonkey also runs in the phone's browser if you need to fix the title or text.
 
 ### Will stripping metadata change how the document looks?
 No. It clears hidden fields like title and author. The pages look the same.

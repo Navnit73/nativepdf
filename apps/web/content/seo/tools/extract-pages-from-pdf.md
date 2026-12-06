@@ -13,14 +13,14 @@ supportingKeywords:
   - make new pdf from pages
   - copy pages from pdf online
   - extract chapter from pdf
-title: Extract Pages from PDF Free | PDFMoneky
+title: Extract Pages from PDF Free | PDFMonkey
 description: Extract pages from PDF free. Type a range like 12-16, click Keep These Pages, and download a smaller PDF while the original stays in Version History.
 h1: Extract Pages from PDF Free
 heroSubtitle: Keep just the pages you need, such as 12-16 or 3, 9, in a new smaller PDF. Your full original stays available to download.
 editorMode: pages
 ctaLabel: Upload PDF to Extract Pages
-imageAlt: PDFMoneky Keep These Pages box with a 12-16 range, used to extract pages from pdf free
-competitorNotes: "Page-one results (Smallpdf, iLovePDF, Adobe online, Sejda) present extraction as part of a split tool that can output several files or a ZIP. PDFMoneky makes one output PDF per extraction via Keep These Pages / Keep Only Pg N; this page states that limit, shows how to repeat it for a second file using Version History, and explains that the original is never lost."
+imageAlt: PDFMonkey Keep These Pages box with a 12-16 range, used to extract pages from pdf free
+competitorNotes: "Page-one results (Smallpdf, iLovePDF, Adobe online, Sejda) present extraction as part of a split tool that can output several files or a ZIP. PDFMonkey makes one output PDF per extraction via Keep These Pages / Keep Only Pg N; this page states that limit, shows how to repeat it for a second file using Version History, and explains that the original is never lost."
 related:
   - slug: rotate-pdf-pages
     anchor: rotate pdf pages online free
@@ -34,7 +34,7 @@ related:
     anchor: edit pdf pages online free
 ---
 
-Sometimes you only need part of a document: one chapter of a textbook, the two pages of a lease that mention parking, a single invoice from a monthly bundle. To **extract pages from pdf free** with PDFMoneky, type the pages you want into the Pages panel, for example "12-16", click Keep These Pages, and export. You get a new, smaller PDF containing only those pages.
+Sometimes you only need part of a document: one chapter of a textbook, the two pages of a lease that mention parking, a single invoice from a monthly bundle. To **extract pages from pdf free** with PDFMonkey, type the pages you want into the Pages panel, for example "12-16", click Keep These Pages, and export. You get a new, smaller PDF containing only those pages.
 
 Your full original is not thrown away. It stays in Version History, so you can download it again or go back and pull out a different set of pages.
 

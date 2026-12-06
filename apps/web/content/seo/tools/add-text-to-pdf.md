@@ -13,7 +13,7 @@ supportingKeywords:
   - insert text in pdf
   - add text boxes to pdf
   - type on pdf online
-title: Add Text to PDF Free, Type Anywhere on a Page | PDFMoneky
+title: Add Text to PDF Free, Type Anywhere on a Page | PDFMonkey
 description: Add text to PDF free by dragging a box on the page and typing. Set size and alignment, or add a callout note. No account, no watermark, 15 MB files.
 h1: Add Text to PDF Free
 heroSubtitle: Drag a box where the words should go, type them, and download the PDF. Use a callout when the text is a comment rather than part of the page.
@@ -33,7 +33,7 @@ related:
     anchor: annotate pdf online free
 ---
 
-Most of the time you need to put a few new words on a PDF: a date in a margin, an extra sentence under a paragraph, an address on a letter that was sent to you as a flat file. You can **add text to pdf free** in PDFMoneky by dragging a box over an empty part of the page and typing what should go there. The text is written into the page, so it prints and displays the same in every reader.
+Most of the time you need to put a few new words on a PDF: a date in a margin, an extra sentence under a paragraph, an address on a letter that was sent to you as a flat file. You can **add text to pdf free** in PDFMonkey by dragging a box over an empty part of the page and typing what should go there. The text is written into the page, so it prints and displays the same in every reader.
 
 There are two ways to do it, and one case where a different tool is the better fit. Pick the one that matches what you are adding.
 

@@ -12,7 +12,7 @@ supportingKeywords:
   - outline part of a pdf
   - box around text in pdf
   - circle an area in pdf
-title: Draw Box on PDF Online Free | PDFMoneky
+title: Draw Box on PDF Online Free | PDFMonkey
 description: Draw box on PDF online to outline a region on a drawing, floor plan, screenshot, or form. Pick a color, drag, and download. Free, no account, no watermark.
 h1: Draw Box on PDF Online
 heroSubtitle: Outline the exact spot you mean on plans, screenshots, and forms with a colored rectangle, so nobody has to guess what "this part" refers to.
@@ -34,7 +34,7 @@ related:
     anchor: highlight text in a pdf
 ---
 
-To **draw box on pdf online** with PDFMoneky, upload the file, choose **Rectangle Markup** in the Sign & Annotate panel, pick a color, drag a rectangle around the area, and click **Embed on Page**. It's free, there's no sign-up, and your download has no watermark.
+To **draw box on pdf online** with PDFMonkey, upload the file, choose **Rectangle Markup** in the Sign & Annotate panel, pick a color, drag a rectangle around the area, and click **Embed on Page**. It's free, there's no sign-up, and your download has no watermark.
 
 A box is the clearest way to say "this exact area" on a page that isn't mostly text: an architectural drawing, a floor plan, a screenshot of a bug, a scanned form. The outline is drawn onto the page, so it looks the same in any PDF reader and on paper.
 
@@ -56,7 +56,7 @@ Click **Embed on Page**. Add more boxes as needed on this or other pages, then e
 
 This is the most important thing on the page. A rectangle markup is an outline drawn on top of the page. It does not hide or remove anything inside it. Text inside the box can still be read, selected, searched, and copied.
 
-If your goal is to hide a name, account number, or anything else sensitive, don't use a box. Use PDFMoneky's redact tool instead, which deletes the text and image pixels under the area you select and fills it with solid black or white. Redaction is permanent in the exported file; a markup box is just a pointer.
+If your goal is to hide a name, account number, or anything else sensitive, don't use a box. Use PDFMonkey's redact tool instead, which deletes the text and image pixels under the area you select and fills it with solid black or white. Redaction is permanent in the exported file; a markup box is just a pointer.
 
 ## Tips and limits
 
@@ -64,7 +64,7 @@ If your goal is to hide a name, account number, or anything else sensitive, don'
 
 **Add a label.** A box says "here" but not "why". Pair it with a text callout ("move outlet 30 cm left") or a sticky note for longer explanations.
 
-**Rotated pages.** Landscape drawings are sometimes stored as rotated pages. If PDFMoneky reports that the page is rotated, use **Pages & Versions** to rotate it back to upright, draw your boxes, then rotate it again.
+**Rotated pages.** Landscape drawings are sometimes stored as rotated pages. If PDFMonkey reports that the page is rotated, use **Pages & Versions** to rotate it back to upright, draw your boxes, then rotate it again.
 
 **No ovals or arrows.** Only rectangles are available. In practice a rectangle reads just as clearly as a circle for marking an area.
 

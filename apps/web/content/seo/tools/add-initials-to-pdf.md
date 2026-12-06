@@ -12,7 +12,7 @@ supportingKeywords:
   - type initials on pdf
   - draw initials on pdf
   - initials on each page
-title: Add Initials to PDF Online Free | PDFMoneky
+title: Add Initials to PDF Online Free | PDFMonkey
 description: Add initials to PDF online on every page of a lease or contract. Draw or type your initials once, then place them page by page. Free, no account needed.
 h1: Add Initials to PDF Online
 heroSubtitle: Draw or type your initials once, then drop them into the initial box on each page of a lease, contract, or disclosure form.
@@ -34,7 +34,7 @@ related:
     anchor: fill and sign pdf online free
 ---
 
-To **add initials to pdf online** with PDFMoneky, upload the document, choose **Signature (Drawn or Typed)** in the Sign & Annotate panel, draw or type your initials, then drag a small box into the initial line on each page and click **Embed on Page**. No account, no watermark, and nothing to install.
+To **add initials to pdf online** with PDFMonkey, upload the document, choose **Signature (Drawn or Typed)** in the Sign & Annotate panel, draw or type your initials, then drag a small box into the initial line on each page and click **Embed on Page**. No account, no watermark, and nothing to install.
 
 Leases, rental agreements, loan disclosures, and employment contracts often ask you to initial the bottom of every page to show you read it. Printing, initialing by hand, and scanning a 12-page lease takes far longer than doing it in the browser.
 
@@ -82,7 +82,7 @@ When a seller crosses out a term and writes a new one, both sides often initial 
 ## Frequently Asked Questions
 
 ### Are initials added this way legally binding?
-Electronic signatures and initials are accepted for many everyday contracts in many countries, but rules vary by place and document type. PDFMoneky does not provide legal advice or a certificate-based digital signature, so check with the other party for important documents.
+Electronic signatures and initials are accepted for many everyday contracts in many countries, but rules vary by place and document type. PDFMonkey does not provide legal advice or a certificate-based digital signature, so check with the other party for important documents.
 
 ### Do I have to redraw my initials on each page?
 No. After you draw or type them, they stay loaded while you move between pages. Just drag a new box and click Embed on Page.

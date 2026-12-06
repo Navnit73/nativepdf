@@ -41,7 +41,7 @@ export async function generateMetadata({
       title: page.title,
       description: page.description,
       url: `${env.siteUrl}${canonicalPath}`,
-      siteName: "PDFMoneky",
+      siteName: "PDFMonkey",
       type: "website",
     },
     twitter: {
@@ -75,7 +75,7 @@ export default async function SeoToolRoutePage({
   const softwareSchema = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: `${page.h1} — PDFMoneky`,
+    name: `${page.h1} — PDFMonkey`,
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     browserRequirements: "Requires JavaScript. Requires HTML5.",
@@ -225,7 +225,7 @@ export default async function SeoToolRoutePage({
               Related PDF Tools
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              Continue working on your document with other browser-based PDFMoneky tools.
+              Continue working on your document with other browser-based PDFMonkey tools.
             </p>
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {relatedLinks.map((item) => (

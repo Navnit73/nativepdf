@@ -12,15 +12,15 @@ supportingKeywords:
   - image pdf to editable pdf
   - change pdf to editable pdf
   - make editable pdf online
-title: PDF to Editable PDF Online: Fix Read-Only Files | PDFMoneky
+title: PDF to Editable PDF Online: Fix Read-Only Files | PDFMonkey
 description: Turn a PDF to editable PDF online by finding out why it feels locked: no source file, a scan, a password, or a flat form. Then use the mode that fits.
 h1: PDF to Editable PDF Online
 heroSubtitle: A PDF that won't let you type usually has one of four causes. Find yours below and open the editing mode that handles it.
 editorMode: native
 editorSubTool: text
 ctaLabel: Upload a Read-Only PDF
-imageAlt: Read-only contract opened in PDFMoneky to go from pdf to editable pdf online
-competitorNotes: "SERP is led by Smallpdf, Sejda, Adobe Acrobat Online, PDF2Go and PDF Candy; many route users through PDF-to-Word conversion or paywall OCR. PDFMoneky does not convert to Word. It edits the PDF directly: Native Content for digital text, Scanned OCR for printed scans, Universal Forms for interactive or flat forms. It cannot remove a password you don't know or create new fillable fields. Absorbs the retired make-pdf-editable-free page."
+imageAlt: Read-only contract opened in PDFMonkey to go from pdf to editable pdf online
+competitorNotes: "SERP is led by Smallpdf, Sejda, Adobe Acrobat Online, PDF2Go and PDF Candy; many route users through PDF-to-Word conversion or paywall OCR. PDFMonkey does not convert to Word. It edits the PDF directly: Native Content for digital text, Scanned OCR for printed scans, Universal Forms for interactive or flat forms. It cannot remove a password you don't know or create new fillable fields. Absorbs the retired make-pdf-editable-free page."
 related:
   - slug: edit-pdf-text-online-free
     anchor: edit pdf text online free
@@ -36,7 +36,7 @@ related:
 
 A PDF is closer to a printout than a document. It records where each letter sits on the page, not the paragraphs and styles of the file it came from. That is why Chrome, Preview and the free Adobe Reader show it fine but won't let you click in and type. Going from **pdf to editable pdf online** does not require converting it to Word first. It requires knowing which of four situations you are in.
 
-PDFMoneky has a separate mode for each case. Upload once (free, no account, up to 15 MB) and switch between them in the left panel.
+PDFMonkey has a separate mode for each case. Upload once (free, no account, up to 15 MB) and switch between them in the left panel.
 
 ## Why your PDF is read-only
 
@@ -51,7 +51,7 @@ Each page is a picture of paper. There are no letters in the file to edit, which
 Fix: Scanned OCR mode. It reads printed text on the page, lets you retype a word or line (the background behind it is repainted), and adds a hidden text layer so search and copy work. It struggles with handwriting and blurry, low-resolution scans.
 
 ### 3. It asks for a password
-A PDF with an open password cannot be read at all until it is unlocked. If you know the password, click Password-protected PDF? under the upload box and enter it. If you don't, PDFMoneky cannot remove it, and neither should any honest tool. Ask whoever sent the file.
+A PDF with an open password cannot be read at all until it is unlocked. If you know the password, click Password-protected PDF? under the upload box and enter it. If you don't, PDFMonkey cannot remove it, and neither should any honest tool. Ask whoever sent the file.
 
 ### 4. It is a form, but nothing is clickable
 Some forms have real fields; many are just lines and boxes printed in a Word export.
@@ -82,10 +82,10 @@ If your goal is a document you will keep rewriting for weeks, ask the author for
 ## Frequently Asked Questions
 
 ### Do I need to convert my PDF to Word to edit it?
-No. Converting to Word often shifts the layout, fonts and spacing. PDFMoneky edits the text inside the PDF, so the rest of the page stays where it was.
+No. Converting to Word often shifts the layout, fonts and spacing. PDFMonkey edits the text inside the PDF, so the rest of the page stays where it was.
 
 ### Why does my PDF say it is secured even though it opens fine?
-Some PDFs have permission flags that ask viewer apps to block editing, without an open password. PDFMoneky shows a notice when it finds these restrictions. Respect the sender's intent: if it is a contract or certificate, ask for an editable copy rather than altering it.
+Some PDFs have permission flags that ask viewer apps to block editing, without an open password. PDFMonkey shows a notice when it finds these restrictions. Respect the sender's intent: if it is a contract or certificate, ask for an editable copy rather than altering it.
 
 ### Can I make a scanned PDF searchable at the same time as editing it?
 Yes. Running Scanned OCR on a page adds an invisible text layer, so Ctrl+F and copy-paste work after you export.

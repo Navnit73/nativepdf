@@ -12,14 +12,14 @@ supportingKeywords:
   - update chart image in pdf
   - replace picture in pdf free
   - pdf image swap without software
-title: Replace Image in PDF Online | PDFMoneky
+title: Replace Image in PDF Online | PDFMonkey
 description: Replace image in PDF online for free. Click an old logo, photo, or chart, upload a PNG or JPEG, and download the updated PDF with no account needed.
 h1: Replace Image in PDF Online
 heroSubtitle: Swap an old logo, a dated headshot, or last quarter's chart for a new PNG or JPEG. Click the image, upload the new one, download the PDF.
 editorMode: native
 editorSubTool: image
 ctaLabel: Upload PDF to Replace an Image
-imageAlt: PDFMoneky image tool used to replace image in pdf online by swapping a company logo
+imageAlt: PDFMonkey image tool used to replace image in pdf online by swapping a company logo
 competitorNotes: "Page-1 tools (Sejda, PDFescape, Adobe online, Smallpdf) mostly let you add images on top of a page; true in-place replacement is rarer and often paid. Few say when replacement is impossible. This page covers in-place replacement only and states the limits: no adding a new image, and scanned or flattened pages have no separate image object to replace."
 related:
   - slug: redact-pdf-online
@@ -34,7 +34,7 @@ related:
     anchor: edit pdf text online free
 ---
 
-Your company rebranded, but the brochure PDF still has the old logo. Or the speaker bio has a headshot from eight years ago, or a report shows a chart with last quarter's numbers. If you need to **replace image in pdf online** without the original design file, PDFMoneky lets you click the existing picture and drop a new one into its place.
+Your company rebranded, but the brochure PDF still has the old logo. Or the speaker bio has a headshot from eight years ago, or a report shows a chart with last quarter's numbers. If you need to **replace image in pdf online** without the original design file, PDFMonkey lets you click the existing picture and drop a new one into its place.
 
 It is free, needs no account, and adds no watermark. Here is how it works, and the honest list of cases where it will not.
 

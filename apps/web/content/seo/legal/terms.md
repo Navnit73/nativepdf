@@ -1,12 +1,12 @@
 ---
 status: published
-title: Terms of Use | PDFMoneky
-description: The rules for using PDFMoneky's free online PDF editor: acceptable use, file limits, your content, and the limits of our responsibility.
+title: Terms of Use | PDFMonkey
+description: The rules for using PDFMonkey's free online PDF editor: acceptable use, file limits, your content, and the limits of our responsibility.
 h1: Terms of Use
 updated: "[FILL IN: date you publish this]"
 ---
 
-These terms apply when you use PDFMoneky (the "service"), operated by [FILL IN: legal name], [FILL IN: country]. By using the service you agree to them. If you do not agree, please do not use it.
+These terms apply when you use PDFMonkey (the "service"), operated by [FILL IN: legal name], [FILL IN: country]. By using the service you agree to them. If you do not agree, please do not use it.
 
 > Have a lawyer review these terms before publishing.
 
@@ -14,7 +14,7 @@ These terms apply when you use PDFMoneky (the "service"), operated by [FILL IN: 
 You keep all rights to the documents you upload. You give us permission only to store and process them so the service can work for you (displaying, editing, exporting). See the [Privacy Policy](/privacy) for how long files are kept.
 
 ## Acceptable use
-Only edit documents you own or have the right to change. Do not use PDFMoneky to:
+Only edit documents you own or have the right to change. Do not use PDFMonkey to:
 - forge or alter signatures, IDs, certificates, invoices, bank statements, or any other document to deceive someone;
 - upload material that is illegal or that you have no right to share;
 - break, overload, or probe the service, or get around usage limits.

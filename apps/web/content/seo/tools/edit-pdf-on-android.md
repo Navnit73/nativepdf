@@ -13,7 +13,7 @@ supportingKeywords:
   - edit pdf from google drive android
   - edit pdf on android tablet
   - save edited pdf to downloads
-title: Edit PDF on Android Free in Chrome | PDFMoneky
+title: Edit PDF on Android Free in Chrome | PDFMonkey
 description: Edit PDF on Android free from Chrome. Pick a file from Downloads or Drive, tap any line to retype it, then save the fixed PDF to Downloads. No app to install.
 h1: Edit PDF on Android Free
 heroSubtitle: Pick a PDF from Downloads or Google Drive, tap the words you need to change, and save the fixed file back to your phone.

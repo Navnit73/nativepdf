@@ -13,14 +13,14 @@ supportingKeywords:
   - change existing text in pdf mac
   - mac pdf editor no download
   - edit pdf in safari on mac
-title: Edit PDF on Mac Free, Change Real Text | PDFMoneky
+title: Edit PDF on Mac Free, Change Real Text | PDFMonkey
 description: Edit PDF on Mac free in Safari or Chrome. Change the existing words that Preview cannot touch, keep the original font, and download the fixed PDF. No install.
 h1: Edit PDF on Mac Free
 heroSubtitle: Preview is great for signing and notes, but it cannot change the words already on the page. This can, right in your browser.
 editorMode: native
 editorSubTool: text
 ctaLabel: Upload PDF from Mac
-imageAlt: PDFMoneky in Safari on a MacBook to edit pdf on mac free
+imageAlt: PDFMonkey in Safari on a MacBook to edit pdf on mac free
 competitorNotes: "Page-1 results are Apple's Preview support pages, paid apps (PDF Expert, Acrobat, PDFpen) with trials, and listicles. Preview guides imply you can edit text but only show adding text boxes. This page is explicit about what Preview does well and the one thing it cannot do, then gives a free browser alternative for changing existing text."
 related:
   - slug: edit-pdf-on-iphone

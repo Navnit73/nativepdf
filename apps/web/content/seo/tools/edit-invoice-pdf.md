@@ -13,7 +13,7 @@ supportingKeywords:
   - fix line item on invoice
   - update invoice number pdf
   - freelancer invoice correction pdf
-title: Edit Invoice PDF Online Free | PDFMoneky
+title: Edit Invoice PDF Online Free | PDFMonkey
 description: Edit invoice PDF online free. Fix a wrong due date, client address, or line item on your own invoice, or reuse last month's as a template. No account.
 h1: Edit Invoice PDF Online Free
 heroSubtitle: Correct a due date, a client address, or a line item on an invoice you issued, without rebuilding it in your billing app.
@@ -35,7 +35,7 @@ related:
     anchor: edit pdf text online free
 ---
 
-You emailed an invoice and the client wrote back: the due date says the 1st instead of the 15th, or their company moved and the address is wrong. Maybe you made the invoice in a template you no longer have, or your billing app trial ran out. You can **edit invoice pdf online free** with PDFMoneky by clicking the wrong line and typing the right value.
+You emailed an invoice and the client wrote back: the due date says the 1st instead of the 15th, or their company moved and the address is wrong. Maybe you made the invoice in a template you no longer have, or your billing app trial ran out. You can **edit invoice pdf online free** with PDFMonkey by clicking the wrong line and typing the right value.
 
 This is for freelancers and small businesses correcting invoices they issued themselves. Use it only on your own documents, never to alter an invoice someone else sent you.
 

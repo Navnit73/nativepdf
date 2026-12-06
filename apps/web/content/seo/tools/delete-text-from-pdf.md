@@ -12,7 +12,7 @@ supportingKeywords:
   - remove text from pdf online free
   - how to remove words in pdf
   - delete text in pdf document
-title: Delete Text from PDF So It Is Really Gone | PDFMoneky
+title: Delete Text from PDF So It Is Really Gone | PDFMonkey
 description: Delete text from PDF pages so search and copy cannot find it. Draw a box, remove the words with a white fill, then check the export. Free, no account.
 h1: Delete Text from PDF
 heroSubtitle: Remove words, lines, or whole blocks from a PDF. The characters under your box are deleted from the file, and a white fill leaves clean blank space.
@@ -21,7 +21,7 @@ editorSubTool: redact
 redactFill: white
 ctaLabel: Upload PDF to Delete Text
 imageAlt: Redact tool set to white fill used to delete text from pdf on a contract page
-competitorNotes: "Several free tools (PDFescape, basic Smallpdf tools) 'erase' by drawing a white rectangle, which leaves the words searchable and copyable underneath. Forum threads recommend the Ctrl+F and copy-paste tests. PDFMoneky's redact tool removes the text and image pixels inside the box; this page sets White fill and shows how to verify the result."
+competitorNotes: "Several free tools (PDFescape, basic Smallpdf tools) 'erase' by drawing a white rectangle, which leaves the words searchable and copyable underneath. Forum threads recommend the Ctrl+F and copy-paste tests. PDFMonkey's redact tool removes the text and image pixels inside the box; this page sets White fill and shows how to verify the result."
 related:
   - slug: add-text-to-pdf
     anchor: add text to pdf free
@@ -35,7 +35,7 @@ related:
     anchor: fix typo in pdf online
 ---
 
-If you want to delete text from PDF pages, the question that matters is whether the words are gone or only hidden. Plenty of tools paint a white rectangle over the words. The page looks clean, but the text is still in the file, and anyone can find it with search or copy it out. PDFMoneky removes the characters themselves. You draw a box, the text and any image pixels inside it are deleted, and the area is filled with white so the page looks like the words were never there.
+If you want to delete text from PDF pages, the question that matters is whether the words are gone or only hidden. Plenty of tools paint a white rectangle over the words. The page looks clean, but the text is still in the file, and anyone can find it with search or copy it out. PDFMonkey removes the characters themselves. You draw a box, the text and any image pixels inside it are deleted, and the area is filled with white so the page looks like the words were never there.
 
 ## How to Delete Text from PDF Pages
 

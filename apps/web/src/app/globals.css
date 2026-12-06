@@ -2,24 +2,24 @@
 
 :root {
   --background: #f8fafc;
-  --foreground: #0f172a;
+  --foreground: #17191d;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #17191d;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #1d4ed8;
+  --popover-foreground: #17191d;
+  --primary: #ea1717; /* brand #EF1717 nudged to 4.5:1 for white button text */
   --primary-foreground: #ffffff;
   --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
+  --secondary-foreground: #17191d;
   --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #eff6ff;
-  --accent-foreground: #1e40af;
+  --muted-foreground: #737373; /* brand gray #777 nudged to 4.5:1 */
+  --accent: #fef2f2;
+  --accent-foreground: #b21111;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --border: #e2e8f0;
   --input: #cbd5e1;
-  --ring: #2563eb;
+  --ring: #ef1717;
   --radius: 0.5rem;
 }
 

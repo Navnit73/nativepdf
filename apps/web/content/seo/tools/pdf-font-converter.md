@@ -12,7 +12,7 @@ supportingKeywords:
   - change text font in pdf
   - edit font on pdf
   - change font in pdf file
-title: Change Font in PDF Document | PDFMoneky
+title: Change Font in PDF Document | PDFMonkey
 description: Change font in PDF document lines to Helvetica, Times Roman or Courier, with bold or italic. Free, in your browser. See which fonts are offered and the limits.
 h1: Change Font in PDF Document
 heroSubtitle: Pick a line, choose Helvetica, Times Roman or Courier (with bold or italic versions), and apply. The choice is limited to these standard PDF fonts.
@@ -20,7 +20,7 @@ editorMode: native
 editorSubTool: text
 ctaLabel: Upload PDF to Change Fonts
 imageAlt: Font Family dropdown with Helvetica, Times and Courier to change font in pdf document
-competitorNotes: "Sejda, PDF Candy and HiPDF rank here, some with hourly free limits. PDFMoneky offers eight standard-font choices in the Font Family list (Helvetica, Helvetica Bold, Helvetica Italic, Times Roman, Times Bold, Times Italic, Courier, Courier Bold) plus auto-match. No custom font upload, no whole-document font swap, no changing the font inside form fields. Page states these limits plainly."
+competitorNotes: "Sejda, PDF Candy and HiPDF rank here, some with hourly free limits. PDFMonkey offers eight standard-font choices in the Font Family list (Helvetica, Helvetica Bold, Helvetica Italic, Times Roman, Times Bold, Times Italic, Courier, Courier Bold) plus auto-match. No custom font upload, no whole-document font swap, no changing the font inside form fields. Page states these limits plainly."
 related:
   - slug: edit-pdf-same-font
     anchor: edit pdf text with same font
@@ -32,7 +32,7 @@ related:
     anchor: edit resume pdf online free
 ---
 
-People want a different typeface in a PDF for a few practical reasons: a heading that should be bold, a block of code that should be monospaced, or one line that came out in the wrong style. PDFMoneky lets you **change font in pdf document** text one line at a time. You choose from the standard PDF fonts, which every PDF reader displays the same way.
+People want a different typeface in a PDF for a few practical reasons: a heading that should be bold, a block of code that should be monospaced, or one line that came out in the wrong style. PDFMonkey lets you **change font in pdf document** text one line at a time. You choose from the standard PDF fonts, which every PDF reader displays the same way.
 
 The list is short, and that is deliberate. It covers three families in a few weights. You cannot pick Arial, Calibri, Garamond or a font from your computer.
 

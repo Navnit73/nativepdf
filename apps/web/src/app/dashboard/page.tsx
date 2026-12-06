@@ -138,7 +138,7 @@ export default function DashboardPage() {
                 if (file) void handleUploadFile(file);
               }}
               onClick={() => !uploading && fileInputRef.current?.click()}
-              className="cursor-pointer rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-4 py-8 text-center transition-colors hover:border-primary hover:bg-blue-50/40 sm:py-12"
+              className="cursor-pointer rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-4 py-8 text-center transition-colors hover:border-primary hover:bg-accent/50 sm:py-12"
             >
               {uploading ? (
                 <span className="mx-auto mb-3 block h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-primary" />

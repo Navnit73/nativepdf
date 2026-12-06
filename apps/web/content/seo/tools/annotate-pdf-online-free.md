@@ -13,7 +13,7 @@ supportingKeywords:
   - pdf annotation for students
   - review a pdf with comments
   - mark up lecture notes pdf
-title: Annotate PDF Online Free | PDFMoneky
+title: Annotate PDF Online Free | PDFMonkey
 description: Annotate PDF online free in your browser. Add highlights, underlines, boxes, sticky notes, and callouts that open in any PDF reader. No account needed.
 h1: Annotate PDF Online Free
 heroSubtitle: Highlight, underline, box, comment, and call out anything in a PDF from your browser, then download a file that opens in every reader.
@@ -35,7 +35,7 @@ related:
     anchor: highlight text in a pdf
 ---
 
-You can **annotate pdf online free** in PDFMoneky: upload the file, open **Sign & Annotate**, pick a markup type, drag a box on the page, and click **Embed on Page**. There is no account to create, no watermark on the download, and files up to 15 MB are accepted.
+You can **annotate pdf online free** in PDFMonkey: upload the file, open **Sign & Annotate**, pick a markup type, drag a box on the page, and click **Embed on Page**. There is no account to create, no watermark on the download, and files up to 15 MB are accepted.
 
 Highlights, underlines, boxes, callouts, and signatures are drawn onto the page itself, so a teacher who opens your file in a desktop reader, or a colleague on a tablet, sees exactly what you placed and it prints the same way. Sticky notes are different: they are native PDF comments that the reader opens, replies to, or deletes in their own app.
 

@@ -40,7 +40,7 @@ const SAMPLE_DIAG: DocumentDiagnostics = {
   warnings: [],
 };
 
-describe("PDFMoneky SaaS Core (Security, RBAC, Versioning, Quotas)", () => {
+describe("PDFMonkey SaaS Core (Security, RBAC, Versioning, Quotas)", () => {
   let tmpDir: string;
   let db: AppDatabase;
   let storage: ObjectStorage;

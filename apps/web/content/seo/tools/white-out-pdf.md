@@ -10,7 +10,7 @@ supportingKeywords:
   - white out text on pdf
   - white out on pdf
   - edit pdf white out
-title: White Out PDF Online Free, Like Correction Tape | PDFMoneky
+title: White Out PDF Online Free, Like Correction Tape | PDFMonkey
 description: White out PDF online free. Cover a mistake with a white box that removes the text under it, then type the correction on top. No account or watermark.
 h1: White Out PDF Online Free
 heroSubtitle: The digital version of correction tape. Blank out a wrong date, price, or name, then type the right one in the same spot if you need to.
@@ -19,7 +19,7 @@ editorSubTool: redact
 redactFill: white
 ctaLabel: Upload PDF to White Out
 imageAlt: White box drawn over a wrong date to white out pdf online free
-competitorNotes: "Sejda, PDF2Go, HiPDF, and PDFescape all have whiteout tools; PDFescape documents that its whiteout is a cosmetic white rectangle that leaves the text selectable underneath. PDFMoneky opens the redact tool with White fill and no label, which removes the text and pixels under the box. Page angle: correction-tape workflow (white out, then retype), with a short note on when black redaction is the right choice."
+competitorNotes: "Sejda, PDF2Go, HiPDF, and PDFescape all have whiteout tools; PDFescape documents that its whiteout is a cosmetic white rectangle that leaves the text selectable underneath. PDFMonkey opens the redact tool with White fill and no label, which removes the text and pixels under the box. Page angle: correction-tape workflow (white out, then retype), with a short note on when black redaction is the right choice."
 related:
   - slug: highlight-pdf-text
     anchor: highlight text in a pdf
@@ -33,7 +33,7 @@ related:
     anchor: edit pdf using word
 ---
 
-Correction tape on paper does two things: it hides the mistake and gives you a clean spot to write the fix. You can white out pdf online free the same way. Draw a box over the wrong text, and PDFMoneky removes what is under it and leaves plain white. Then, if you want, type the correct value in the space.
+Correction tape on paper does two things: it hides the mistake and gives you a clean spot to write the fix. You can white out pdf online free the same way. Draw a box over the wrong text, and PDFMonkey removes what is under it and leaves plain white. Then, if you want, type the correct value in the space.
 
 Unlike tape, nothing is left underneath. The original words are deleted from the page, so they cannot be found by search or peeled back by copying.
 
@@ -64,7 +64,7 @@ Export the PDF. You can rename the file in the same step.
 
 ## A Faster Option for Typed Text
 
-If the mistake is in normal typed text (not a scan), you may not need white-out at all. In Native Content mode, click the line with the error. It shows a blue box, and you can retype it directly. PDFMoneky tries to match the original font, or you can pick Helvetica, Times Roman, or Courier and set the size and colour. That replaces the wrong words in one step instead of two.
+If the mistake is in normal typed text (not a scan), you may not need white-out at all. In Native Content mode, click the line with the error. It shows a blue box, and you can retype it directly. PDFMonkey tries to match the original font, or you can pick Helvetica, Times Roman, or Courier and set the size and colour. That replaces the wrong words in one step instead of two.
 
 White-out is the better choice when the item is part of a scan, a stamp, a logo-like mark, or when you want the spot left blank.
 

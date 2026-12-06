@@ -1,6 +1,10 @@
 import { ImageResponse } from "next/og";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { getPublishedToolPageBySlug, getPublishedToolPages } from "@/lib/seo-content";
 
+// Rendered at build time from public/ (also present next to server.js in the standalone output).
+const logoSrc = `data:image/png;base64,${readFileSync(join(process.cwd(), "public/logo.png")).toString("base64")}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -31,38 +35,20 @@ export default async function ToolOpenGraphImage({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px",
-          background: "linear-gradient(135deg, #eff6ff 0%, #ffffff 55%, #f8fafc 100%)",
-          color: "#0f172a",
+          background: "linear-gradient(135deg, #fef2f2 0%, #ffffff 55%, #f8fafc 100%)",
+          color: "#17191d",
           fontFamily: "system-ui, sans-serif",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-            <div
-              style={{
-                width: "48px",
-                height: "48px",
-                borderRadius: "10px",
-                background: "#1d4ed8",
-                color: "#ffffff",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "22px",
-                fontWeight: 700,
-              }}
-            >
-              NP
-            </div>
-            <div style={{ fontSize: "26px", fontWeight: 700 }}>PDFMoneky</div>
-          </div>
+          <img src={logoSrc} height={100} width={Math.round(100 * 394 / 128)} alt="" />
           <div
             style={{
               display: "flex",
               padding: "8px 18px",
               borderRadius: "999px",
-              background: "#dbeafe",
-              color: "#1e40af",
+              background: "#fee2e2",
+              color: "#b21111",
               fontSize: "18px",
               fontWeight: 600,
             }}
@@ -78,7 +64,7 @@ export default async function ToolOpenGraphImage({
           <div style={{ fontSize: "24px", lineHeight: 1.4, color: "#475569" }}>{subtitle}</div>
         </div>
 
-        <div style={{ display: "flex", gap: "24px", fontSize: "20px", color: "#1d4ed8", fontWeight: 600 }}>
+        <div style={{ display: "flex", gap: "24px", fontSize: "20px", color: "#ef1717", fontWeight: 600 }}>
           <span>Free online tool</span>
           <span>·</span>
           <span>No watermark</span>

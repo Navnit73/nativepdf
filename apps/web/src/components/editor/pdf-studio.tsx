@@ -828,7 +828,7 @@ export function PdfStudio({
                 }}
                 className={`flex items-start gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors cursor-pointer ${
                   active
-                    ? "bg-accent text-accent-foreground border border-blue-200"
+                    ? "bg-accent text-accent-foreground border border-primary/30"
                     : "text-slate-700 hover:bg-slate-50 border border-transparent"
                 }`}
               >
@@ -1265,7 +1265,7 @@ export function PdfStudio({
                         key={field.field_id}
                         className={`rounded-md border p-2.5 space-y-1.5 ${
                           selectedFieldId === field.field_id
-                            ? "border-primary bg-blue-50/40"
+                            ? "border-primary bg-accent"
                             : "border-border bg-slate-50/50"
                         }`}
                       >
@@ -1657,7 +1657,7 @@ export function PdfStudio({
                       key={v._id}
                       className={`rounded-md border p-2.5 text-xs ${
                         v._id === doc.currentVersionId
-                          ? "border-primary bg-blue-50/40"
+                          ? "border-primary bg-accent"
                           : "border-border bg-slate-50/50"
                       }`}
                     >

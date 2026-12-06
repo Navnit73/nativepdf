@@ -27,13 +27,13 @@ supportingKeywords:
   - best ocr pdf to word
   - convert pdf to ocr word online
   - convert ocr pdf to word online
-title: PDF to Word OCR Free | PDFMoneky
-description: Run PDF to Word OCR free online with PDFMoneky. Convert scanned image PDFs into editable DOCX files with optical character recognition.
+title: PDF to Word OCR Free | PDFMonkey
+description: Run PDF to Word OCR free online with PDFMonkey. Convert scanned image PDFs into editable DOCX files with optical character recognition.
 h1: PDF to Word OCR Free
 heroSubtitle: Recognize scanned PDF pages with OCR and export cleanly into an editable Microsoft Word document.
 editorMode: ocr
 ctaLabel: Upload Scanned PDF for Word OCR
-imageAlt: PDFMoneky converter for pdf to word ocr free processing
+imageAlt: PDFMonkey converter for pdf to word ocr free processing
 competitorNotes: "Pending OCR-to-DOCX export endpoint before publishing."
 draftReason: "Requires OCR-to-DOCX export pipeline in services/pdf-engine."
 related:

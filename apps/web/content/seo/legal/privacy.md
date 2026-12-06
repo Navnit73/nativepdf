@@ -1,12 +1,12 @@
 ---
 status: published
-title: Privacy Policy | PDFMoneky
-description: How PDFMoneky handles your PDFs and account data: encrypted storage, automatic deletion of guest files after 24 hours, and no ads or trackers.
+title: Privacy Policy | PDFMonkey
+description: How PDFMonkey handles your PDFs and account data: encrypted storage, automatic deletion of guest files after 24 hours, and no ads or trackers.
 h1: Privacy Policy
 updated: "[FILL IN: date you publish this]"
 ---
 
-This policy explains what PDFMoneky collects when you use the site, why, how long it is kept, and how to have it deleted. PDFMoneky is operated by [FILL IN: legal name of the person or company running the site], [FILL IN: country]. Questions go to [FILL IN: privacy contact email].
+This policy explains what PDFMonkey collects when you use the site, why, how long it is kept, and how to have it deleted. PDFMonkey is operated by [FILL IN: legal name of the person or company running the site], [FILL IN: country]. Questions go to [FILL IN: privacy contact email].
 
 > Have a lawyer check this page against the laws that apply to you (for example GDPR in the EU/UK or CCPA in California) before publishing.
 
