@@ -1,4 +1,4 @@
-# NativePDF — Implementation Roadmap & Execution Plan
+# PDFMoneky — Implementation Roadmap & Execution Plan
 
 **Goal:** Deliver a production-ready, zero-AGPL B2C + B2B intelligent PDF editing SaaS with genuine native PDF editing, universal form detection/filling, scanned PDF OCR + background reconstruction, full undo/redo versioning, B2B RBAC/API/bulk jobs/audit logs, and automated unit, integration, visual regression, and browser E2E tests.
 

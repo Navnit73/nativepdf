@@ -10,7 +10,7 @@ supportingKeywords:
   - replace signature in pdf
   - remove signature from pdf
   - signature pdf editor
-title: Edit Signature in PDF: Remove and Re-Sign | NativePDF
+title: Edit Signature in PDF: Remove and Re-Sign | PDFMoneky
 description: Edit signature in PDF by clearing your old signature with a white redaction and signing again. Works for marks you placed yourself, free in your browser.
 h1: Edit Signature in PDF
 heroSubtitle: A saved signature is part of the page, so you cannot drag it. Clear your old one cleanly, then add a new signature in the right spot and size.
@@ -18,7 +18,7 @@ editorMode: annotate
 editorAnnot: signature
 ctaLabel: Upload PDF to Fix Signature
 imageAlt: White redaction box over an old signature before re-signing, to edit signature in pdf
-competitorNotes: "Most results recycle generic 'how to sign a PDF' pages and never explain that a placed signature is flattened into the page. NativePDF's honest route: Undo or Version History while still editing; Redact with White fill plus a new signature for a downloaded file; Replace Img when the signature is an embedded image. Certificate-signed documents cannot be edited without breaking the signature, and the page keeps to the reader's own signature."
+competitorNotes: "Most results recycle generic 'how to sign a PDF' pages and never explain that a placed signature is flattened into the page. PDFMoneky's honest route: Undo or Version History while still editing; Redact with White fill plus a new signature for a downloaded file; Replace Img when the signature is an embedded image. Certificate-signed documents cannot be edited without breaking the signature, and the page keeps to the reader's own signature."
 related:
   - slug: fill-and-sign-pdf-online-free
     anchor: fill and sign pdf online free

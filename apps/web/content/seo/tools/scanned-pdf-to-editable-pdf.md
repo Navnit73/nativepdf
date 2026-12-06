@@ -10,14 +10,14 @@ supportingKeywords:
   - convert scanned pdf to text pdf
   - convert scanned pdf to text
   - scan pdf and convert to text
-title: Scanned PDF to Editable PDF Online | NativePDF
+title: Scanned PDF to Editable PDF Online | PDFMoneky
 description: Change words on a scanned page, scanned PDF to editable PDF online: OCR finds each line, you retype it, and the paper behind the old text is repainted.
 h1: Scanned PDF to Editable PDF Online
 heroSubtitle: Fix a date, name or figure on a scanned page without retyping the whole document or converting it to Word.
 editorMode: ocr
 ctaLabel: Upload Scanned PDF to Edit
 imageAlt: Retyping a detected line while turning a scanned pdf to editable pdf online
-competitorNotes: "Adobe Acrobat Online, iLovePDF, Smallpdf and PDF24 mostly offer scan-to-Word conversion (layouts often shift) or a read-only searchable layer. NativePDF keeps the file as a PDF: OCR detects each printed line, the user retypes it, the background is repainted (OpenCV Telea inpainting or a solid paper colour), and the new text is drawn in a standard font at the estimated size and ink colour. Matching is approximate; handwriting is not supported. No Word export."
+competitorNotes: "Adobe Acrobat Online, iLovePDF, Smallpdf and PDF24 mostly offer scan-to-Word conversion (layouts often shift) or a read-only searchable layer. PDFMoneky keeps the file as a PDF: OCR detects each printed line, the user retypes it, the background is repainted (OpenCV Telea inpainting or a solid paper colour), and the new text is drawn in a standard font at the estimated size and ink colour. Matching is approximate; handwriting is not supported. No Word export."
 related:
   - slug: pdf-ocr-online-free
     anchor: online free pdf ocr
@@ -29,7 +29,7 @@ related:
     anchor: edit pdf text online free
 ---
 
-You have a scan of a printed page and one thing on it is wrong: last year's date, a misspelled name, an old phone number. Normally you can't click into a scan, because it is a photo of paper. Going from **scanned pdf to editable pdf online** in NativePDF works differently from converting to Word. The file stays a PDF. OCR finds each printed line, you retype the one you want to change, the paper behind the old words is repainted, and the new text is drawn in its place.
+You have a scan of a printed page and one thing on it is wrong: last year's date, a misspelled name, an old phone number. Normally you can't click into a scan, because it is a photo of paper. Going from **scanned pdf to editable pdf online** in PDFMoneky works differently from converting to Word. The file stays a PDF. OCR finds each printed line, you retype the one you want to change, the paper behind the old words is repainted, and the new text is drawn in its place.
 
 Nothing to install and no account needed. Files up to 15 MB, in any modern browser.
 

@@ -40,7 +40,7 @@ const SAMPLE_DIAG: DocumentDiagnostics = {
   warnings: [],
 };
 
-describe("NativePDF SaaS Core (Security, RBAC, Versioning, Quotas)", () => {
+describe("PDFMoneky SaaS Core (Security, RBAC, Versioning, Quotas)", () => {
   let tmpDir: string;
   let db: AppDatabase;
   let storage: ObjectStorage;

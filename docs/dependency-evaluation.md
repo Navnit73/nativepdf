@@ -7,7 +7,7 @@
 
 ## 1. Commercial Licensing Risk Assessment (Why Zero-AGPL Matters)
 
-NativePDF is a **closed-source commercial B2C/B2B SaaS platform**. Under the **GNU Affero General Public License v3 (AGPLv3)** Section 13 (Remote Network Interaction), deploying an AGPLv3 library inside a server-side microservice accessed by users over HTTP legally obligates the operator to disclose the full corresponding source code of the SaaS application under AGPLv3—unless a paid commercial license is purchased from the copyright holder.
+PDFMoneky is a **closed-source commercial B2C/B2B SaaS platform**. Under the **GNU Affero General Public License v3 (AGPLv3)** Section 13 (Remote Network Interaction), deploying an AGPLv3 library inside a server-side microservice accessed by users over HTTP legally obligates the operator to disclose the full corresponding source code of the SaaS application under AGPLv3—unless a paid commercial license is purchased from the copyright holder.
 
 | Library | License | SaaS Commercial Risk | Decision |
 | :--- | :--- | :--- | :--- |
@@ -36,7 +36,7 @@ NativePDF is a **closed-source commercial B2C/B2B SaaS platform**. Under the **G
 ### 2.2 Native Content Editing, Redaction & Structural Repair
 - **PyMuPDF:** Provides high-level `add_redact_annot()` + `apply_redactions()`, which strips intersecting text/image regions automatically, but carries AGPLv3.
 - **`pikepdf` (Selected):** Built on QPDF (C++). Unrivaled for PDF structural repair, lossless stream preservation, incremental/linearized saves, XMP/Info metadata, encryption (AES-256), and deterministic content-stream parsing (`parse_content_stream` / `unparse_content_stream`).
-- **Engineering trade-off:** `pikepdf` does not ship a turnkey text-layout engine, so NativePDF implements a dedicated graphics-state tracker (`CTM` + `Tm`/`Td`/`Tf`/`rg`) on top of `pikepdf` + `pdfplumber` geometry + `reportlab` stream synthesis. This gives us **genuine operator-level text removal, true redaction, and font-matched reconstruction** with zero AGPL exposure and full transparency when subsetted fonts require metric-matched substitution.
+- **Engineering trade-off:** `pikepdf` does not ship a turnkey text-layout engine, so PDFMoneky implements a dedicated graphics-state tracker (`CTM` + `Tm`/`Td`/`Tf`/`rg`) on top of `pikepdf` + `pdfplumber` geometry + `reportlab` stream synthesis. This gives us **genuine operator-level text removal, true redaction, and font-matched reconstruction** with zero AGPL exposure and full transparency when subsetted fonts require metric-matched substitution.
 
 ### 2.3 Layout & Universal Form Field Detection
 - **`pdfplumber` (Selected):** Exposes every character (`chars`), word (`words`), vector line (`lines`), rectangle (`rects`), and curve (`curves`) with sub-point precision. Ideal for detecting underline blanks, form grid cells, boxed text fields, checkboxes (`6–18 pt` squares), signature boxes, and photo placeholders on non-interactive flat PDFs.

@@ -26,13 +26,13 @@ supportingKeywords:
   - convert word file to pdf file
   - best word to pdf converter software
   - document file convert to pdf
-title: Convert Word to PDF Free | NativePDF
-description: Convert Word to PDF free online with NativePDF. Keep original fonts, margins, and layout cleanly in your browser—no watermark.
+title: Convert Word to PDF Free | PDFMoneky
+description: Convert Word to PDF free online with PDFMoneky. Keep original fonts, margins, and layout cleanly in your browser—no watermark.
 h1: Convert Word to PDF Free
 heroSubtitle: Turn DOC and DOCX files into polished, print-ready PDF documents in seconds right in your browser.
 editorMode: native
 ctaLabel: Upload Word File to Convert
-imageAlt: NativePDF tool to convert word to pdf free cleanly
+imageAlt: PDFMoneky tool to convert word to pdf free cleanly
 competitorNotes: "Pending DOCX-to-PDF conversion endpoint before publishing."
 draftReason: "Requires DOCX-to-PDF conversion service in services/pdf-engine (e.g. headless LibreOffice worker)."
 related:

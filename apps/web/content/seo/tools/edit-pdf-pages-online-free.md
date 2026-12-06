@@ -11,14 +11,14 @@ supportingKeywords:
   - edit pages in pdf online free
   - pdf pages editor online free
   - edit pages pdf online
-title: Edit PDF Pages Online Free | NativePDF
+title: Edit PDF Pages Online Free | PDFMoneky
 description: Edit PDF pages online free: rotate, delete, reorder or keep selected pages in one panel. A quick guide to which page tool fits your job, no sign-up.
 h1: Edit PDF Pages Online Free
 heroSubtitle: Rotate, delete, move or keep pages from one panel. The table below points you to the right guide for your job.
 editorMode: pages
 ctaLabel: Upload PDF to Edit Pages
 imageAlt: Pages panel with rotate, delete and move buttons to edit pdf pages online free
-competitorNotes: "Smallpdf, iLovePDF, Sejda and PDF24 offer separate page tools, usually with thumbnail grids, plus merge and split. NativePDF's Pages mode has rotate 90 degrees (current page), delete page, move earlier/later, reverse, keep only current page, and a page-range box with Keep These Pages / Delete These Pages. No merge, no split into several files, no insert page, no drag-and-drop. This hub routes to the four task pages."
+competitorNotes: "Smallpdf, iLovePDF, Sejda and PDF24 offer separate page tools, usually with thumbnail grids, plus merge and split. PDFMoneky's Pages mode has rotate 90 degrees (current page), delete page, move earlier/later, reverse, keep only current page, and a page-range box with Keep These Pages / Delete These Pages. No merge, no split into several files, no insert page, no drag-and-drop. This hub routes to the four task pages."
 related:
   - slug: rotate-pdf-pages
     anchor: rotate pdf pages online free
@@ -32,7 +32,7 @@ related:
     anchor: edit pdf text online free
 ---
 
-When people say they want to edit pages, they usually mean one of four jobs: turn a sideways page, remove pages, change the order, or keep only some pages. You can **edit PDF pages online free** for all four in NativePDF's Pages mode, which puts every page tool in one panel. This page helps you pick the right one and links to a step-by-step guide for each.
+When people say they want to edit pages, they usually mean one of four jobs: turn a sideways page, remove pages, change the order, or keep only some pages. You can **edit PDF pages online free** for all four in PDFMoneky's Pages mode, which puts every page tool in one panel. This page helps you pick the right one and links to a step-by-step guide for each.
 
 It is free, with no account and no watermark, for files up to 15 MB. To be clear about scope: there is no merge, no split into several files, and no way to insert a new page.
 

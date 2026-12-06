@@ -13,7 +13,7 @@ supportingKeywords:
   - edit pdf on ipad free
   - fix typo in pdf on iphone
   - save edited pdf to files
-title: Edit PDF on iPhone Free, No App | NativePDF
+title: Edit PDF on iPhone Free, No App | PDFMoneky
 description: Edit PDF on iPhone free in Safari. Open a file from Files or Mail, tap a line to retype it, and save the fixed PDF back to Files. No app or account needed.
 h1: Edit PDF on iPhone Free
 heroSubtitle: Open a PDF in Safari, tap the line you want to change, retype it, and save the result back to Files. Nothing to install.

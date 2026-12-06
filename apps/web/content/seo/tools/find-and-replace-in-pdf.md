@@ -26,14 +26,14 @@ supportingKeywords:
   - pdf replace text online free
   - replace text online pdf
   - pdf replace text online
-title: Find and Replace in PDF Online | NativePDF
-description: Find and replace in PDF online free with NativePDF. Search across every page and swap one or all matching phrases while preserving fonts and layout.
+title: Find and Replace in PDF Online | PDFMoneky
+description: Find and replace in PDF online free with PDFMoneky. Search across every page and swap one or all matching phrases while preserving fonts and layout.
 h1: Find and Replace in PDF Online
 heroSubtitle: Search every page of your PDF and replace one or all matching words in bulk while preserving original layout.
 editorMode: native
 editorSubTool: text
 ctaLabel: Upload PDF to Find & Replace
-imageAlt: NativePDF bulk search workspace for find and replace in pdf online
+imageAlt: PDFMoneky bulk search workspace for find and replace in pdf online
 competitorNotes: "Pending document-wide find-and-replace batch endpoint before publishing."
 draftReason: "Requires document-wide search & batch replace UI + backend operation (currently native editor replaces one selected span at a time)."
 related:

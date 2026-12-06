@@ -13,14 +13,14 @@ supportingKeywords:
   - pdf text recognition
   - read pdf with ocr
   - ocr for pdfs
-title: Online Free PDF OCR to Make Scans Searchable | NativePDF
+title: Online Free PDF OCR to Make Scans Searchable | PDFMoneky
 description: Online free PDF OCR for scanned pages. Adds an invisible text layer so Ctrl+F and copy work, with scan tips and honest limits on handwriting.
 h1: Online Free PDF OCR for Scanned Documents
 heroSubtitle: Turn a scan into a PDF you can search and copy from. The page looks the same; a hidden text layer sits behind the image.
 editorMode: ocr
 ctaLabel: Upload Scanned PDF
 imageAlt: Scanned OCR panel with amber text boxes during online free pdf ocr
-competitorNotes: "PDF24, iLovePDF, Smallpdf, Sejda and Adobe Acrobat Online all offer OCR; several cap free pages or require sign-in, and most return a file without showing what was recognised. NativePDF runs RapidOCR (PP-OCRv4) on the whole document, shows each detected line with a confidence score before saving, and embeds an invisible text layer. It is built for printed text; handwriting and very poor scans recognise badly, and there is no Word or .txt export. This page says so."
+competitorNotes: "PDF24, iLovePDF, Smallpdf, Sejda and Adobe Acrobat Online all offer OCR; several cap free pages or require sign-in, and most return a file without showing what was recognised. PDFMoneky runs RapidOCR (PP-OCRv4) on the whole document, shows each detected line with a confidence score before saving, and embeds an invisible text layer. It is built for printed text; handwriting and very poor scans recognise badly, and there is no Word or .txt export. This page says so."
 related:
   - slug: scanned-pdf-to-editable-pdf
     anchor: scanned pdf to editable pdf online
@@ -32,13 +32,13 @@ related:
     anchor: delete text from pdf
 ---
 
-A scanned PDF is a picture of paper. You can read it, but your computer cannot: Ctrl+F finds nothing, and dragging the cursor either selects the whole page as an image or nothing at all. **Online free PDF OCR** fixes that. NativePDF reads the printed words on each scanned page and places an invisible text layer behind the image, lined up with the words you see. The page looks the same, but search, copy and screen readers now have real text to work with.
+A scanned PDF is a picture of paper. You can read it, but your computer cannot: Ctrl+F finds nothing, and dragging the cursor either selects the whole page as an image or nothing at all. **Online free PDF OCR** fixes that. PDFMoneky reads the printed words on each scanned page and places an invisible text layer behind the image, lined up with the words you see. The page looks the same, but search, copy and screen readers now have real text to work with.
 
 It is free, needs no account, adds no watermark, and accepts files up to 15 MB in any modern browser on a computer, tablet or phone.
 
 ## What OCR does to your file, and what it leaves alone
 
-OCR stands for optical character recognition. The engine looks at the page image, finds blocks of text and works out each character. In NativePDF every detected line gets an amber box on the page and an entry in the side panel with a confidence percentage, so you can see what was read before anything is saved.
+OCR stands for optical character recognition. The engine looks at the page image, finds blocks of text and works out each character. In PDFMoneky every detected line gets an amber box on the page and an entry in the side panel with a confidence percentage, so you can see what was read before anything is saved.
 
 The scan itself is not replaced. Stamps, signatures, logos and handwritten notes stay as pixels. OCR only adds the hidden text. Pages that already contain real, selectable text are left as they are, so a mixed file (typed pages plus one scanned signature page) is fine to process.
 

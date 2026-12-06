@@ -24,14 +24,14 @@ supportingKeywords:
   - how to clear highlight in pdf
   - how to erase highlight on pdf
   - how to erase highlighter on pdf
-title: How to Remove Highlight in PDF | NativePDF
-description: How to remove highlight in PDF online free with NativePDF. One-click highlight annotation removal that keeps underlying text intact—no watermark.
+title: How to Remove Highlight in PDF | PDFMoneky
+description: How to remove highlight in PDF online free with PDFMoneky. One-click highlight annotation removal that keeps underlying text intact—no watermark.
 h1: How to Remove Highlight in PDF
 heroSubtitle: Strip highlight annotations cleanly from any PDF while keeping the underlying text completely untouched.
 editorMode: annotate
 editorAnnot: highlight
 ctaLabel: Upload PDF to Remove Highlights
-imageAlt: NativePDF tool for how to remove highlight in pdf cleanly
+imageAlt: PDFMoneky tool for how to remove highlight in pdf cleanly
 competitorNotes: "Pending backend annotation-deletion endpoint before publishing."
 draftReason: "Requires backend endpoint in services/pdf-engine to delete existing /Highlight annotations from /Annots arrays without removing text."
 related:

@@ -12,7 +12,7 @@ supportingKeywords:
   - change color of text on pdf
   - change pdf text color for printing
   - edit pdf text color online
-title: Change PDF Text Color | NativePDF
+title: Change PDF Text Color | PDFMoneky
 description: Change PDF text color line by line with a colour picker. Darken faded grey text for printing, match a brand colour, and keep text readable. Free, no account.
 h1: Change PDF Text Color
 heroSubtitle: Click a line, pick any colour, and apply. Useful for darkening pale text before printing or bringing a heading in line with a brand colour.
@@ -20,7 +20,7 @@ editorMode: native
 editorSubTool: text
 ctaLabel: Upload PDF to Recolor Text
 imageAlt: Colour picker next to a selected line, used to change pdf text color
-competitorNotes: "Sejda, PDF Candy and Adobe rank; several need paid plans or place a coloured copy over the original. NativePDF rewrites the selected line with the colour chosen in a standard colour picker; the detected colour is pre-filled. Per line only; no whole-page recolour, no recolouring scans or images. Page includes contrast (4.5:1) and printing guidance."
+competitorNotes: "Sejda, PDF Candy and Adobe rank; several need paid plans or place a coloured copy over the original. PDFMoneky rewrites the selected line with the colour chosen in a standard colour picker; the detected colour is pre-filled. Per line only; no whole-page recolour, no recolouring scans or images. Page includes contrast (4.5:1) and printing guidance."
 related:
   - slug: change-pdf-font-size
     anchor: pdf font size change online
@@ -32,7 +32,7 @@ related:
     anchor: edit invoice pdf online free
 ---
 
-Text colour in a PDF is part of the page, not a viewer setting, so changing it means rewriting the text. To **change pdf text color** in NativePDF you click a line, choose a colour, and apply. The new colour is saved in the file, so it shows the same in every reader and on paper.
+Text colour in a PDF is part of the page, not a viewer setting, so changing it means rewriting the text. To **change pdf text color** in PDFMoneky you click a line, choose a colour, and apply. The new colour is saved in the file, so it shows the same in every reader and on paper.
 
 Typical reasons: pale grey text that prints too faintly, a heading in last year's brand colour, a red "DRAFT" note that should now be black, or a total you want to stand out in blue.
 

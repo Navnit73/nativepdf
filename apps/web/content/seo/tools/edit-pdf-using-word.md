@@ -10,7 +10,7 @@ supportingKeywords:
   - edit pdf file in word
   - edit a scanned document in word
   - edit pdf like word
-title: How to Edit PDF Using Word, and When Not To | NativePDF
+title: How to Edit PDF Using Word, and When Not To | PDFMoneky
 description: How to edit PDF using Word with File > Open, what Word's conversion changes in fonts, tables, and scans, and when editing the PDF directly works better.
 h1: Edit PDF Using Word
 heroSubtitle: Microsoft Word can open a PDF and turn it into an editable document. Here is how it works, what tends to shift, and when to edit the PDF itself instead.
@@ -18,7 +18,7 @@ editorMode: native
 editorSubTool: text
 ctaLabel: Upload PDF to Edit Directly
 imageAlt: Word document beside the original PDF, showing layout shifts after you edit pdf using word
-competitorNotes: "Microsoft's own support page and most results explain File > Open (PDF Reflow) and the conversion warning. Others push PDF-to-Word-to-PDF round-trips. Few say plainly when the Word route is fine versus when layout loss makes it the wrong choice. NativePDF does not convert to Word; this page gives the honest Word steps first, then the case for editing the PDF directly."
+competitorNotes: "Microsoft's own support page and most results explain File > Open (PDF Reflow) and the conversion warning. Others push PDF-to-Word-to-PDF round-trips. Few say plainly when the Word route is fine versus when layout loss makes it the wrong choice. PDFMoneky does not convert to Word; this page gives the honest Word steps first, then the case for editing the PDF directly."
 related:
   - slug: pdf-to-editable-pdf-online
     anchor: pdf to editable pdf online
@@ -71,9 +71,9 @@ Word has to guess how the page was put together, because a PDF stores positioned
 
 In those cases, a browser editor that changes the PDF without converting it keeps everything else exactly where it was.
 
-## Editing the PDF Itself in NativePDF
+## Editing the PDF Itself in PDFMoneky
 
-NativePDF does not convert to Word or back. It edits the PDF you upload:
+PDFMoneky does not convert to Word or back. It edits the PDF you upload:
 
 - In Native Content mode, click an existing line of text (it shows a blue box) and retype it. The original font is matched where possible, or you can pick Helvetica, Times Roman, or Courier and set size and colour.
 - Use the Paragraph tool to replace or add a block of wrapped text.
@@ -93,5 +93,5 @@ Sometimes. Word may recognise the text on a clean scan, but often you get a pict
 ### Will saving from Word back to PDF keep my original layout?
 It keeps whatever layout the Word document has. If the conversion shifted things, those shifts appear in the new PDF too.
 
-### Can NativePDF turn my PDF into a Word file?
+### Can PDFMoneky turn my PDF into a Word file?
 No. It edits the PDF directly and downloads a PDF.

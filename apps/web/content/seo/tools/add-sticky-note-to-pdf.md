@@ -12,7 +12,7 @@ supportingKeywords:
   - add a note to pdf online
   - pdf comment icon free
   - comment on contract pdf
-title: Add Sticky Note to PDF Online Free | NativePDF
+title: Add Sticky Note to PDF Online Free | PDFMoneky
 description: Add sticky note to PDF files free in your browser. Leave comments that open from a small icon in any PDF reader, ideal for draft and contract feedback.
 h1: Add Sticky Note to PDF
 heroSubtitle: Pin comments to the exact spot that needs attention. Readers click the note icon to open your feedback, and the page stays clean.
@@ -34,7 +34,7 @@ related:
     anchor: highlight text in a pdf
 ---
 
-To **add sticky note to pdf** pages in NativePDF, upload the file, choose **Native PDF Sticky Note** in the Sign & Annotate panel, type your comment, drag a small box where it belongs, and click **Embed on Page**. No account, no watermark, free for files up to 15 MB.
+To **add sticky note to pdf** pages in PDFMoneky, upload the file, choose **Native PDF Sticky Note** in the Sign & Annotate panel, type your comment, drag a small box where it belongs, and click **Embed on Page**. No account, no watermark, free for files up to 15 MB.
 
 The note shows up as a small comment icon on the page. Whoever opens the file clicks the icon to read what you wrote, in their own PDF reader. The page itself stays uncluttered, which is exactly what you want when giving feedback on someone else's work.
 
@@ -54,7 +54,7 @@ Drag a small box right next to the passage the comment is about, then click **Em
 
 ## Sticky note or text callout?
 
-NativePDF has two ways to attach words to a page, and they behave differently.
+PDFMoneky has two ways to attach words to a page, and they behave differently.
 
 A **sticky note** is a collapsible comment. It appears as an icon, opens when clicked, and usually does not print the note text. Use it for review feedback, questions to the author, and anything the final reader should not see.
 

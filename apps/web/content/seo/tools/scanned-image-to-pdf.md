@@ -19,13 +19,13 @@ supportingKeywords:
   - image to pdf converter ocr
   - image to pdf with ocr
   - image to pdf text recognition
-title: Convert a Scanned Image to PDF | NativePDF
-description: Convert a scanned image to PDF online free with NativePDF. Combine JPG or PNG scans into one multi-page PDF and optionally run OCR.
+title: Convert a Scanned Image to PDF | PDFMoneky
+description: Convert a scanned image to PDF online free with PDFMoneky. Combine JPG or PNG scans into one multi-page PDF and optionally run OCR.
 h1: Convert a Scanned Image to PDF
 heroSubtitle: Combine photographed scans and image files into a single clean PDF, ready for OCR or editing.
 editorMode: ocr
 ctaLabel: Upload Images to Create PDF
-imageAlt: NativePDF builder to convert a scanned image to pdf online
+imageAlt: PDFMoneky builder to convert a scanned image to pdf online
 competitorNotes: "Pending image-upload-to-PDF creation endpoint before publishing."
 draftReason: "Requires multi-image (JPG/PNG) to PDF creation endpoint (currently /api/v1/documents validates %PDF- uploads only)."
 related:

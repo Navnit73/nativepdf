@@ -13,14 +13,14 @@ supportingKeywords:
   - fix pdf pages out of order
   - put pdf pages in order
   - reorder scanned pdf pages
-title: Rearrange Pages in PDF Online | NativePDF
+title: Rearrange Pages in PDF Online | PDFMoneky
 description: Rearrange pages in PDF online for free. Move a page earlier or later, or flip a back-to-front scan with Reverse Pages, then download the fixed file.
 h1: Rearrange Pages in PDF Online
 heroSubtitle: Move pages up or down one place at a time, or reverse the whole file in one click when a scan came out back to front.
 editorMode: pages
 ctaLabel: Upload PDF to Reorder Pages
 imageAlt: Move Page Earlier, Later and Reverse Pages buttons to rearrange pages in pdf online
-competitorNotes: "Page-one tools (Smallpdf, iLovePDF, Sejda, PDF24) offer drag-and-drop thumbnail grids. NativePDF has no drag-and-drop yet: it uses Move Page Earlier / Move Page Later (one position per click) and a one-click Reverse Pages. This page says so plainly, shows when each approach is fastest, and gives a click-count tip for long moves."
+competitorNotes: "Page-one tools (Smallpdf, iLovePDF, Sejda, PDF24) offer drag-and-drop thumbnail grids. PDFMoneky has no drag-and-drop yet: it uses Move Page Earlier / Move Page Later (one position per click) and a one-click Reverse Pages. This page says so plainly, shows when each approach is fastest, and gives a click-count tip for long moves."
 related:
   - slug: rotate-pdf-pages
     anchor: rotate pdf pages online free
@@ -34,7 +34,7 @@ related:
     anchor: edit pdf pages online free
 ---
 
-Pages end up in the wrong order for boring reasons: a stack scanned face-up, a signature page that slipped, an appendix someone saved first. You can **rearrange pages in pdf online** with NativePDF using two kinds of buttons. Move Page Earlier and Move Page Later shift the page you are viewing by one position. Reverse Pages flips the entire document in a single click.
+Pages end up in the wrong order for boring reasons: a stack scanned face-up, a signature page that slipped, an appendix someone saved first. You can **rearrange pages in pdf online** with PDFMoneky using two kinds of buttons. Move Page Earlier and Move Page Later shift the page you are viewing by one position. Reverse Pages flips the entire document in a single click.
 
 To be upfront: there is no drag-and-drop thumbnail view yet. Moving a page a long way takes several clicks. For the common fixes (a page or two out of place, or a whole stack backwards) it is quick, and the steps below show how.
 

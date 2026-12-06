@@ -13,7 +13,7 @@ supportingKeywords:
   - fix typo in pdf free
   - free way to edit pdf
   - edit pdf in web browser
-title: Edit PDF Without Adobe Acrobat | NativePDF
+title: Edit PDF Without Adobe Acrobat | PDFMoneky
 description: Need to edit a PDF without Adobe Acrobat? Fix text, sign, fill a form, or redact in your browser for free. What works, what does not, and which tool to use.
 h1: Edit PDF Without Adobe Acrobat
 heroSubtitle: Fix a typo, sign, fill in a form, or black out details in your browser. Free, no subscription, nothing to install.
@@ -21,7 +21,7 @@ editorMode: native
 editorSubTool: text
 ctaLabel: Upload PDF to Edit Text
 imageAlt: Edit Text tool with blue text boxes, to edit pdf without adobe acrobat
-competitorNotes: "Page-one results are mostly listicles of Acrobat alternatives (Smallpdf, Sejda, PDFescape, LibreOffice Draw, Google Docs) and vendor pages that oversell. This page is a task router: it maps each common job (fix text, sign, fill a form, redact, scanned pages) to the exact NativePDF mode, states fairly what Acrobat offers that NativePDF does not (merging, offline desktop use), and includes a non-affiliation note."
+competitorNotes: "Page-one results are mostly listicles of Acrobat alternatives (Smallpdf, Sejda, PDFescape, LibreOffice Draw, Google Docs) and vendor pages that oversell. This page is a task router: it maps each common job (fix text, sign, fill a form, redact, scanned pages) to the exact PDFMoneky mode, states fairly what Acrobat offers that PDFMoneky does not (merging, offline desktop use), and includes a non-affiliation note."
 related:
   - slug: rotate-pdf-pages
     anchor: rotate pdf pages online free
@@ -35,7 +35,7 @@ related:
     anchor: edit pdf text online free
 ---
 
-Adobe Acrobat is the best-known PDF editor, but full editing in it needs a paid plan, and plenty of people only have to change one PDF a few times a year. If you need to **edit pdf without adobe acrobat**, NativePDF does the most common jobs in your browser for free: retype a line of existing text, sign, fill in a form, black out private details, or rotate and remove pages.
+Adobe Acrobat is the best-known PDF editor, but full editing in it needs a paid plan, and plenty of people only have to change one PDF a few times a year. If you need to **edit pdf without adobe acrobat**, PDFMoneky does the most common jobs in your browser for free: retype a line of existing text, sign, fill in a form, black out private details, or rotate and remove pages.
 
 There is no account, no watermark, and nothing to download. The editor opens with the Edit Text tool selected, because fixing a wrong word is the most common reason people land here. The sections below point you to the right tool for other jobs.
 
@@ -48,7 +48,7 @@ Drop the file into the box above. Files up to 15 MB work in Chrome, Safari, Edge
 Existing text on the page is outlined with blue boxes. Click a box to select that line.
 
 ### Step 3: Retype it
-Type the corrected text. NativePDF keeps the original font and size where it can, so the change blends in with the rest of the line.
+Type the corrected text. PDFMoneky keeps the original font and size where it can, so the change blends in with the rest of the line.
 
 ### Step 4: Export
 Click **Export PDF** to download the edited file. Every change is also saved as a version, so Undo and Version History let you go back if needed.
@@ -65,9 +65,9 @@ The left rail in the editor switches between modes. Here is which one to use:
 - **Edit a scanned page**: Scanned OCR recognises the words so you can change them and makes the scan searchable. See [scanned PDF editing](/scanned-pdf-to-editable-pdf).
 - **Rotate, delete, reorder, or keep pages**: Pages & Versions.
 
-## What Acrobat does that NativePDF does not
+## What Acrobat does that PDFMoneky does not
 
-A fair comparison helps you decide whether a free browser tool is enough. NativePDF does not currently:
+A fair comparison helps you decide whether a free browser tool is enough. PDFMoneky does not currently:
 
 - combine several PDFs into one, or split one into many files
 - insert blank pages or add a new image where none existed
@@ -76,7 +76,7 @@ A fair comparison helps you decide whether a free browser tool is enough. Native
 
 If your work depends on those, a full desktop editor such as Acrobat is the better fit. If you need to fix, sign, fill, or redact a document now and then, a browser tool covers it without a subscription.
 
-NativePDF is an independent product and is not affiliated with, endorsed by, or sponsored by Adobe. Adobe and Acrobat are trademarks of Adobe.
+PDFMoneky is an independent product and is not affiliated with, endorsed by, or sponsored by Adobe. Adobe and Acrobat are trademarks of Adobe.
 
 ## Common situations
 
@@ -106,5 +106,5 @@ Yes. Open the site in Safari or Chrome on your phone or tablet; text editing, si
 ### Will the edited PDF open in Acrobat Reader and other readers?
 Yes. The export is a standard PDF, and signatures, highlights, and notes are saved as standard PDF annotations that other readers display.
 
-### Is NativePDF made by Adobe?
-No. NativePDF is a separate, independent tool with no connection to Adobe.
+### Is PDFMoneky made by Adobe?
+No. PDFMoneky is a separate, independent tool with no connection to Adobe.

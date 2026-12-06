@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     const id = generateId("usr");
     await db.users.insertOne({
       _id: id,
-      email: `${id}@guest.nativepdf.local`,
+      email: `${id}@guest.pdfmoneky.local`,
       name: "Guest",
       passwordHash: `!${crypto.randomBytes(16).toString("hex")}`, // never verifies
       isGuest: true,

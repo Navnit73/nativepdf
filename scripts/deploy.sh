@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Server-side deploy for NativePDF. Runs on the VPS as `deploy` (invoked by GitHub Actions over SSH,
+# Server-side deploy for PDFMoneky. Runs on the VPS as `deploy` (invoked by GitHub Actions over SSH,
 # or manually: bash scripts/deploy.sh [git-ref]). Same pattern as id-photo-maker.com's deploy.sh.
 #
 # Two pm2 processes: nativepdf-web (Next standalone, :3013) and nativepdf-engine (uvicorn, :8013).

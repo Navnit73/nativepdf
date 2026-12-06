@@ -13,14 +13,14 @@ supportingKeywords:
   - edit pdf from chromebook files app
   - change text in pdf chromebook
   - edit google drive pdf on chromebook
-title: Edit PDF on Chromebook Free, No Install | NativePDF
+title: Edit PDF on Chromebook Free, No Install | PDFMoneky
 description: Edit PDF on Chromebook free, even on a school or work device that blocks apps. Open a file from the Files app, click a line to retype it, and download it.
 h1: Edit PDF on Chromebook Free
 heroSubtitle: Works on school and work Chromebooks that block extensions and apps. Open a PDF from the Files app, click the words to change, and download.
 editorMode: native
 editorSubTool: text
 ctaLabel: Upload PDF from Chromebook
-imageAlt: NativePDF browser editor used to edit pdf on chromebook free on a school Chromebook
+imageAlt: PDFMoneky browser editor used to edit pdf on chromebook free on a school Chromebook
 competitorNotes: "Page-1 results suggest the Chrome built-in viewer (annotate only), Google Docs conversion (breaks layout), Kami or other extensions (often blocked by school admins), and Android apps (not allowed on many managed devices). This page targets students and staff on managed Chromebooks who can only use a website, and explains the Drive download step."
 related:
   - slug: edit-pdf-on-iphone

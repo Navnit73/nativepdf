@@ -38,7 +38,7 @@ export function SeoHeader() {
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-semibold text-slate-900">
           <img src="/icon.svg" alt="" className="h-7 w-7" />
-          <span className="text-sm tracking-tight">NativePDF</span>
+          <span className="text-sm tracking-tight">PDFMoneky</span>
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm text-slate-600 md:flex" aria-label="Main navigation">
@@ -88,7 +88,7 @@ export function SeoFooter({ currentPath }: { currentPath?: string }) {
           <div className="space-y-2">
             <Link href="/" className="flex items-center gap-2 font-semibold text-slate-900">
               <img src="/icon.svg" alt="" className="h-6 w-6" />
-              <span className="text-sm">NativePDF</span>
+              <span className="text-sm">PDFMoneky</span>
             </Link>
             <p className="text-xs leading-relaxed text-slate-600">
               Browser-based PDF editing with genuine content-stream rewriting, universal form detection, and
@@ -125,7 +125,7 @@ export function SeoFooter({ currentPath }: { currentPath?: string }) {
         </div>
 
         <div className="mt-8 border-t border-border pt-5 text-center text-xs text-slate-500">
-          NativePDF · Free online PDF editor in your browser
+          PDFMoneky · Free online PDF editor in your browser
         </div>
       </div>
     </footer>

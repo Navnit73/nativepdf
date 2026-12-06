@@ -27,13 +27,13 @@ supportingKeywords:
   - edit in pdf document
   - edit pdf to word free
   - change pdf to word document
-title: Free Online PDF to Word Converter | NativePDF
-description: Free online PDF to Word converter with NativePDF. Convert PDF files into clean editable DOCX documents right in your browser—no watermark.
+title: Free Online PDF to Word Converter | PDFMoneky
+description: Free online PDF to Word converter with PDFMoneky. Convert PDF files into clean editable DOCX documents right in your browser—no watermark.
 h1: Free Online PDF to Word Converter
 heroSubtitle: Turn PDF documents into editable Microsoft Word (.docx) files directly in your browser.
 editorMode: native
 ctaLabel: Upload PDF to Convert to Word
-imageAlt: NativePDF free online pdf to word converter workspace
+imageAlt: PDFMoneky free online pdf to word converter workspace
 competitorNotes: "Pending PDF-to-DOCX conversion endpoint before publishing."
 draftReason: "Requires zero-AGPL PDF-to-DOCX conversion endpoint in services/pdf-engine."
 related:

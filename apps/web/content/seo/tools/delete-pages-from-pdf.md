@@ -13,14 +13,14 @@ supportingKeywords:
   - remove unwanted pages pdf
   - delete a page range pdf
   - take pages out of pdf
-title: Delete Pages from PDF Free | NativePDF
+title: Delete Pages from PDF Free | PDFMoneky
 description: Delete pages from PDF free in your browser. Remove one blank page or several at once by typing a list like 2, 7-9, then download the shorter file.
 h1: Delete Pages from PDF Free
 heroSubtitle: Remove a single page with one click, or type a list such as 2, 7-9 to drop several pages in one go. No account, no watermark.
 editorMode: pages
 ctaLabel: Upload PDF to Delete Pages
-imageAlt: NativePDF page list box with Delete These Pages, used to delete pages from pdf free
-competitorNotes: "Top results (Smallpdf, iLovePDF, Sejda, PDF24) use clickable thumbnail grids for page removal. NativePDF uses a current-page Delete Page button plus a typed page list (e.g. 2, 7-9) with Delete These Pages; this page explains the list syntax with worked examples, covers blank scanner pages, and notes that the last page cannot be removed."
+imageAlt: PDFMoneky page list box with Delete These Pages, used to delete pages from pdf free
+competitorNotes: "Top results (Smallpdf, iLovePDF, Sejda, PDF24) use clickable thumbnail grids for page removal. PDFMoneky uses a current-page Delete Page button plus a typed page list (e.g. 2, 7-9) with Delete These Pages; this page explains the list syntax with worked examples, covers blank scanner pages, and notes that the last page cannot be removed."
 related:
   - slug: rotate-pdf-pages
     anchor: rotate pdf pages online free
@@ -34,7 +34,7 @@ related:
     anchor: edit pdf pages online free
 ---
 
-Scanners love to add blank sheets, and long PDFs often carry cover pages, ads, or appendices nobody needs. To **delete pages from pdf free** with NativePDF, upload the file, open the Pages panel, and either click Delete Page on the page you are looking at or type the page numbers you want gone, like "2, 7-9", and click Delete These Pages.
+Scanners love to add blank sheets, and long PDFs often carry cover pages, ads, or appendices nobody needs. To **delete pages from pdf free** with PDFMoneky, upload the file, open the Pages panel, and either click Delete Page on the page you are looking at or type the page numbers you want gone, like "2, 7-9", and click Delete These Pages.
 
 It runs in your browser with no sign-up and no watermark on the result. Files up to 15 MB are supported.
 

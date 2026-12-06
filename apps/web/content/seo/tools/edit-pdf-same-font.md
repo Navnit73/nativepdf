@@ -11,7 +11,7 @@ supportingKeywords:
   - pdf editor that matches font
   - same font pdf editor
   - edit pdf online with same font
-title: Edit PDF Text with Same Font | NativePDF
+title: Edit PDF Text with Same Font | PDFMoneky
 description: Edit PDF text with same font style, size and colour. Learn how auto-match picks a font, when a custom typeface can't be copied, and tips to make edits blend.
 h1: Edit PDF Text with Same Font
 heroSubtitle: Auto-match reads the original line's style, weight, size and colour so a corrected word sits naturally next to the text around it.
@@ -19,7 +19,7 @@ editorMode: native
 editorSubTool: text
 ctaLabel: Upload PDF and Match Font
 imageAlt: Detected font name and size shown while you edit pdf text with same font
-competitorNotes: "Sejda ranks top for 'edit pdf same font'; many free editors default every edit to Helvetica/Arial 12pt. NativePDF reads the original font name and FontDescriptor flags (serif, fixed-pitch), bold/italic, point size and colour, then maps to the closest standard font (Helvetica, Times or Courier family). It cannot reuse an embedded custom or subset font, and this page says so."
+competitorNotes: "Sejda ranks top for 'edit pdf same font'; many free editors default every edit to Helvetica/Arial 12pt. PDFMoneky reads the original font name and FontDescriptor flags (serif, fixed-pitch), bold/italic, point size and colour, then maps to the closest standard font (Helvetica, Times or Courier family). It cannot reuse an embedded custom or subset font, and this page says so."
 related:
   - slug: pdf-font-converter
     anchor: change font in pdf document
@@ -33,9 +33,9 @@ related:
     anchor: edit pdf using word
 ---
 
-A corrected word that looks heavier, wider or a shade darker than its neighbours is the giveaway that a PDF was changed. When you **edit pdf text with same font** settings in NativePDF, the editor reads what the original line uses and applies it to your new wording: the style family, bold or italic, the point size and the colour.
+A corrected word that looks heavier, wider or a shade darker than its neighbours is the giveaway that a PDF was changed. When you **edit pdf text with same font** settings in PDFMoneky, the editor reads what the original line uses and applies it to your new wording: the style family, bold or italic, the point size and the colour.
 
-It is honest to say up front that "same" has a limit. NativePDF writes new text in standard PDF fonts. If your document already uses Helvetica, Times or Courier, the match is exact. If it uses a custom typeface, you get the closest standard one, which is often very close and sometimes visibly different.
+It is honest to say up front that "same" has a limit. PDFMoneky writes new text in standard PDF fonts. If your document already uses Helvetica, Times or Courier, the match is exact. If it uses a custom typeface, you get the closest standard one, which is often very close and sometimes visibly different.
 
 ## How auto-match lets you edit PDF text with same font settings
 
@@ -73,7 +73,7 @@ After you apply a change, read the line next to an unchanged one. Look at letter
 ## Frequently Asked Questions
 
 ### Why does the panel say "(subset)" next to my font?
-The PDF only contains the characters used in the original document. Because new letters may be missing from that partial font, NativePDF uses the closest standard font instead.
+The PDF only contains the characters used in the original document. Because new letters may be missing from that partial font, PDFMoneky uses the closest standard font instead.
 
 ### Can I upload my own font file to match exactly?
 No. Font uploads are not supported. Choices are auto-match or the Helvetica, Times and Courier styles in the list.

@@ -14,13 +14,13 @@ supportingKeywords:
   - make scanned receipts searchable
   - searchable pdf from paper archive
   - copy text from scanned pdf
-title: Make Scanned PDF Searchable Free | NativePDF
+title: Make Scanned PDF Searchable Free | PDFMoneky
 description: Make scanned PDF searchable free. Add an invisible text layer so Ctrl+F finds words and copy works in old scans, receipts, and notes. No account needed.
 h1: Make Scanned PDF Searchable Free
 heroSubtitle: Turn a scan that is just a picture into a PDF you can search with Ctrl+F and copy from, while the page looks exactly the same.
 editorMode: ocr
 ctaLabel: Upload Scan to Make Searchable
-imageAlt: NativePDF OCR mode used to make scanned pdf searchable free with an invisible text layer
+imageAlt: PDFMoneky OCR mode used to make scanned pdf searchable free with an invisible text layer
 competitorNotes: "Page-1 results are generic OCR converters and Acrobat's paid 'Enhance Scans' guide; most output Word files or require a subscription. This page focuses on findability of archives, receipts, and notes: keep the PDF looking identical, add a hidden text layer, and verify search works. Editing scanned words is covered by edit-scanned-pdf-online, general OCR by pdf-ocr-online-free."
 related:
   - slug: edit-pdf-on-iphone

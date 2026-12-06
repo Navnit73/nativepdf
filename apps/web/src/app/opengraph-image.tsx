@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getHomeSeoPage } from "@/lib/seo-content";
 
-export const alt = "NativePDF — Edit PDF Files Online Free";
+export const alt = "PDFMoneky — Edit PDF Files Online Free";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -41,7 +41,7 @@ export default function OpenGraphImage() {
             NP
           </div>
           <div style={{ fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em" }}>
-            NativePDF
+            PDFMoneky
           </div>
         </div>
 

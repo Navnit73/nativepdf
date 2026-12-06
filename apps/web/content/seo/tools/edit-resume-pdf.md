@@ -12,7 +12,7 @@ supportingKeywords:
   - update resume without word file
   - edit cv pdf free
   - change dates on resume pdf
-title: Edit Resume PDF Online Free | NativePDF
+title: Edit Resume PDF Online Free | PDFMoneky
 description: Edit resume PDF online free when the source file is gone. Update your job title, phone number, or dates in place and keep the layout. No sign-up.
 h1: Edit Resume PDF Online Free
 heroSubtitle: Lost the original file? Update your title, phone, email, or dates directly in the PDF and keep the design you already have.
@@ -34,7 +34,7 @@ related:
     anchor: change name of pdf file
 ---
 
-A recruiter wants your resume today, and it still lists your old phone number and "Present" next to a job you left in March. The original was made in a template site you no longer pay for, or on a laptop that died. You can **edit resume pdf online free** with NativePDF: click the outdated line, type the new details, and download a resume that looks exactly like before.
+A recruiter wants your resume today, and it still lists your old phone number and "Present" next to a job you left in March. The original was made in a template site you no longer pay for, or on a laptop that died. You can **edit resume pdf online free** with PDFMoneky: click the outdated line, type the new details, and download a resume that looks exactly like before.
 
 No account, no watermark, and no rebuilding your resume in a new template.
 

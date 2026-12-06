@@ -28,14 +28,14 @@ supportingKeywords:
   - pdf scan to editable pdf
   - editor scanner pdf
   - free scanned pdf editor online
-title: Edit Scanned PDF Online Free | NativePDF
-description: Edit scanned PDF online free with NativePDF. RapidOCR detects scanned text while OpenCV inpainting rebuilds paper backgrounds—no white patches.
+title: Edit Scanned PDF Online Free | PDFMoneky
+description: Edit scanned PDF online free with PDFMoneky. RapidOCR detects scanned text while OpenCV inpainting rebuilds paper backgrounds—no white patches.
 h1: Edit Scanned PDF Online Free
-heroSubtitle: Fix typos, swap dates, or update numbers directly inside a scanned PDF—NativePDF reconstructs the paper background behind every edit automatically.
+heroSubtitle: Fix typos, swap dates, or update numbers directly inside a scanned PDF—PDFMoneky reconstructs the paper background behind every edit automatically.
 editorMode: ocr
 ctaLabel: Upload Scanned PDF to Edit
-imageAlt: NativePDF background-inpainting studio to edit scanned pdf online free with RapidOCR detection
-competitorNotes: "Almost every online competitor (Smallpdf, iLovePDF, PDF24, Sejda) either refuses to edit scanned text directly without exporting to Word, or forces users to slap an ugly flat white box over off-white/cream scanned paper. NativePDF's signature technical differentiator is Engine 3: RapidOCR + OpenCV Telea background inpainting (plus solid color fallback) + crisp vector replacement text + invisible searchable text layer!"
+imageAlt: PDFMoneky background-inpainting studio to edit scanned pdf online free with RapidOCR detection
+competitorNotes: "Almost every online competitor (Smallpdf, iLovePDF, PDF24, Sejda) either refuses to edit scanned text directly without exporting to Word, or forces users to slap an ugly flat white box over off-white/cream scanned paper. PDFMoneky's signature technical differentiator is Engine 3: RapidOCR + OpenCV Telea background inpainting (plus solid color fallback) + crisp vector replacement text + invisible searchable text layer!"
 related:
   - slug: scanned-pdf-to-editable-pdf
     anchor: scanned pdf to editable pdf online
@@ -47,14 +47,14 @@ related:
     anchor: white out pdf online free
 ---
 
-Editing a paper document after it has been scanned is normally an eyesore. Because real scans rarely have a pure `#FFFFFF` background—paper grain, light gray scanner shading, colored form shading, and faint lines sit behind every letter—slapping a plain white rectangle over a wrong word leaves an obvious patch. NativePDF lets you **edit scanned pdf online free** using genuine background reconstruction: our engine detects the scanned text with RapidOCR, heals the background pixels underneath using OpenCV inpainting, and writes crisp replacement lettering right into place.
+Editing a paper document after it has been scanned is normally an eyesore. Because real scans rarely have a pure `#FFFFFF` background—paper grain, light gray scanner shading, colored form shading, and faint lines sit behind every letter—slapping a plain white rectangle over a wrong word leaves an obvious patch. PDFMoneky lets you **edit scanned pdf online free** using genuine background reconstruction: our engine detects the scanned text with RapidOCR, heals the background pixels underneath using OpenCV inpainting, and writes crisp replacement lettering right into place.
 
 That means you can **modify scanned pdf** pages directly inside your browser without converting to Word, without manual Photoshop clone-stamping, and without leaving blocky cover-up patches behind.
 
 ## How to Edit Scanned PDF Online Free in 3 Steps
 
 ### Step 1: Upload Your Scanned Document
-Drop your scanned PDF into the upload box above or select it from your device. NativePDF automatically spots scanned raster pages and opens directly into the **Scanned OCR** editor.
+Drop your scanned PDF into the upload box above or select it from your device. PDFMoneky automatically spots scanned raster pages and opens directly into the **Scanned OCR** editor.
 
 ### Step 2: Run OCR, Click Any Detected Text Box, and Retype
 Click **Run OCR Analysis** to map clickable text boxes across the scanned page. Select any box on the canvas to inspect its recognized wording, estimated font size, and detected text color. Type your replacement copy, choose **Inpaint Background** (to blend seamlessly into textured or shaded scans) or **Solid Fill**, and click **Apply OCR Edit**.
@@ -71,7 +71,7 @@ Where ordinary web tools stamp bright white squares onto off-white paper, this *
 When our **ocr text scanner** reads a scanned block, it estimates both the printed character size and ink shade automatically—helping your edited date, total, or heading blend smoothly beside untouched scanned lines.
 
 ### Vector Replacement Text Plus Searchable Layer
-Every correction is drawn as sharp vector text rather than blurry pasted pixels, and NativePDF can embed an invisible searchable layer at the same time so your edited scan stays searchable with `Ctrl+F`.
+Every correction is drawn as sharp vector text rather than blurry pasted pixels, and PDFMoneky can embed an invisible searchable layer at the same time so your edited scan stays searchable with `Ctrl+F`.
 
 ## Common Ways to Use This Tool
 
@@ -79,13 +79,13 @@ Every correction is drawn as sharp vector text rather than blurry pasted pixels,
 Found a single typo or outdated phone number on a signed letter or printed flyer that only exists on paper? Scan it with your phone or flatbed, upload here to **scan paper and edit** that exact line, and save a clean digital copy in under a minute.
 
 ### Edit Scanned Documents With Colored Headers or Shaded Tables
-Statements, utility bills, certificates, and printed forms frequently place text over light blue, cream, or gray table rows. NativePDF's background inpainting lets you **edit scanned documents** cleanly across shaded backgrounds where flat whiteout immediately stands out.
+Statements, utility bills, certificates, and printed forms frequently place text over light blue, cream, or gray table rows. PDFMoneky's background inpainting lets you **edit scanned documents** cleanly across shaded backgrounds where flat whiteout immediately stands out.
 
 ### Modify Scanned PDF Dates, Reference Codes, and Addresses
 Property managers, coordinators, and small offices routinely reuse scanned paper checklists and notices. Use our **scanned document editor** to swap out seasonal dates, office extensions, or reference IDs cleanly.
 
 ### Combine Scanned Text Edits With Form Filling and Signatures
-Need to fix a printed label on a scanned packet, fill in the blanks, and sign at the bottom? Inside NativePDF's single workspace, you can **edit scanned pdf documents**, switch to Universal Forms to complete visual blanks, and drop in your signature before exporting once.
+Need to fix a printed label on a scanned packet, fill in the blanks, and sign at the bottom? Inside PDFMoneky's single workspace, you can **edit scanned pdf documents**, switch to Universal Forms to complete visual blanks, and drop in your signature before exporting once.
 
 ## Who Uses This Tool
 
@@ -101,7 +101,7 @@ Correct clerical typos on scanned paper templates, update contact headers on reg
 ## Frequently Asked Questions
 
 ### Is it really free to edit a scanned PDF online?
-Yes. You can **edit scanned pdf document online free** in NativePDF with no watermark and no forced account creation. Free guest sessions handle files up to 15 MB and include 20 OCR pages per month.
+Yes. You can **edit scanned pdf document online free** in PDFMoneky with no watermark and no forced account creation. Free guest sessions handle files up to 15 MB and include 20 OCR pages per month.
 
 ### When should I pick "Inpaint" vs "Solid" background mode?
 Choose **Inpaint** (the default) whenever your scanned paper has grain, scanner shadows, off-white tint, or colored table shading. Choose **Solid** when the scan sits on clean flat white paper and you want maximum contrast around dense surrounding lines.
@@ -110,4 +110,4 @@ Choose **Inpaint** (the default) whenever your scanned paper has grain, scanner 
 Yes. Uploaded scans are encrypted at rest with AES-256-GCM encryption, and guest uploads automatically delete after 24 hours.
 
 ### Does it work on phone and tablet?
-Yes. NativePDF runs smoothly in modern browsers on iPhone, iPad, Android, Windows, macOS, and Chromebook so you can **edit scanned pdf** files from any device.
+Yes. PDFMoneky runs smoothly in modern browsers on iPhone, iPad, Android, Windows, macOS, and Chromebook so you can **edit scanned pdf** files from any device.

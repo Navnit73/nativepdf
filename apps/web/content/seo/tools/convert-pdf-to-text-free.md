@@ -27,13 +27,13 @@ supportingKeywords:
   - convert pdf document to text
   - convert pdf into text free
   - convert pdf to pdf text
-title: Convert PDF to Text Free | NativePDF
-description: Convert PDF to text free online with NativePDF. Export clean plain TXT files while keeping natural reading order—no watermark.
+title: Convert PDF to Text Free | PDFMoneky
+description: Convert PDF to text free online with PDFMoneky. Export clean plain TXT files while keeping natural reading order—no watermark.
 h1: Convert PDF to Text Free
 heroSubtitle: Extract clean plain-text (.txt) output from any PDF document while preserving paragraph reading order.
 editorMode: native
 ctaLabel: Upload PDF to Extract TXT
-imageAlt: NativePDF tool to convert pdf to text free in plain TXT format
+imageAlt: PDFMoneky tool to convert pdf to text free in plain TXT format
 competitorNotes: "Pending plain TXT export endpoint before publishing."
 draftReason: "Requires dedicated plain .txt export download endpoint in services/pdf-engine + export panel."
 related:

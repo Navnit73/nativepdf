@@ -170,7 +170,7 @@ def export_pdf(pdf_bytes: bytes, options: ExportOptionsRequest) -> ExportRespons
         if options.encrypt_user_password or options.encrypt_owner_password:
             save_kwargs["encryption"] = pikepdf.Encryption(
                 user=options.encrypt_user_password or "",
-                owner=options.encrypt_owner_password or options.encrypt_user_password or "nativepdf-owner",
+                owner=options.encrypt_owner_password or options.encrypt_user_password or "pdfmoneky-owner",
                 R=6,
             )
 

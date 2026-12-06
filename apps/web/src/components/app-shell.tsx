@@ -144,7 +144,7 @@ export function AppShell({
             <span className="h-7 w-7 rounded-md bg-primary text-white flex items-center justify-center text-xs font-mono font-bold">
               NP
             </span>
-            <span className="tracking-tight text-sm">NativePDF</span>
+            <span className="tracking-tight text-sm">PDFMoneky</span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-1">

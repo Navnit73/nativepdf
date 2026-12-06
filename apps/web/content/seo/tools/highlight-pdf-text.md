@@ -11,7 +11,7 @@ supportingKeywords:
   - highlighting a pdf document
   - pdf editor highlight text
   - highlight on pdf online
-title: Highlight Text in a PDF Online, Free | NativePDF
+title: Highlight Text in a PDF Online, Free | PDFMoneky
 description: Highlight text in a PDF in any colour, on typed or scanned pages. Drag over the lines, embed, download. Highlights are drawn in, so keep a clean copy.
 h1: Highlight Text in a PDF
 heroSubtitle: Drag a see-through box over the lines that matter, in yellow or any colour you pick, then download the marked-up file.
@@ -19,7 +19,7 @@ editorMode: annotate
 editorAnnot: highlight
 ctaLabel: Upload PDF to Highlight
 imageAlt: Yellow box dragged over two lines to highlight text in a pdf
-competitorNotes: "Adobe Acrobat Online needs sign-in to save; Smallpdf and PDF2Go limit free tasks. Most tools create removable highlight annotations tied to selectable text. NativePDF draws a translucent filled rectangle into the page content: works on scans without OCR and shows in every viewer and printout, but recipients cannot delete individual highlights and they do not appear in a comments list. One box per drag; colour picker (default yellow)."
+competitorNotes: "Adobe Acrobat Online needs sign-in to save; Smallpdf and PDF2Go limit free tasks. Most tools create removable highlight annotations tied to selectable text. PDFMoneky draws a translucent filled rectangle into the page content: works on scans without OCR and shows in every viewer and printout, but recipients cannot delete individual highlights and they do not appear in a comments list. One box per drag; colour picker (default yellow)."
 related:
   - slug: annotate-pdf-online-free
     anchor: annotate pdf online free
@@ -31,7 +31,7 @@ related:
     anchor: draw box on pdf online
 ---
 
-Marking the three sentences that matter in a 20-page contract, or the key paragraph in a reading assignment, is the most common thing people do to a PDF they did not write. To **highlight text in a PDF** with NativePDF, you drag a see-through coloured box over the words and embed it on the page. It works the same on typed documents and on scans.
+Marking the three sentences that matter in a 20-page contract, or the key paragraph in a reading assignment, is the most common thing people do to a PDF they did not write. To **highlight text in a PDF** with PDFMoneky, you drag a see-through coloured box over the words and embed it on the page. It works the same on typed documents and on scans.
 
 No account, no watermark, and nothing to install. Files up to 15 MB.
 

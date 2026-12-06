@@ -15,11 +15,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
-  title: "Edit PDF Files Online Free – NativePDF PDF Editor",
+  title: "Edit PDF Files Online Free – PDFMoneky PDF Editor",
   description:
     "Edit PDF files online free in your browser: rewrite text natively, run OCR on scans, fill forms, redact private info, and sign with no watermark.",
   openGraph: {
-    siteName: "NativePDF",
+    siteName: "PDFMoneky",
     type: "website",
   },
   twitter: {

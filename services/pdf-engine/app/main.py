@@ -37,7 +37,7 @@ from app.services.renderer import render_page_png
 from app.services.validator import PdfEngineError, inspect_pdf
 
 app = FastAPI(
-    title="NativePDF Processing Engine",
+    title="PDFMoneky Processing Engine",
     version=settings.engine_version,
     description="Zero-AGPL commercial-grade Python PDF processing microservice.",
 )

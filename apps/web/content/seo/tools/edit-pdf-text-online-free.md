@@ -13,15 +13,15 @@ supportingKeywords:
   - modify pdf text online
   - alter pdf text
   - amend pdf text
-title: Edit PDF Text Online Free | NativePDF
+title: Edit PDF Text Online Free | PDFMoneky
 description: Edit PDF text online free. Click an existing line, retype it, and download the PDF. No account or watermark. See what edits work well and what does not.
 h1: Edit PDF Text Online Free
 heroSubtitle: Click a line of existing text, type the new wording, and export. The old words are removed from the file, not covered with a white box.
 editorMode: native
 editorSubTool: text
 ctaLabel: Upload PDF to Edit Text
-imageAlt: NativePDF Edit Text panel used to edit pdf text online free on a selected line
-competitorNotes: "Page-one tools (Smallpdf, Sejda, iLovePDF, Adobe Acrobat Online) either limit free existing-text edits per day or add a text box on top of the old words. NativePDF replaces the selected line in the page content and removes the old text. Limits stated on this page: line-by-line editing, replacement fonts limited to Helvetica, Times and Courier, long replacements shrink or wrap, scanned text needs Scanned OCR mode."
+imageAlt: PDFMoneky Edit Text panel used to edit pdf text online free on a selected line
+competitorNotes: "Page-one tools (Smallpdf, Sejda, iLovePDF, Adobe Acrobat Online) either limit free existing-text edits per day or add a text box on top of the old words. PDFMoneky replaces the selected line in the page content and removes the old text. Limits stated on this page: line-by-line editing, replacement fonts limited to Helvetica, Times and Courier, long replacements shrink or wrap, scanned text needs Scanned OCR mode."
 related:
   - slug: fix-typo-in-pdf
     anchor: fix typo in pdf online
@@ -35,7 +35,7 @@ related:
     anchor: add text to pdf free
 ---
 
-Most PDFs are made by exporting from Word, a design app, or an accounting system, and the source file is often long gone. If you need to change a date, a price, or a sentence, you can **edit pdf text online free** with NativePDF: click the line on the page, type what it should say, and download the result. There is no account, no watermark, and the limit is 15 MB per file.
+Most PDFs are made by exporting from Word, a design app, or an accounting system, and the source file is often long gone. If you need to change a date, a price, or a sentence, you can **edit pdf text online free** with PDFMoneky: click the line on the page, type what it should say, and download the result. There is no account, no watermark, and the limit is 15 MB per file.
 
 The replaced words are taken out of the page itself. Someone who copies text from your exported PDF, or searches it, finds the new wording only.
 

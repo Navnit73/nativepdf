@@ -10,14 +10,14 @@ supportingKeywords:
   - edit form fields in pdf
   - edit pdf form free
   - edit and fill pdf forms
-title: Edit PDF Forms Online | NativePDF
+title: Edit PDF Forms Online | PDFMoneky
 description: Edit PDF forms online: change answers already typed in, fix a wrong year or typo in the printed labels, or flatten the form so it can no longer be changed.
 h1: Edit PDF Forms Online
 heroSubtitle: Change answers that are already in a form, correct printed labels and instructions, or flatten the fields when the form is final. Free, in your browser.
 editorMode: forms
 ctaLabel: Upload PDF Form to Edit
 imageAlt: Form field list beside a corrected header, used to edit pdf forms online
-competitorNotes: "Most page-1 form tools (Smallpdf, DocFly, PDFescape) only let you type into fields; they cannot fix a printed label such as an outdated year or a wrong email address in the instructions. NativePDF combines Universal Forms (change values, flatten) with Native Content (retype printed text). It cannot add, delete, or restyle interactive fields, and XFA forms trigger a warning, so the page is clear about those limits."
+competitorNotes: "Most page-1 form tools (Smallpdf, DocFly, PDFescape) only let you type into fields; they cannot fix a printed label such as an outdated year or a wrong email address in the instructions. PDFMoneky combines Universal Forms (change values, flatten) with Native Content (retype printed text). It cannot add, delete, or restyle interactive fields, and XFA forms trigger a warning, so the page is clear about those limits."
 related:
   - slug: fill-pdf-form-online-free
     anchor: fill pdf form online free
@@ -29,7 +29,7 @@ related:
     anchor: change font in pdf document
 ---
 
-"Edit the form" can mean three different jobs. You might need to change an answer someone already typed. You might need to fix the form itself, like a "2025" in the heading that should say "2026", or a typo in a question. Or you might want to lock the form so nobody can change the answers again. You can edit pdf forms online for all three in NativePDF, but each one uses a different tool, so start by finding your job in the table below.
+"Edit the form" can mean three different jobs. You might need to change an answer someone already typed. You might need to fix the form itself, like a "2025" in the heading that should say "2026", or a typo in a question. Or you might want to lock the form so nobody can change the answers again. You can edit pdf forms online for all three in PDFMoneky, but each one uses a different tool, so start by finding your job in the table below.
 
 ## Edit PDF Forms Online: match the job to the tool
 

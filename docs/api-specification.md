@@ -1,6 +1,6 @@
 # Versioned API Specifications (`/api/v1`)
 
-NativePDF exposes two strictly separated API surfaces:
+PDFMoneky exposes two strictly separated API surfaces:
 1. **Internal Python PDF Processing Service (`services/pdf-engine`)** — stateless computational microservice called *only* by Next.js with `X-Internal-Secret` authentication.
 2. **SaaS Application & B2B Public API (`apps/web`)** — authenticated via HttpOnly session cookie (browser) or `Authorization: Bearer npdf_live_...` (B2B API key), enforcing RBAC, quotas, rate limits, encrypted storage, and audit logging.
 

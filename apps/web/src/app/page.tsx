@@ -28,7 +28,7 @@ export function generateMetadata(): Metadata {
       title: home.title,
       description: home.description,
       url: canonicalUrl,
-      siteName: "NativePDF",
+      siteName: "PDFMoneky",
       type: "website",
     },
     twitter: {
@@ -56,7 +56,7 @@ export default function HomePage() {
   const softwareSchema = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "NativePDF Online PDF Editor",
+    name: "PDFMoneky Online PDF Editor",
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     browserRequirements: "Requires JavaScript. Requires HTML5.",
@@ -78,14 +78,14 @@ export default function HomePage() {
       {
         "@type": "Organization",
         "@id": `${env.siteUrl}/#organization`,
-        name: "NativePDF",
+        name: "PDFMoneky",
         url: env.siteUrl,
         logo: `${env.siteUrl}/apple-icon`,
       },
       {
         "@type": "WebSite",
         "@id": `${env.siteUrl}/#website`,
-        name: "NativePDF",
+        name: "PDFMoneky",
         url: env.siteUrl,
         publisher: { "@id": `${env.siteUrl}/#organization` },
       },
@@ -216,7 +216,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Markdown-driven homepage sections (Why Use NativePDF, How It Works, FAQs) */}
+        {/* Markdown-driven homepage sections (Why Use PDFMoneky, How It Works, FAQs) */}
         {home.sections.map((section, idx) => (
           <MarkdownSectionBlock key={section.heading || idx} section={section} index={idx} />
         ))}

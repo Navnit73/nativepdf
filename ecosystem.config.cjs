@@ -1,5 +1,5 @@
 /**
- * PM2 processes for NativePDF on the shared VPS (/home/deploy/apps/nativepdf).
+ * PM2 processes for PDFMoneky on the shared VPS (/home/deploy/apps/nativepdf).
  * scripts/deploy.sh runs `pm2 startOrReload` on this file.
  * Ports must match scripts/deploy.sh and the nginx upstream: web 3013, engine 8013.
  * Secrets live only in .env.production on the server (never committed).

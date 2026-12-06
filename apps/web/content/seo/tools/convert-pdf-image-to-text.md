@@ -12,14 +12,14 @@ supportingKeywords:
   - convert pdf of images to text
   - convert photo pdf to text pdf
   - change image pdf to text
-title: Convert PDF Image to Text You Can Copy | NativePDF
+title: Convert PDF Image to Text You Can Copy | PDFMoneky
 description: Convert PDF image to text you can copy. OCR reads the scanned page, then you paste the words into email, Word or Google Docs. No .txt or .docx export.
 h1: Convert PDF Image to Text
 heroSubtitle: Read the words out of a scanned or photographed PDF, then paste them into whatever app you are writing in.
 editorMode: ocr
 ctaLabel: Upload Image PDF
 imageAlt: OCR text list beside a scanned page, used to convert pdf image to text
-competitorNotes: "OCR2Edit, Smallpdf and iLovePDF offer image-to-text or PDF-to-Word with OCR, often behind paid tiers. NativePDF does not export .txt or .docx. It runs RapidOCR on image pages and gives two copy routes: copy a recognised line from the Replacement Text box, or embed a searchable layer, export, and copy from any PDF reader. Layout (columns, tables) is not preserved; printed text only."
+competitorNotes: "OCR2Edit, Smallpdf and iLovePDF offer image-to-text or PDF-to-Word with OCR, often behind paid tiers. PDFMoneky does not export .txt or .docx. It runs RapidOCR on image pages and gives two copy routes: copy a recognised line from the Replacement Text box, or embed a searchable layer, export, and copy from any PDF reader. Layout (columns, tables) is not preserved; printed text only."
 related:
   - slug: pdf-ocr-online-free
     anchor: online free pdf ocr
@@ -31,7 +31,7 @@ related:
     anchor: rotate pdf pages online free
 ---
 
-Someone sent you a PDF that is really a set of pictures: a phone scan of a letter, screenshots saved as PDF, a faxed contract. You want to quote a paragraph or reuse a list, but the text will not select. To **convert PDF image to text** with NativePDF, you run OCR on the file and then copy the recognised words into the app you are working in.
+Someone sent you a PDF that is really a set of pictures: a phone scan of a letter, screenshots saved as PDF, a faxed contract. You want to quote a paragraph or reuse a list, but the text will not select. To **convert PDF image to text** with PDFMoneky, you run OCR on the file and then copy the recognised words into the app you are working in.
 
 To be clear up front: there is no download as a .txt or Word file. The result is text you copy and paste. For a paragraph, a list or a few pages, that is usually all you need.
 

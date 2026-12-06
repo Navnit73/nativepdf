@@ -1,4 +1,4 @@
-# NativePDF — Intelligent PDF Editor SaaS (B2C & B2B)
+# PDFMoneky — Intelligent PDF Editor SaaS (B2C & B2B)
 
 A production-ready, zero-AGPL commercial SaaS PDF editor built with **Next.js 16 (App Router, React 19, TypeScript, Tailwind CSS v4, shadcn/ui, PDF.js, Konva)** and an isolated **Python 3.12+ FastAPI** PDF processing microservice.
 

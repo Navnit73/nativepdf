@@ -54,7 +54,7 @@ export default async function ToolOpenGraphImage({
             >
               NP
             </div>
-            <div style={{ fontSize: "26px", fontWeight: 700 }}>NativePDF</div>
+            <div style={{ fontSize: "26px", fontWeight: 700 }}>PDFMoneky</div>
           </div>
           <div
             style={{

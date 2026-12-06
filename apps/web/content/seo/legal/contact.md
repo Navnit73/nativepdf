@@ -1,7 +1,7 @@
 ---
 status: published
-title: Contact NativePDF | Support and Feedback
-description: How to reach the NativePDF team for support, bug reports, privacy requests, or feedback, and what to include so we can help quickly.
+title: Contact PDFMoneky | Support and Feedback
+description: How to reach the PDFMoneky team for support, bug reports, privacy requests, or feedback, and what to include so we can help quickly.
 h1: Contact Us
 updated: "[FILL IN: date you publish this]"
 ---
